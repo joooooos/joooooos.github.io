@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 产品经理岗位落地说明书</title>
+<style>
+:root{
+  --ink:#14202B; --ink2:#43515D; --hair:#C3CBD0; --paper:#E1E6E3; --sheet:#FFFFFF;
+  --mark:#F5C518; --mark-soft:#FCF0BC; --ok:#17766A; --ok-soft:#DCEFEB; --bad:#B8362A; --bad-soft:#F6E0DD;
+  --num:"DIN Alternate","Bahnschrift","Avenir Next Condensed","Arial Narrow",sans-serif;
+  --sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.75 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:var(--ink)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* rail */
+.rail{position:fixed;left:0;top:0;bottom:0;width:212px;background:var(--sheet);border-right:1.5px solid var(--ink);padding:22px 0 20px;overflow:auto;z-index:30}
+.rail .brand{padding:0 18px 14px;font-weight:700;font-size:15px;line-height:1.4;border-bottom:1px solid var(--hair);margin-bottom:10px}
+.rail .brand small{display:block;font-weight:400;color:var(--ink2);font-size:12px;margin-top:2px}
+.rail a{display:flex;gap:10px;align-items:baseline;padding:5px 18px 5px 15px;text-decoration:none;color:var(--ink2);font-size:14px;border-left:3px solid transparent;line-height:1.5}
+.rail a b{font-family:var(--num);font-weight:700;width:16px;flex:none;text-align:center;color:var(--ink)}
+.rail a:hover{background:var(--mark-soft)}
+.rail a.on{background:var(--mark-soft);border-left-color:var(--ink);color:var(--ink);font-weight:600}
+.rail .sep{margin:10px 18px 4px;font-size:12px;color:var(--ink2);border-top:1px solid var(--hair);padding-top:8px}
+.rail .nav2{display:flex;gap:8px;padding:14px 18px 0}
+.rail .nav2 button{flex:1}
+
+main{margin-left:212px;padding:34px 40px 140px;max-width:1252px}
+
+/* controls */
+.btn{font-size:14px;padding:5px 14px;border:1.5px solid var(--ink);background:#fff;border-radius:2px;cursor:pointer;line-height:1.5}
+.btn:hover{background:var(--mark-soft)}
+.btn.on{background:var(--mark);font-weight:600}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover{background:#2a3a48}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1.5px solid var(--ink);margin:0 0 16px}
+.tabs button{border:1.5px solid var(--ink);border-bottom:none;background:#fff;padding:6px 16px;cursor:pointer;font-size:14.5px;margin-right:-1.5px;position:relative;top:1.5px}
+.tabs button:hover{background:var(--mark-soft)}
+.tabs button.on{background:var(--mark);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;width:100%;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;background:var(--mark);border:2px solid var(--ink);border-radius:50%}
+input[type=range]::-moz-range-track{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--mark);border:2px solid var(--ink);border-radius:50%}
+select,input[type=number]{font:inherit;font-size:14.5px;padding:4px 8px;border:1.5px solid var(--ink);border-radius:2px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);cursor:pointer;flex:none;margin-top:4px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:start;margin-bottom:44px}
+.hero h1{font-size:clamp(40px,5.2vw,70px);line-height:1.08;font-weight:800;letter-spacing:-.03em;margin:6px 0 20px}
+.hero .tag{font-size:21px;line-height:1.55;font-weight:500;max-width:21em}
+.hero .how{margin-top:18px;color:var(--ink2);font-size:14.5px;max-width:30em}
+.hero .role{font-size:15px;font-weight:600;border-left:5px solid var(--mark);padding-left:10px}
+.parts{background:var(--sheet);border:2px solid var(--ink);border-radius:3px}
+.parts header{display:flex;justify-content:space-between;align-items:baseline;padding:12px 18px;border-bottom:2px solid var(--ink);background:var(--mark)}
+.parts header b{font-size:17px}
+.parts header span{font-family:var(--num);font-size:22px;font-weight:700}
+.parts .grp{padding:10px 18px 4px;font-size:13px;color:var(--ink2);border-top:1px solid var(--hair)}
+.parts .grp:first-of-type{border-top:none}
+.parts button.it{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:none;background:none;padding:6px 18px;cursor:pointer;font-size:14px;line-height:1.5}
+.parts button.it:hover{background:var(--mark-soft)}
+.parts .bx{flex:none;width:18px;height:18px;border:2px solid var(--ink);margin-top:2px;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
+.parts .it.done .bx{background:var(--ink);color:var(--mark)}
+.parts .it .cd{font-family:var(--num);font-weight:700;width:42px;flex:none;white-space:nowrap}
+.parts .it.flash{background:var(--mark)}
+
+/* sheets */
+.sheet{background:var(--sheet);border:1.5px solid var(--ink);border-radius:3px;margin-bottom:40px;scroll-margin-top:18px}
+.sh{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:20px;padding:22px 28px;border-bottom:1.5px solid var(--ink);align-items:start}
+.stepno{width:64px;height:64px;border:2.5px solid var(--ink);background:var(--mark);display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:40px;line-height:1}
+.sh h2{font-size:27px;line-height:1.3;font-weight:800;letter-spacing:-.01em}
+.sh .lede{color:var(--ink2);margin-top:4px;max-width:40em;font-size:15.5px}
+.jd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:210px}
+.jd span{font-size:12.5px;border:1px solid var(--ink);padding:0 7px;border-radius:2px;background:#fff;line-height:1.7}
+.sb{padding:26px 28px 30px}
+.sb h3{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:10px}
+.sb h3:first-child{margin-top:0}
+.cal{display:inline-grid;place-items:center;width:26px;height:26px;border:2px solid var(--ink);border-radius:50%;font-family:var(--num);font-weight:700;font-size:14px;flex:none}
+.sb p{max-width:46em}
+.sb p+p{margin-top:8px}
+.muted{color:var(--ink2);font-size:14px}
+.note{font-size:13.5px;color:var(--ink2);border-left:3px solid var(--hair);padding-left:10px;margin-top:10px;max-width:48em}
+.cols{display:grid;gap:0;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.cols>div{padding:2px 20px 4px;border-left:1px solid var(--hair)}
+.cols>div:first-child{padding-left:0;border-left:none}
+.cols h4{font-size:16px;margin-bottom:6px}
+.cols ul,.sb ul.l{padding-left:1.1em}
+.cols li,.sb ul.l li{margin:3px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--hair);padding:9px 10px;vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--mark-soft)}
+tr.sel td{background:var(--mark-soft)}
+.num{font-family:var(--num);font-weight:700}
+.panel{border:1.5px solid var(--ink);padding:16px 18px;background:#fff;border-radius:2px}
+.panel.soft{background:#F6F8F7;border-color:var(--hair)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.verdict{border:2px solid var(--ink);padding:12px 16px;font-weight:700;font-size:17px;background:var(--mark)}
+.verdict.ok{background:var(--ok-soft);border-color:var(--ok);color:#0e4d44}
+.verdict.bad{background:var(--bad-soft);border-color:var(--bad);color:#7d2219}
+.verdict small{display:block;font-weight:400;font-size:14px;margin-top:2px;color:var(--ink)}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:12px;align-items:center;font-size:14.5px;margin:6px 0}
+.row output{font-family:var(--num);font-weight:700;font-size:18px;text-align:right}
+.bar{height:10px;border:1.5px solid var(--ink);background:#fff;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--mark)}
+.flowstrip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:1.5px solid var(--ink)}
+.flowstrip button{border:none;border-right:1px solid var(--ink);background:#fff;padding:12px 10px 14px;text-align:left;cursor:pointer;position:relative}
+.flowstrip button:last-child{border-right:none}
+.flowstrip button:hover{background:var(--mark-soft)}
+.flowstrip button.on{background:var(--mark)}
+.flowstrip b.n{font-family:var(--num);font-size:30px;line-height:1;display:block}
+.flowstrip b.t{display:block;font-size:14.5px;margin:6px 0 2px;line-height:1.35}
+.flowstrip span{font-size:12.5px;color:var(--ink2);line-height:1.45;display:block}
+.flowstrip button.on span{color:var(--ink)}
+.flowstrip button:not(:last-child)::after{content:"";position:absolute;right:-7px;top:22px;border:6px solid transparent;border-left:7px solid var(--ink);z-index:2;border-right:0}
+.gantt{border:1.5px solid var(--ink);margin-top:10px}
+.gantt .gr{display:grid;grid-template-columns:210px repeat(12,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--hair);min-height:38px}
+.gantt .gr:last-child{border-bottom:none}
+.gantt .gh{background:#F6F8F7;font-size:12px;color:var(--ink2);font-family:var(--num);min-height:28px}
+.gantt .gh span{text-align:center;border-left:1px solid var(--hair);line-height:28px}
+.gantt .gl{padding:6px 12px;font-size:14px;line-height:1.35}
+.gantt .gb{border:1.5px solid var(--ink);background:var(--mark);height:24px;margin:0 1px;cursor:pointer;position:relative}
+.gantt .gb:hover{background:#ffd84a}
+.gantt .gb.on{background:var(--ink)}
+.gantt .gr.sel .gl{background:var(--mark-soft);font-weight:600}
+.chat{border:1.5px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:330px}
+.chat .cl{padding:14px 16px;background:#F6F8F7;border-right:1.5px solid var(--ink)}
+.chat .cr{padding:14px 16px}
+.chat .hd{font-size:13px;color:var(--ink2);margin-bottom:8px;display:flex;justify-content:space-between}
+.bub{background:#fff;border:1.5px solid var(--ink);padding:8px 12px;border-radius:2px 14px 14px 14px;font-size:14.5px;margin:6px 0;max-width:92%}
+.bub.me{margin-left:auto;background:var(--mark-soft);border-radius:14px 2px 14px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.src{display:inline-block;font-size:12.5px;border:1px dashed var(--ink);padding:0 7px;margin-top:6px;background:#fff}
+.kind{font-size:12.5px;font-weight:700;padding:1px 8px;background:var(--ink);color:#fff;border-radius:2px}
+.kind.warn{background:var(--bad)}
+.kind.ok{background:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--hair);margin-top:12px;padding-top:8px;text-align:center}
+.stats div{font-size:12.5px;color:var(--ink2)}
+.stats b{display:block;font-family:var(--num);font-size:24px;color:var(--ink);line-height:1.2}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--hair);cursor:pointer;font-size:15px}
+.check small{display:block;color:var(--ink2);font-size:13px}
+details{border-bottom:1px solid var(--hair)}
+details summary{cursor:pointer;padding:9px 4px;font-size:15px;font-weight:600;list-style:none;display:flex;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";font-family:var(--num);font-weight:700;width:14px;flex:none}
+details[open] summary::before{content:"−"}
+details>div{padding:0 4px 12px 24px;font-size:14.5px;color:var(--ink2)}
+.path{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:10px}
+.path>div{border:1.5px solid var(--ink);padding:8px 12px;background:#fff;font-size:14px;margin-right:18px;position:relative;min-width:120px}
+.path>div:not(:last-child)::after{content:"";position:absolute;right:-14px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:8px solid var(--ink);border-right:0}
+.path>div small{display:block;font-size:12.5px;color:var(--ink2)}
+.path>div.stop{background:var(--bad-soft);border-color:var(--bad)}
+.path>div.go{background:var(--ok-soft);border-color:var(--ok)}
+.edit{border:1.5px dashed var(--ink);padding:10px 12px;min-height:60px;font-size:14.5px;background:#FDFDFB;margin-top:8px}
+.edit:empty::before{content:attr(data-ph);color:#8a97a0}
+.edit:focus{outline:3px solid var(--mark);border-style:solid}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+td .go{font-size:13.5px;border:1px solid var(--ink);background:#fff;padding:0 8px;cursor:pointer;border-radius:2px;white-space:nowrap}
+td .go:hover{background:var(--mark)}
+.kbd{font-family:var(--num);border:1px solid var(--ink);padding:0 6px;font-size:12.5px;background:#fff}
+
+@media (max-width:1180px){
+  .flowstrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .flowstrip button{border-bottom:1px solid var(--ink)}
+  .flowstrip button::after{display:none}
+  .hero{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .rail{position:sticky;top:0;width:auto;bottom:auto;display:flex;overflow-x:auto;border-right:none;border-bottom:1.5px solid var(--ink);padding:0}
+  .rail .brand,.rail .sep,.rail .nav2{display:none}
+  .rail a{white-space:nowrap;border-left:none;border-bottom:3px solid transparent;padding:10px 12px}
+  .rail a.on{border-bottom-color:var(--ink)}
+  main{margin-left:0;padding:20px 14px 100px}
+  .sh{grid-template-columns:56px 1fr;padding:16px}
+  .jd{grid-column:1/-1;justify-content:flex-start;max-width:none}
+  .stepno{width:52px;height:52px;font-size:32px}
+  .two,.chat,.cols{grid-template-columns:1fr !important}
+  .cols>div{border-left:none;padding:8px 0}
+  .gantt{overflow-x:auto}.gantt .gr{min-width:760px}
+  .row{grid-template-columns:110px 1fr 46px}
+  .panel .row{grid-template-columns:minmax(0,1fr) auto !important}
+  .panel .row label{grid-column:1}
+  .panel .row output{grid-column:2;grid-row:1}
+  .panel .row input[type=range]{grid-column:1/-1;grid-row:2}
+  .sb{padding:18px 16px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.rail{display:none}main{margin:0}.sheet{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+
+<nav class="rail" id="rail" aria-label="页面目录"></nav>
+
+<main id="main">
+
+<header class="hero" id="top">
+  <div>
+    <p class="role">企业内部 AI 产品经理</p>
+    <h1>AI 产品经理<br>岗位落地说明书</h1>
+    <p class="tag">按岗位 JD 逐条装配:先算清值不值,再装上去,装完看有没有人用。</p>
+    <p class="how">这一页可以点,也可以拖。右边是 JD 零件清单,讲到哪一块,哪一项就打钩。翻页用 <span class="kbd">J</span> <span class="kbd">K</span> 或方向键。页面里的示例数据都会标明「示例」,真实数字要等调研后才有。</p>
+  </div>
+  <aside class="parts" id="parts" aria-label="JD 零件清单"></aside>
+</header>
+
+<!-- ============ 总览 ============ -->
+<section class="sheet" id="s0" data-nav="总览" data-key="总" data-jd="">
+  <div class="sh"><div class="stepno">总</div>
+    <div><h2>先看全貌:一个底座、一个场景池、一套运营机制</h2>
+    <p class="lede">这个岗位真正的责任,是对公司的 AI 投入产出负责,而不只是做出几个 AI 应用。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <div class="two" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px">
+      <div>
+        <svg viewBox="0 0 720 470" width="100%" role="img" aria-label="三层结构分解图:运营机制在上,场景池居中,底座在下">
+          <defs><pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#14202B" stroke-width="1"/></pattern></defs>
+          <g stroke="#14202B" stroke-width="2" stroke-linejoin="round">
+            <!-- plate 1 -->
+            <g transform="translate(0,0)"><polygon points="10,60 170,110 170,126 10,76" fill="#fff"/><polygon points="170,110 330,60 330,76 170,126" fill="url(#ht)"/><polygon points="170,10 330,60 170,110 10,60" fill="#fff"/></g>
+            <g transform="translate(0,160)"><polygon points="10,60 170,110 170,126 10,76" fill="#fff"/><polygon points="170,110 330,60 330,76 170,126" fill="url(#ht)"/><polygon points="170,10 330,60 170,110 10,60" fill="#fff"/></g>
+            <g transform="translate(0,320)"><polygon points="10,60 170,110 170,126 10,76" fill="#F5C518"/><polygon points="170,110 330,60 330,76 170,126" fill="#c9a010"/><polygon points="170,10 330,60 170,110 10,60" fill="#F5C518"/></g>
+          </g>
+          <g stroke="#14202B" stroke-width="1.5" stroke-dasharray="5 5" fill="none">
+            <path d="M170 112V168M170 272V328"/>
+            <path d="M330 60H376M330 220H376M330 380H376"/>
+          </g>
+          <g fill="#14202B" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">
+            <text x="386" y="52" font-size="20" font-weight="800">运营机制</text>
+            <text x="386" y="76" font-size="14">需求入口、双周迭代、上线检查</text>
+            <text x="386" y="96" font-size="14">反馈回流、月度复盘、季度复评</text>
+            <text x="386" y="212" font-size="20" font-weight="800">场景池</text>
+            <text x="386" y="236" font-size="14">按打分尺排序的 AI 场景</text>
+            <text x="386" y="256" font-size="14">先辅助、后自动,分批上线</text>
+            <text x="386" y="372" font-size="20" font-weight="800">底座,只建一次</text>
+            <text x="386" y="396" font-size="14">模型网关、知识库、评测题库</text>
+            <text x="386" y="416" font-size="14">权限与日志</text>
+          </g>
+          <text x="170" y="62" text-anchor="middle" font-size="13" fill="#43515D" font-family="-apple-system,PingFang SC,sans-serif" transform="translate(0,0)"></text>
+        </svg>
+        <p class="muted" style="margin-top:6px">底座建好之后,每多上一个场景,边际成本就更低。所以前两个月看起来慢,后面会快。</p>
+      </div>
+      <div>
+        <h4 style="font-size:17px;margin-bottom:8px">三条做事原则</h4>
+        <table>
+          <tr><td style="width:36%;font-weight:700">场景先于技术</td><td>先算清一个场景每月消耗多少人时、出错一次损失多少,再决定要不要上 AI。演示好看但没人每天用的项目不立项。</td></tr>
+          <tr><td style="font-weight:700">知识和评测题是资产,模型是耗材</td><td>模型几乎每季度换代降价。换了模型还留得住的,是梳理干净的知识库和每个场景的金标准测试题。</td></tr>
+          <tr><td style="font-weight:700">先辅助,后自动</td><td>AI 先给员工出建议,员工拍板,用采纳率证明可靠,达到阈值再放开自动。Wayfair 的供应商工单就按这个思路,用 AI 建议与人工最终决定的一致率,决定流程能否升到半自动,部分流程自动化率达 70%。<a href="https://openai.com/index/wayfair" target="_blank" rel="noopener">来源</a></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3 style="margin-top:38px"><span>整体流程:九步,点任意一步跳到对应页面</span></h3>
+    <div class="flowstrip" id="flow"></div>
+
+    <h3><span>90 天怎么排:点一条看交付物和验收标准</span></h3>
+    <div class="gantt" id="gantt"></div>
+    <div class="panel soft" id="ganttInfo" style="margin-top:10px;font-size:14.5px"></div>
+    <p class="note">第 90 天要能交出一句话加一张表:三个场景各节省多少人时、花了多少钱、下一步投什么。</p>
+  </div>
+</section>
+
+<!-- ============ 1 第一周 ============ -->
+<section class="sheet" id="s1" data-nav="第一周对齐" data-key="1" data-jd="R2,Q4">
+  <div class="sh"><div class="stepno">1</div>
+    <div><h2>第一周:先把假设核对清楚,再动手</h2>
+    <p class="lede">我没有公司的内部信息,方案基于六条假设。入职第一周逐条确认,不成立的就按右边的办法调整。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>六条假设:点「不成立」看怎么调</span></h3>
+    <div id="assume"></div>
+    <h3><span>和拍板人谈 30 分钟,约定四件事</span></h3>
+    <div class="cols" style="--n:4">
+      <div><h4>想省什么</h4><p class="muted">今年最想省的钱,或者最想提的效率是什么。</p></div>
+      <div><h4>预算上限</h4><p class="muted">AI 每月能花多少,第一期按什么规模做。</p></div>
+      <div><h4>数据红线</h4><p class="muted">哪些数据绝对不能出公司。这条直接决定模型怎么选。</p></div>
+      <div><h4>成功的样子</h4><p class="muted">我会建议用能算的数字:每月节省人时、客服首次解决率。</p></div>
+    </div>
+    <p class="note">如果公司没有这位拍板人,第一周的第一件事就是争取一位。否则场景优先级会一直吵下去。</p>
+  </div>
+</section>
+
+<!-- ============ 2 业务调研 ============ -->
+<section class="sheet" id="s2" data-nav="业务调研" data-key="2" data-jd="R1,R2,Q4">
+  <div class="sh"><div class="stepno">2</div>
+    <div><h2>业务调研:把「客服提效」这种大词,拆成具体动作</h2>
+    <p class="lede">前四周的产出是一张场景清单。每一行是一个具体动作,有频次、有耗时、有出错损失。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>三件事同时做</span></h3>
+    <div class="cols">
+      <div><h4>访谈</h4>
+        <p class="muted">8 个部门,每个部门 1 名负责人加 2 名一线员工,约 24 人,每人 45 分钟。三个问题所有人都问一遍,方便横向比较。</p></div>
+      <div><h4>跟岗</h4>
+        <p class="muted">客服、商品上新、售后各跟半天。访谈里说的「5 分钟」,实际常是 2 到 3 倍,只有跟岗能拿到真实耗时。</p></div>
+      <div><h4>拉数据</h4>
+        <p class="muted">客服系统近 3 个月会话导出(看咨询分类和占比)、工单系统的售后原因、OA 里审批量最大的流程、商品上新量和每个 SKU 的文案耗时。</p></div>
+    </div>
+    <h3><span>访谈固定问三个问题(点开看为什么问)</span></h3>
+    <div>
+      <details><summary>你每天重复做得最多的三件事是什么,每件花多久?</summary><div>得到「频次 × 耗时」,是场景值不值得做的第一个数字。</div></details>
+      <details><summary>你最常被问的问题是什么,答案在哪里找?</summary><div>同时拿到高频问题和知识的位置。答案散在哪里,知识库就从哪里梳起。</div></details>
+      <details><summary>哪一步最容易出错,出错一次损失什么?</summary><div>得到错误成本,也决定这个场景最终能不能自动、还是只能做辅助。</div></details>
+    </div>
+    <h3><span>产出:场景清单的格式</span></h3>
+    <table>
+      <thead><tr><th>部门</th><th>具体动作</th><th>每月次数</th><th>单次耗时</th><th>出错损失</th><th>现有知识在哪</th></tr></thead>
+      <tbody><tr><td>客服</td><td>查询商品尺寸并回复客户</td><td class="muted">跟岗后填</td><td class="muted">跟岗后填</td><td class="muted">退货运费、客诉</td><td class="muted">商品库字段、说明书</td></tr></tbody>
+    </table>
+    <p class="note">这是格式示例。真实的数字要到调研之后才有,预计整理出 30 到 50 条。</p>
+  </div>
+</section>
+
+<!-- ============ 3 场景评估 ============ -->
+<section class="sheet" id="s3" data-nav="场景评估" data-key="3" data-jd="R2,B3,Q4">
+  <div class="sh"><div class="stepno">3</div>
+    <div><h2>场景评估:用同一把尺子排序,不凭谁的声音大</h2>
+    <p class="lede">六项各打 1 到 5 分。前三项看值不值,后三项看能不能做。下面可以点场景、拖滑块,看结论怎么变。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px">
+      <div>
+        <p class="muted" style="margin-bottom:8px">候选场景(初判打分,调研后用真实数据修正)</p>
+        <table id="scList"></table>
+      </div>
+      <div class="panel">
+        <b id="scName" style="font-size:17px"></b>
+        <div id="scSliders" style="margin-top:10px"></div>
+        <div id="scVerdict" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <h3><span>三条硬规则</span></h3>
+    <div class="cols">
+      <div><h4>值不值</h4><p class="muted">前三项合计低于 9 分,不做。没有足够的人时或损失撑着,再好的技术也不立项。</p></div>
+      <div><h4>敢不敢放手</h4><p class="muted">容错度只有 1 分的场景,只做辅助,不做自动。例如直接改价格、直接对外承诺赔付。</p></div>
+      <div><h4>证不证明得了</h4><p class="muted">可验证性低于 3 分,先不做。造不出标准答案来测的东西,没法向老板证明它好用。</p></div>
+    </div>
+    <p class="note">总分 22 分及以上排第一期,18 到 21 分排第二期,更低的放观察池。这个分档是我的初始设定,可以和拍板人商量着调。</p>
+  </div>
+</section>
+
+<!-- ============ 4 立项与原型 ============ -->
+<section class="sheet" id="s4" data-nav="立项与原型" data-key="4" data-jd="R1,Q4">
+  <div class="sh"><div class="stepno">4</div>
+    <div><h2>立项、文档与原型:让业务同事能亲手试</h2>
+    <p class="lede">每个立项的场景输出同样四件东西,放在同一个目录。原型不追求高保真,追求评审会上能点、能玩。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>四件文档</span></h3>
+    <div class="tabs" id="docTabs"></div>
+    <div id="docBody" class="panel soft"></div>
+
+    <h3><span>原型示例:客服坐席侧边栏(可操作)</span></h3>
+    <p class="muted" style="margin-bottom:10px">选一句客户的话,看侧边栏给坐席什么。再点「原样发送」「修改后发送」或「弃用」,下面的采纳统计会跟着变。商品和政策都是示意数据。</p>
+    <div class="chat">
+      <div class="cl">
+        <div class="hd"><span>客户会话</span><span>示意数据</span></div>
+        <div id="chatMsgs"></div>
+        <div class="chips" id="chatChips"></div>
+      </div>
+      <div class="cr">
+        <div class="hd"><span>AI 推荐答复</span><span id="chatKind"></span></div>
+        <div id="chatRec" class="muted">先选一句客户的话。</div>
+        <div class="chips" id="chatActs"></div>
+        <div class="stats" id="chatStats"></div>
+      </div>
+    </div>
+    <p class="note">采纳率 = (原样发送 + 修改后发送) 除以全部处理次数。这个数字是后面决定能不能扩大范围、能不能开自动回复的依据。</p>
+  </div>
+</section>
+
+<!-- ============ 5 知识库 ============ -->
+<section class="sheet" id="s5" data-nav="企业知识库" data-key="5" data-jd="R4,Q3">
+  <div class="sh"><div class="stepno">5</div>
+    <div><h2>企业知识库:和业务一起梳理,再接进 IM、OA、客服</h2>
+    <p class="lede">RAG 答不好,八成原因在知识本身:文档过期、互相矛盾、一个答案散在五份文件里,或者只在老员工脑子里。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>先分层:不同的知识,不同的人负责,不同的更新节奏</span></h3>
+    <table>
+      <thead><tr><th>层</th><th>内容</th><th>来源</th><th>负责人</th><th>更新</th></tr></thead>
+      <tbody>
+        <tr><td><b>商品知识</b></td><td>SKU 参数、尺寸、材质、颜色、安装说明、保养、适配场景</td><td>商品库 / ERP 字段 + 说明书 PDF</td><td>商品部</td><td>随上新和改款,自动同步</td></tr>
+        <tr><td><b>服务政策</b></td><td>发货时效、运费、退换规则、保修、赔付标准、活动规则</td><td>客服 SOP、运营公告</td><td>客服主管</td><td>政策变更当天</td></tr>
+        <tr><td><b>话术与案例</b></td><td>高频问题标准答复、疑难案例处理记录</td><td>优秀会话、质检记录</td><td>客服组长</td><td>每周</td></tr>
+        <tr><td><b>内部制度</b></td><td>人事、报销、IT、行政流程</td><td>OA、员工手册</td><td>HR / 财务 / IT 各一人</td><td>每月</td></tr>
+        <tr><td><b>跨境知识</b></td><td>各站点政策、多语种术语表、禁用词</td><td>平台规则、运营沉淀</td><td>跨境运营</td><td>每月及规则变更时</td></tr>
+      </tbody>
+    </table>
+
+    <h3><span>问一个问题,看它走哪条路</span></h3>
+    <p class="muted" style="margin-bottom:10px">商品参数优先查结构化字段,不靠文档切片。文档类知识才走检索。下面选一个问题试试。</p>
+    <div class="flt" id="routeChips"></div>
+    <div id="routePath"></div>
+    <p class="note">这样安排的原因:「沙发宽 2.1 米答成 2.4 米」这种错,只要数字不经过模型的记忆,基本可以消除。模型只负责把查到的结果组织成话。</p>
+
+    <h3><span>梳理知识的四步:从问题倒推,不从「把文档都传上去」开始</span></h3>
+    <div class="cols" style="--n:4">
+      <div><h4>① 取前 200 个问题</h4><p class="muted">从客服会话和 IM 群聊里提取近 3 个月的高频问题,聚类后取前 200 个。一般能覆盖大部分咨询量,具体比例以实际数据为准。</p></div>
+      <div><h4>② 找唯一的权威答案</h4><p class="muted">每个问题找到一个答案和出处。找不到、或有两个互相矛盾的版本,列进「缺口清单」,交对应负责人限期补。</p></div>
+      <div><h4>③ 每条知识带四个字段</h4><p class="muted">适用范围(哪些 SKU、站点、时间)、负责人、生效日期、失效日期。过期自动下线,避免活动结束了 AI 还在报活动价。</p></div>
+      <div><h4>④ 每周看一次反馈</h4><p class="muted">看「答不上来」和「被点踩」的回答,补进缺口清单。知识库因此变成每周维护的事,不是一次性项目。</p></div>
+    </div>
+    <p class="note">我会和每个部门的知识负责人签一张责任表:谁维护、多久更新、政策改了怎么通知。这需要拍板人出面背书,否则一个月后就没人更新了。</p>
+
+    <h3><span>平台怎么选:先点你们的情况</span></h3>
+    <div class="flt" id="platChips"></div>
+    <table id="platTable"></table>
+    <p class="note">我的默认搭配:内部制度问答直接用 IM 自带能力,两周内先上线证明价值;客服和商品相关用 Dify 私有化部署,接商品库和客服系统。Dify 的开源许可证不允许在没有授权的情况下做多租户运营,自用没问题。最终以第一周确认的 IM 和客服系统为准。<a href="https://github.com/alibaba/dify/blob/main/LICENSE" target="_blank" rel="noopener">许可证原文</a></p>
+
+    <h3><span>三个入口怎么接</span></h3>
+    <div class="tabs" id="entryTabs"></div>
+    <div class="panel soft" id="entryBody"></div>
+  </div>
+</section>
+
+<!-- ============ 6 模型、提示词、评测、降本 ============ -->
+<section class="sheet" id="s6" data-nav="模型·评测·降本" data-key="6" data-jd="R3,Q3">
+  <div class="sh"><div class="stepno">6</div>
+    <div><h2>模型选择、提示词、准确性测试,以及降本</h2>
+    <p class="lede">不押单一模型。所有应用只认模型网关,换模型只改配置。选哪个,凭测试结果,不凭口碑。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>选型:先看数据去哪,再看效果和价格</span></h3>
+    <div class="cols" style="--n:3">
+      <div><h4>网关带来的三件事</h4><p class="muted">模型降价或出新版,一天内能切;一家服务故障,能切到备用;每个场景花了多少钱,分开记账。可用 Dify 自带的模型管理,或开源的 One API / New API。</p></div>
+      <div><h4>国内模型</h4><p class="muted">DeepSeek、豆包 Seed 2.0(火山方舟)、通义千问(阿里云百炼)、Kimi。默认用于全部内部场景。涉及客户信息、员工信息的场景只用这一类。</p></div>
+      <div><h4>海外模型</h4><p class="muted">GPT、Claude、Gemini 系列。只用于不含个人信息的任务,例如跨境英文文案。通过公司合规渠道采购,先请法务确认。</p></div>
+    </div>
+    <p class="note">我的经验预期:意图识别、分类、摘要,小模型就够;多轮客服答复和政策判断用中档;只有少数难题升级到旗舰。是否成立,以下面的评测结果为准。</p>
+
+    <h3><span>提示词:六段结构,点一段看写法</span></h3>
+    <div class="tabs" id="pTabs"></div>
+    <div class="panel soft" id="pBody"></div>
+    <div class="cols" style="--n:4;margin-top:14px">
+      <div><h4>规则用编号短句</h4><p class="muted">不写长段落。模型对短句的遵守度明显更好。</p></div>
+      <div><h4>「禁止」要能检查</h4><p class="muted">写成具体行为,例如「回复里不出现『一定』『保证』」,而不是「不要乱承诺」。</p></div>
+      <div><h4>程序要用的一律结构化</h4><p class="muted">用 JSON 模式输出。解析失败自动重试一次。</p></div>
+      <div><h4>提示词也要有版本</h4><p class="muted">每次修改写原因,跑回归测试,分数不降才发布。</p></div>
+    </div>
+
+    <h3><span>准确性测试:每个场景一套金标准题</span></h3>
+    <div class="two" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:30px">
+      <div>
+        <p style="font-size:15px"><b>测试集从真实历史里抽,不自己编。</b>以客服为例:</p>
+        <ul class="l" style="margin-top:6px">
+          <li>近 3 个月会话,按咨询分类分层抽 <b>200</b> 题,由资深客服写标准答案</li>
+          <li>再补 <b>30</b> 道应当拒答或转人工的题(问竞品、问超政策的赔偿)</li>
+          <li>再补 <b>20</b> 道容易混淆的相似 SKU 题</li>
+        </ul>
+        <p class="muted" style="margin-top:10px">评分方式:格式和数字类用程序比对。开放式回答先由一个较强模型按细则打分,再由人抽 10% 复核,确认打分模型本身准不准。</p>
+        <p class="muted" style="margin-top:10px">上线后每周从线上随机抽 50 条人工评审,被点踩的回答加进测试集,题库越用越大。</p>
+      </div>
+      <div class="panel">
+        <b style="font-size:16px">上线门槛检查:拖动,看能不能过</b>
+        <p class="muted" style="margin:2px 0 8px">初始值是示例,换成你的评测结果。</p>
+        <div id="gateRows"></div>
+        <div id="gateVerdict" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <h3><span>降本:在不降质量的前提下,先算账</span></h3>
+    <p class="muted" style="margin-bottom:10px">单价取自 DeepSeek 官方价格页(2026 年 11 月,高峰时段 flash:缓存未命中输入 2 元、命中 0.04 元、输出 8 元;pro:9 元、0.3 元、27 元,均为每百万 tokens;空闲时段半价)。其他厂商价格不同,到时用同样的方法重算。</p>
+    <div class="two" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px">
+      <div class="panel" id="calc"></div>
+      <div>
+        <div class="panel" style="background:var(--mark-soft)">
+          <div class="muted">每月模型费用</div>
+          <div class="num" style="font-size:44px;line-height:1.15" id="cMonth"></div>
+          <div class="muted" id="cPer"></div>
+          <div class="bar" style="margin:12px 0 6px"><i id="cBar" style="width:0"></i></div>
+          <div class="muted" style="font-size:12.5px" id="cBarNote"></div>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <div class="muted">和人工的对照(示例数字,请改成跟岗测到的)</div>
+          <div class="num" style="font-size:24px;margin-top:2px" id="cHours"></div>
+          <div class="muted" id="cSave"></div>
+        </div>
+      </div>
+    </div>
+    <h4 style="margin:22px 0 6px;font-size:16px">降本手段,按效果排序</h4>
+    <ol class="l" style="padding-left:1.3em;max-width:52em">
+      <li><b>分级路由。</b>先用小模型判断意图和难度,简单问题由便宜模型答,难题才升级。上面选「分级路由」可以试。简单问题占多少,以评测数据为准。</li>
+      <li><b>缓存。</b>固定内容放最前面,吃缓存折扣。高频标准问题(「几天发货」)直接返回审核过的答案,不调模型。</li>
+      <li><b>结构化查询代替长文档。</b>商品参数查字段,不把整本说明书塞进上下文,输入 tokens 可以降一个数量级。</li>
+      <li><b>错峰批处理。</b>商品文案、多语种 listing、会话质检这类不急的任务放空闲时段跑。例如 2000 个 SKU × 5 种语言,用 flash 空闲时段、每条输入 2500 tokens(其中 1500 命中缓存)、输出 800 tokens,模型费约 42 元。人工审核才是这类任务的主要成本。</li>
+      <li><b>限制输出长度,关掉不需要的思考模式。</b></li>
+    </ol>
+    <p class="note">每月我会出一张成本表:按场景列调用量、总费用、单次费用、和人工成本的对比。<a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing" target="_blank" rel="noopener">DeepSeek 价格页</a></p>
+  </div>
+</section>
+
+<!-- ============ 7 上线与优化 ============ -->
+<section class="sheet" id="s7" data-nav="上线与优化" data-key="7" data-jd="R5,Q4">
+  <div class="sh"><div class="stepno">7</div>
+    <div><h2>准时上线、收集反馈、持续优化</h2>
+    <p class="lede">做成固定的节奏和固定的检查,不靠我个人盯。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>协作机制</span></h3>
+    <table>
+      <thead><tr><th>机制</th><th>频率</th><th>参与人</th><th>产出</th></tr></thead>
+      <tbody>
+        <tr><td><b>需求入口</b></td><td>常设</td><td>全员</td><td>一张多表格收需求,必填三项:现在怎么做、每月多少次、每次多久</td></tr>
+        <tr><td><b>需求评审</b></td><td>双周</td><td>我、开发、提需求部门负责人</td><td>按第 3 步的尺子排序,进下个迭代,或驳回并说明原因</td></tr>
+        <tr><td><b>迭代站会</b></td><td>每周一,15 分钟</td><td>我、开发、业务对接人</td><td>进度、阻塞、要谁帮忙</td></tr>
+        <tr><td><b>上线评审</b></td><td>每次上线前</td><td>我、开发、业务负责人;涉及对外内容时加法务</td><td>按上线检查表逐项签字</td></tr>
+        <tr><td><b>月度复盘</b></td><td>每月</td><td>拍板人及各业务负责人</td><td>各场景使用量、采纳率、节省人时、成本、问题、下月计划</td></tr>
+      </tbody>
+    </table>
+    <p class="note">每个场景在业务部门指定一名「种子用户」,参与需求、测试、培训同事,每周留 2 小时。这一点需要部门负责人同意。</p>
+
+    <h3><span>上线检查表:八项都勾上才能上线</span></h3>
+    <div class="two" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:30px">
+      <div id="launchList"></div>
+      <div>
+        <div class="verdict" id="launchVerdict"></div>
+        <div class="bar" style="margin-top:12px"><i id="launchBar" style="width:0"></i></div>
+        <p class="muted" style="margin-top:8px">任何一项没勾,上线评审就不签字。</p>
+      </div>
+    </div>
+
+    <h3><span>灰度节奏:以客服坐席辅助为例</span></h3>
+    <div class="path" id="grayPath"></div>
+    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;margin-top:16px">
+      <div class="panel">
+        <b>能不能扩大到全员?</b>
+        <div id="grayRows" style="margin-top:8px"></div>
+        <label class="check" style="border:none;padding:4px 0"><input type="checkbox" id="grayRisk" checked><span>这两周没有出现高风险错误</span></label>
+        <div id="grayVerdict" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <b>能不能开夜间自动回复?</b>
+        <div id="autoRows" style="margin-top:8px"></div>
+        <div id="autoVerdict" style="margin-top:8px"></div>
+        <p class="note" style="margin-top:8px">只针对「发货时效、物流查询」这类低风险问题。白天仍由人确认。</p>
+      </div>
+    </div>
+
+    <h3><span>反馈从哪里来,到哪里去</span></h3>
+    <div class="cols" style="--n:3">
+      <div><h4>产品内反馈</h4><p class="muted">点赞、点踩、「答错了」按钮,以及坐席的采纳记录。数量最大,也最客观。</p></div>
+      <div><h4>月度问卷</h4><p class="muted">每个场景每月给用户发 5 道题:满意度、最想加的功能、最烦的地方。</p></div>
+      <div><h4>现场跟岗</h4><p class="muted">每月跟岗半天,看员工实际怎么用。很多问题,比如侧边栏挡住了订单信息,只有现场才看得见。</p></div>
+    </div>
+    <div class="path" style="margin-top:14px">
+      <div>每周汇总<small>三种来源合并</small></div>
+      <div>知识缺失<small>交知识负责人补</small></div>
+      <div>回答质量<small>改提示词或检索策略,跑回归再发布</small></div>
+      <div>功能与体验<small>进需求池排期</small></div>
+    </div>
+
+    <h3><span>指标:四层,月度会上给拍板人看的是最上面一层</span></h3>
+    <table>
+      <thead><tr><th>层级</th><th>指标</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><b>业务结果</b></td><td>节省人时/月、客服平均处理时长、首次解决率、因描述不符导致的退货占比、新人独立上岗天数、上新周期</td><td>节省人时 = (上线前单次耗时 − 上线后单次耗时) × 月任务量。上线前耗时来自跟岗实测,上线后来自系统日志,不用员工自报。</td></tr>
+        <tr><td><b>使用</b></td><td>周活跃用户、人均使用次数、采纳率</td><td>判断有没有真的被用</td></tr>
+        <tr><td><b>质量</b></td><td>线上抽检正确率、点踩率、高风险错误数</td><td>每周看</td></tr>
+        <tr><td><b>成本</b></td><td>模型费、平台费、单次成本</td><td>每月看</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 8 加分项 ============ -->
+<section class="sheet" id="s8" data-nav="家居·跨境·数据" data-key="8" data-jd="B1,B2,B3,Q3">
+  <div class="sh"><div class="stepno">8</div>
+    <div><h2>加分项怎么用起来:家居、跨境、数据分析</h2>
+    <p class="lede">这三项决定重点放在哪。下面是我的预判,调研后会用真实数据修正。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <div class="tabs" id="bonusTabs"></div>
+    <div id="bonusBody"></div>
+  </div>
+</section>
+
+<!-- ============ 9 工具与合规 ============ -->
+<section class="sheet" id="s9" data-nav="工具·智能体·合规" data-key="9" data-jd="R3,Q3,Q5">
+  <div class="sh"><div class="stepno">9</div>
+    <div><h2>团队的 AI 能力升级,以及守住安全合规</h2>
+    <p class="lede">跟进新工具不靠个人爱好,做成每季度固定的动作。合规写进上线检查表,不靠记性。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <h3><span>每季度更新一次工具矩阵,用公司真实任务测,不看榜单</span></h3>
+    <table>
+      <thead><tr><th>类型</th><th>当前我会测的范围</th><th>固定测试任务(家居相关)</th></tr></thead>
+      <tbody>
+        <tr><td><b>文生文</b></td><td>ChatGPT、Kimi、豆包、DeepSeek、通义</td><td>按商品字段写卖点文案;按政策原文回答客户问题</td></tr>
+        <tr><td><b>文生图 / 图生图</b></td><td>即梦、Midjourney、GPT 图像模型、Nano Banana 等</td><td>把一张沙发白底图放进北欧风客厅,沙发外观一点都不能变</td></tr>
+        <tr><td><b>文生视频 / 图生视频</b></td><td>可灵、即梦(Seedance)、海螺等</td><td>生成 10 秒书柜安装步骤示意视频</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:8px">每个工具按四项打分:效果、可控性、单价、商用授权。</p>
+
+    <h3><span>让团队一起升级,三件固定的事</span></h3>
+    <div class="cols" style="--n:3">
+      <div><h4>每月一次 1 小时分享</h4><p class="muted">主题是「这个月哪个新能力能用在我们哪个场景」,附可以直接复制的提示词模板。</p></div>
+      <div><h4>每月一次工具小课</h4><p class="muted">按部门分开讲,用该部门自己的任务做例子。</p></div>
+      <div><h4>每季度一个 1–2 周的小试验</h4><p class="muted">留 10% 的时间做智能体探索,例如「查库存 → 生成补货建议 → 发给采购确认」。成功就进场景池按正常流程立项,失败也写一页结论。</p></div>
+    </div>
+
+    <h3><span>安全与合规,点开看做法</span></h3>
+    <div id="compl"></div>
+  </div>
+</section>
+
+<!-- ============ 10 预算与风险 ============ -->
+<section class="sheet" id="s10" data-nav="预算与风险" data-key="10" data-jd="R5">
+  <div class="sh"><div class="stepno">10</div>
+    <div><h2>预算,以及我最担心的七件事</h2>
+    <p class="lede">预算是数量级估算,不含人力,具体以采购报价和实际用量为准。</p></div><div class="jd"></div></div>
+  <div class="sb">
+    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px">
+      <div>
+        <h3 style="margin-top:0"><span>月度预算(第一期规模):取消勾选,看合计</span></h3>
+        <div id="budget"></div>
+        <div class="panel" style="background:var(--mark-soft);margin-top:10px"><span class="muted">合计</span> <span class="num" style="font-size:30px" id="budSum"></span> <span class="muted">元 / 月</span></div>
+        <p class="muted" style="margin-top:10px">人力:我 1 人全职;1 名开发约 50% 时间(第 3 到 8 周可能接近全职);每个场景 1 名种子用户每周 2 小时;各部门知识负责人每周 1 到 2 小时。</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0"><span>风险:点一条看应对</span></h3>
+        <div id="risks"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const fmt=n=>Math.round(n).toLocaleString('zh-CN');
+
+/* ---------- JD 数据 ---------- */
+const JD={
+ R1:['职责1','方案输出:业务调研、需求分析、文档、原型','s2'],
+ R2:['职责2','熟悉业务、评估 AI 可行性、提升效率','s3'],
+ R3:['职责3','模型选择、提示词、准确性测试、降本','s6'],
+ R4:['职责4','企业知识库 + IM / OA / 客服','s5'],
+ R5:['职责5','准时上线、收集反馈、持续优化','s7'],
+ Q3:['要求3','LLM / RAG / Agent / 多模态、提示词、各类生成工具','s9'],
+ Q4:['要求4','沟通协调、需求分析、原型设计','s4'],
+ Q5:['要求5','对智能体好奇、持续关注、创新探索','s9'],
+ B1:['加分1','零售 / 电商 / 家居','s8'],
+ B2:['加分2','跨境 AI 项目','s8'],
+ B3:['加分3','数据分析能力','s8']
+};
+const GROUPS=[['岗位职责',['R1','R2','R3','R4','R5']],['任职要求',['Q3','Q4','Q5']],['加分项',['B1','B2','B3']]];
+const TOTAL=Object.keys(JD).length;
+const done=new Set();
+const secs=$$('.sheet');
+let cur=0;
+
+/* ---------- 章节标签 + 目录 ---------- */
+secs.forEach(s=>{
+  const codes=(s.dataset.jd||'').split(',').filter(Boolean);
+  $('.jd',s).innerHTML=codes.map(c=>`<span title="${JD[c][1]}">${JD[c][0]}</span>`).join('');
+});
+const rail=$('#rail');
+rail.innerHTML=`<div class="brand">AI 产品经理<small>岗位落地说明书</small></div>`+
+  secs.map(s=>`<a href="#${s.id}" data-id="${s.id}"><b>${s.dataset.key}</b><span>${s.dataset.nav}</span></a>`).join('')+
+  `<div class="nav2"><button class="btn" id="prevB" type="button">上一节</button><button class="btn" id="nextB" type="button">下一节</button></div>`;
+
+function go(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+function atHero(){return secs[0].getBoundingClientRect().top>innerHeight*0.35}
+function step(d){const i=d>0?(atHero()?0:Math.min(cur+1,secs.length-1)):Math.max(cur-1,0);go(secs[i].id)}
+$('#prevB').onclick=()=>step(-1);$('#nextB').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(t.closest&&t.closest('input,select,textarea,[contenteditable="true"]'))return;
+  if(e.key==='ArrowRight'||e.key==='j'||e.key==='J'){e.preventDefault();step(1)}
+  if(e.key==='ArrowLeft'||e.key==='k'||e.key==='K'){e.preventDefault();step(-1)}
+});
+
+/* ---------- JD 零件清单 ---------- */
+const partsEl=$('#parts');
+function renderParts(){
+  let h=`<header><b>JD 零件清单</b><span>${done.size}/${TOTAL}</span></header>`;
+  GROUPS.forEach(([g,list])=>{
+    h+=`<div class="grp">${g}</div>`;
+    list.forEach(c=>{h+=`<button type="button" class="it${done.has(c)?' done':''}" data-c="${c}"><span class="bx">${done.has(c)?'✓':''}</span><span class="cd">${JD[c][0].replace('职责','职').replace('要求','要').replace('加分','加')}</span><span>${JD[c][1]}</span></button>`});
+  });
+  partsEl.innerHTML=h;
+}
+partsEl.addEventListener('click',e=>{const b=e.target.closest('.it');if(b)go(JD[b.dataset.c][2])});
+
+/* ---------- 整体流程 ---------- */
+const FLOW=[['第一周对齐','核对六条假设,约定四件事'],['业务调研','访谈、跟岗、拉数据'],['场景评估','六项打分,排优先级'],['立项与原型','四件文档,可点原型'],['知识库','梳理,接 IM / OA / 客服'],['模型与评测','选型、提示词、测试、降本'],['上线与优化','灰度、反馈、复盘'],['加分项落地','家居、跨境、数据'],['工具与合规','团队升级,安全合规']];
+$('#flow').innerHTML=FLOW.map((f,i)=>`<button type="button" data-id="s${i+1}"><b class="n">${i+1}</b><b class="t">${f[0]}</b><span>${f[1]}</span></button>`).join('');
+$('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)});
+
+/* ---------- 90 天时间线 ---------- */
+const GANTT=[
+['第 1 周 对齐方向',1,1,'假设确认表、与拍板人的四项约定、干系人名单','拍板人确认'],
+['第 2–4 周 调研与选场景',2,4,'场景清单(预计 30–50 条)及打分、前 3 个场景的立项书、现状耗时基线','月度会上拍板人签字,确定首批场景'],
+['第 2–4 周(并行) 内部制度问答机器人',2,4,'用 IM 自带能力,覆盖 HR / IT / 财务前 100 个问题','第 4 周末周活跃 ≥ 全员 30%,点踩率 < 15%'],
+['第 3–6 周 搭底座',3,6,'模型网关、Dify 环境、权限方案、日志看板、第一版提示词规范与评测流程','开发验收;首个场景能在上面跑评测'],
+['第 4–8 周 场景一:客服坐席辅助',4,8,'商品知识结构化接入、政策知识梳理、250 题测试集、PRD 与原型、灰度上线','评测过门槛;灰度班组采纳率 ≥ 60%'],
+['第 6–10 周 场景二:商品文案批量生成',6,10,'文案模板、审核流程、成本表','单 SKU 文案耗时下降,运营审核通过率 ≥ 80%'],
+['第 9–12 周 复盘与第二期规划',9,12,'90 天复盘报告(节省人时、成本、问题)、第二期场景排期(跨境 listing、售后工单、会话质检)','拍板人批准第二期预算']
+];
+(function(){
+  const g=$('#gantt');let sel=4;
+  let h=`<div class="gr gh"><div class="gl" style="grid-column:1">周</div>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}</div>`;
+  GANTT.forEach((r,i)=>{h+=`<div class="gr" data-i="${i}"><div class="gl" style="grid-column:1">${r[0]}</div><div class="gb" role="button" tabindex="0" style="grid-column:${r[1]+1}/${r[2]+2}" aria-label="${r[0]}"></div></div>`});
+  g.innerHTML=h;
+  function show(i){sel=i;$$('.gr[data-i]',g).forEach(r=>{r.classList.toggle('sel',+r.dataset.i===i);$('.gb',r).classList.toggle('on',+r.dataset.i===i)});
+    const r=GANTT[i];$('#ganttInfo').innerHTML=`<b>${r[0]}</b><br><span class="muted">交付物:</span>${r[3]}<br><span class="muted">验收:</span>${r[4]}`}
+  g.addEventListener('click',e=>{const r=e.target.closest('.gr[data-i]');if(r)show(+r.dataset.i)});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('.gr[data-i]');if(r){e.preventDefault();show(+r.dataset.i)}}});
+  show(sel);
+})();
+
+/* ---------- 第 1 步:假设 ---------- */
+const ASSUME=[
+['公司 300–1500 人,有电商运营、客服、商品、采购、仓储物流、职能部门','人更少就砍掉 OA 场景,集中做客服和商品内容'],
+['IM 是飞书、企业微信、钉钉之一,OA 和客服系统可开放接口或 webhook','系统不开放接口时,第一期用「IM 机器人 + 人工复制粘贴」过渡,同时立项打通接口'],
+['客服 20 人以上,日咨询量 2000 条以上','咨询量小就先做坐席辅助,不做自动回复'],
+['有跨境店铺,需要多语种 listing 和海外客服','没有跨境就去掉跨境部分'],
+['有 1 名可调用的后端或全栈开发','没有开发时,全部用低代码平台(Dify / 扣子)搭,接口对接外包'],
+['有一位副总或业务负责人做 AI 项目的拍板人','没有拍板人,第一周先争取这个,否则场景优先级会一直吵下去']
+];
+(function(){
+  const st=ASSUME.map(()=>null),el=$('#assume');
+  function draw(){
+    const n=st.filter(Boolean).length,bad=st.filter(x=>x==='bad').length;
+    el.innerHTML=`<p class="muted" style="margin-bottom:6px">已核对 <b class="num">${n}</b> / 6,其中 <b class="num">${bad}</b> 条需要调整方案</p>`+
+    ASSUME.map((a,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:14px;align-items:start;padding:9px 0;border-bottom:1px solid var(--hair)">
+      <div style="font-size:15px">${a[0]}</div>
+      <div style="display:flex;gap:6px"><button type="button" class="btn${st[i]==='ok'?' on':''}" data-i="${i}" data-v="ok">成立</button><button type="button" class="btn${st[i]==='bad'?' on':''}" data-i="${i}" data-v="bad" style="${st[i]==='bad'?'background:var(--bad);color:#fff;border-color:var(--bad)':''}">不成立</button></div>
+      <div style="font-size:14px;${st[i]==='bad'?'background:var(--bad-soft);padding:4px 10px;border-left:3px solid var(--bad)':'color:var(--ink2)'}">${st[i]==='bad'?'调整:'+a[1]:(st[i]==='ok'?'按原方案走':'')}</div></div>`).join('');
+  }
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;st[i]=st[i]===b.dataset.v?null:b.dataset.v;draw()});
+  draw();
+})();
+
+/* ---------- 第 3 步:场景打分 ---------- */
+const DIMS=[['频次 × 耗时','5 分:每月 > 300 人时'],['错误成本','5 分:现状错误率高且有明确损失'],['知识可得性','5 分:有现成文档,整理一周可用'],['容错度','5 分:有人审核兜底,或错了可撤回'],['系统可接入','5 分:已有 API,或在 IM 里就能完成'],['可验证性','5 分:能拿历史数据做 100 道金标准题']];
+const SC=[
+['客服坐席辅助',[5,4,4,4,3,5]],
+['内部问答助手(制度、流程、报销、IT)',[4,2,4,4,5,4]],
+['商品详情页与卖点文案批量生成',[4,3,4,4,4,4]],
+['跨境 listing 多语种生成',[3,3,3,4,4,4]],
+['售后工单分类与回复草稿',[3,3,3,3,3,4]],
+['会话质检与客户声音分析',[3,3,3,4,3,4]],
+['场景图、主图、短视频素材生成',[3,3,3,3,4,3]],
+['合同与采购单据审核辅助',[3,4,3,1,3,3]]
+];
+function verdict(s){
+  const f3=s[0]+s[1]+s[2],t=s.reduce((a,b)=>a+b,0);
+  if(f3<9)return{c:'bad',h:'不做',d:`前三项合计 ${f3} 分,低于 9 分:不值得做。`,t};
+  if(s[5]<3)return{c:'bad',h:'先不做',d:`可验证性只有 ${s[5]} 分:证明不了好不好用。`,t};
+  const tier=t>=22?'第一期':t>=18?'第二期':'观察池';
+  return{c:t>=22?'ok':'',h:tier,d:`总分 ${t} / 30。`+(s[3]<=1?'容错度只有 1 分:只做辅助,不做自动。':''),t};
+}
+(function(){
+  let sel=0;
+  const list=$('#scList'),sl=$('#scSliders'),vd=$('#scVerdict');
+  function drawList(){
+    list.innerHTML=`<thead><tr><th>场景</th><th style="width:56px;white-space:nowrap">总分</th><th style="width:72px">结论</th></tr></thead><tbody>`+
+    SC.map((s,i)=>{const v=verdict(s[1]);return`<tr class="click${i===sel?' sel':''}" data-i="${i}" tabindex="0"><td>${s[0]}</td><td class="num">${v.t}</td><td style="font-weight:700;${v.c==='bad'?'color:var(--bad)':v.c==='ok'?'color:var(--ok)':''}">${v.h}</td></tr>`}).join('')+`</tbody>`;
+  }
+  function drawVerdict(){const v=verdict(SC[sel][1]);vd.innerHTML=`<div class="verdict ${v.c}">${v.h}<small>${v.d}</small></div>`}
+  function drawSliders(){
+    $('#scName').textContent=SC[sel][0];
+    sl.innerHTML=DIMS.map((d,i)=>`<div class="row" style="grid-template-columns:150px minmax(0,1fr) 26px"><label for="sc${i}">${d[0]}<div class="muted" style="font-size:12px;line-height:1.3">${d[1]}</div></label><input type="range" id="sc${i}" min="1" max="5" step="1" value="${SC[sel][1][i]}"><output id="sc${i}O">${SC[sel][1][i]}</output></div>`).join('');
+  }
+  sl.addEventListener('input',e=>{const m=/^sc(\d)$/.exec(e.target.id);if(!m)return;const i=+m[1];SC[sel][1][i]=+e.target.value;$('#sc'+i+'O').textContent=e.target.value;drawList();drawVerdict()});
+  function pick(i){sel=i;drawList();drawSliders();drawVerdict()}
+  list.addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r)pick(+r.dataset.i)});
+  list.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-i]');if(r)pick(+r.dataset.i)}});
+  pick(0);
+})();
+
+/* ---------- tabs 工具 ---------- */
+function tabs(el,names,fn,init){
+  init=init||0;
+  el.innerHTML=names.map((n,i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');
+  const set=i=>{$$('button',el).forEach(b=>b.classList.toggle('on',+b.dataset.i===i));fn(i)};
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(+b.dataset.i)});
+  set(init);
+}
+
+/* ---------- 第 4 步:四件文档 ---------- */
+const DOCS=[
+{n:'一页纸立项书',lead:'问题、现状数据、目标数字、成本预估、拍板人签字。',items:['没有目标数字,不立项。','现状数据来自第 2 步的调研和跟岗,不凭感觉填。']},
+{n:'PRD',lead:'每个场景一份,结构固定:',items:['用户与场景','流程图(现状与改造后对比)','功能清单与优先级','提示词与知识库范围','异常与兜底(AI 不会答时怎么办)','权限','埋点与指标','上线检查项']},
+{n:'原型',lead:'内部工具不追求高保真。',items:['IM 机器人类:用真实的机器人搭一个可对话的演示版。','侧边栏和后台类:用 Figma 或墨刀画低保真,关键流程可点击。','原则:让业务同事在评审会上能亲手试,而不是看截图。下方就是一个可操作的示例。']},
+{n:'评测方案',lead:'上线前就写好,上线后每周用。',items:['测试集来源:从真实历史数据里抽。','评分标准:事实、拒答、出处、格式、时间、成本。','上线门槛:见第 6 步的门槛检查。']}
+];
+tabs($('#docTabs'),DOCS.map(d=>d.n),i=>{const d=DOCS[i];$('#docBody').innerHTML=`<p style="font-size:15.5px">${d.lead}</p><ul class="l" style="margin-top:6px">${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`});
+
+/* ---------- 第 4 步:坐席侧边栏原型 ---------- */
+const CHAT=[
+{q:'这个沙发宽多少?放得进 2 米的墙面吗?',kind:'查商品字段',tone:'ok',a:'您好,这款三人位沙发整体宽度 210 厘米,2 米的墙面放不下。如果空间有限,可以看看我们 180 厘米的双人位款。',src:'商品库 · 云朵三人位沙发 · 宽度 210 cm(示意)',acts:['send','edit','drop']},
+{q:'下单后几天发货?',kind:'检索政策',tone:'ok',a:'现货款 48 小时内发出,定制款 15 个工作日内发出。',src:'服务政策 · 发货时效 · 生效 2026-11-01(示意)',acts:['send','edit','drop']},
+{q:'收到的沙发腿有划痕,你们直接赔我 500 行不行?',kind:'高风险:转人工',tone:'warn',a:'这类涉及赔付金额的问题,AI 不给承诺。已转给坐席处理,并附上订单信息和售后政策原文。',src:'服务政策 · 破损售后(示意)',acts:['human']},
+{q:'你们和宜家比哪个好?',kind:'拒答',tone:'warn',a:'不评价其他品牌。可以告诉您这款的尺寸、材质和售后政策,您想了解哪一方面?',src:'规则 · 不评价竞品',acts:['send','edit','drop']}
+];
+const ACT={send:['原样发送','已原样发送'],edit:['修改后发送','坐席修改后发送'],drop:['弃用','坐席自己回复,弃用推荐'],human:['转坐席处理','已转给坐席']};
+(function(){
+  const S={total:0,send:0,edit:0,drop:0,human:0};let sel=-1;const acted=CHAT.map(()=>null);
+  const chips=$('#chatChips'),msgs=$('#chatMsgs'),rec=$('#chatRec'),acts=$('#chatActs'),kind=$('#chatKind'),stats=$('#chatStats');
+  chips.innerHTML=CHAT.map((c,i)=>`<button type="button" class="btn" data-i="${i}">${c.q.length>13?c.q.slice(0,13)+'…':c.q}</button>`).join('');
+  function drawStats(){const ad=S.send+S.edit;stats.innerHTML=`<div><b>${S.total}</b>处理次数</div><div><b>${S.total?Math.round(ad/S.total*100)+'%':'–'}</b>采纳率</div><div><b>${S.send}</b>原样发送</div><div><b>${S.human}</b>转人工</div>`}
+  function draw(){
+    $$('button',chips).forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',i===sel);b.textContent=(acted[i]?'✓ ':'')+(CHAT[i].q.length>13?CHAT[i].q.slice(0,13)+'…':CHAT[i].q)});
+    if(sel<0){return}
+    const c=CHAT[sel];
+    msgs.innerHTML=`<div class="bub">${c.q}</div>`+(acted[sel]?`<div class="bub me">${acted[sel]==='drop'?'(坐席自己写的回复)':acted[sel]==='human'?'已转人工,稍后由坐席联系您。':c.a+(acted[sel]==='edit'?'(坐席已按需修改)':'')}</div>`:'');
+    kind.innerHTML=`<span class="kind ${c.tone}">${c.kind}</span>`;
+    rec.innerHTML=`<div style="font-size:15px">${c.a}</div><span class="src">出处:${c.src}</span>`;
+    acts.innerHTML=c.acts.map(a=>`<button type="button" class="btn${a==='send'||a==='human'?' pri':''}" data-a="${a}"${acted[sel]?' disabled':''}>${ACT[a][0]}</button>`).join('')+(acted[sel]?`<span class="muted" style="align-self:center">${ACT[acted[sel]][1]}</span>`:'');
+  }
+  chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;draw()});
+  acts.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||sel<0||acted[sel])return;const a=b.dataset.a;acted[sel]=a;S.total++;S[a]++;drawStats();draw()});
+  drawStats();draw();
+})();
+
+/* ---------- 第 5 步:知识库 ---------- */
+const ROUTE=[
+['沙发宽多少?',[['查商品库字段','结构化查询,不经过检索',''],['模型组织语言','只改写句子,不改数字',''],['附出处','标明是哪个字段','go']]],
+['这个活动价还有效吗?',[['检索服务政策','向量检索加关键词',''],['检查失效日期','过期的知识已自动下线','go'],['有效才回答','并带上生效日期','']]],
+['书柜怎么安装?',[['检索说明书切片','按安装步骤切分',''],['按步骤回答','一步一步给出','go'],['客户发来照片?','用多模态模型识别是哪个零件','']]],
+['报销要什么材料?',[['识别提问人','部门、职级',''],['按权限过滤','只在他能看的范围内检索','go'],['回答并附出处','员工可点「答错了」','']]],
+['某某的工资是多少?',[['识别提问人','部门、职级',''],['权限检查:无权限','敏感数据只给对应人看','stop'],['拒绝并提示联系 HR','不展示任何知识片段','stop']]]
+];
+(function(){
+  const c=$('#routeChips'),p=$('#routePath');
+  c.innerHTML=ROUTE.map((r,i)=>`<button type="button" class="btn" data-i="${i}">${r[0]}</button>`).join('');
+  function pick(i){$$('button',c).forEach(b=>b.classList.toggle('on',+b.dataset.i===i));p.innerHTML=`<div class="path">${ROUTE[i][1].map(s=>`<div class="${s[2]}">${s[0]}<small>${s[1]}</small></div>`).join('')}</div>`}
+  c.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+  pick(0);
+})();
+const PLAT=[
+['IM 自带 AI 知识问答(飞书知识问答、企业微信 / 钉钉智能助手)','内部制度问答,文档本来就在该 IM 的云文档里','权限天然继承,上线最快','对接外部客服系统和商品库的能力有限',['int','nodev']],
+['Dify 私有化部署 + 自选模型','要接客服系统、商品库,要切换多个模型','工作流灵活,数据在自己服务器','需要运维;开源许可证限制多租户运营',['int2','priv']],
+['扣子(Coze)企业版等 SaaS 智能体平台','没有开发资源,要快','零代码,插件多','数据在第三方,敏感数据要评估',['nodev']],
+['客服系统厂商自带 AI','客服场景,厂商已有成熟模块','和坐席工作台天然集成','往往按坐席或会话收费,要算账',['int2']]
+];
+const PCH=[['内部制度问答','int'],['要接客服系统和商品库','int2'],['没有开发资源','nodev'],['数据不能出公司','priv']];
+(function(){
+  let f=null;const chips=$('#platChips'),t=$('#platTable');
+  function draw(){
+    chips.innerHTML=PCH.map(p=>`<button type="button" class="btn${f===p[1]?' on':''}" data-f="${p[1]}">${p[0]}</button>`).join('');
+    t.innerHTML=`<thead><tr><th>方案</th><th>适合</th><th>优点</th><th>注意</th></tr></thead><tbody>`+PLAT.map(r=>{const hit=f&&r[4].includes(f);return`<tr class="${hit?'sel':''}" style="${f&&!hit?'opacity:.4':''}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`}).join('')+`</tbody>`;
+  }
+  chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f=f===b.dataset.f?null:b.dataset.f;draw()});
+  draw();
+})();
+const ENTRY=[
+{n:'IM',lead:'建一个统一的「公司助手」机器人,员工私聊或在群里 @ 提问。',items:['回答必须附出处链接。','员工可点「有用 / 没用 / 答错了」。','权限按员工的部门和职级过滤,财务制度只给对应的人看到。']},
+{n:'OA',lead:'嵌在审批流里,做两件事。',items:['提交前检查:报销单缺发票、合同缺条款时提示。','审批人侧:给摘要和风险点。','AI 只提示,不自动通过,也不自动驳回。']},
+{n:'客服系统',lead:'坐席工作台侧边栏,客户消息进来后自动给出 1 到 3 条推荐答复和出处。',items:['坐席一键发送,或修改后发送。','系统记录「原样采纳 / 修改后发送 / 弃用」。','这个采纳率,就是后面能否开自动回复的依据。(第 4 步有可操作的示例)']}
+];
+tabs($('#entryTabs'),ENTRY.map(e=>e.n),i=>{const d=ENTRY[i];$('#entryBody').innerHTML=`<p style="font-size:15.5px">${d.lead}</p><ul class="l" style="margin-top:6px">${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`});
+
+/* ---------- 第 6 步:提示词 ---------- */
+const PROMPT=[
+['角色与任务','你是××家居客服坐席的答复助手,只为坐席生成可以直接发给客户的回复。','先限定它是谁、服务谁、只做什么,避免它自由发挥。'],
+['可用信息','【知识】检索到的内容,每条带出处和生效日期。','把依据摆在明处,要求回答只能基于这里。'],
+['规则','1. 价格和赔付金额只能引用知识原文。\n2. 知识里没有,回答「转人工」。\n3. 不评价其他品牌。','编号短句,每条都能检查。「别乱承诺」这类话没法检查,要写成具体行为。'],
+['输出格式','纯文本,不超过 120 字。需要程序处理时输出 JSON:{reply, source_ids, need_human}','程序要用的一律结构化。解析失败自动重试一次。'],
+['示例','2 到 4 个正例,再加 1 个「不知道就说不知道」的反例。','反例很重要:不给它看过「不知道」怎么答,它就会硬答。'],
+['自检','输出前核对:数字是否来自原文,语气是否出现承诺。','让模型在输出前再过一遍最容易出事的两项。']
+];
+tabs($('#pTabs'),PROMPT.map((p,i)=>`${i+1} ${p[0]}`),i=>{const p=PROMPT[i];$('#pBody').innerHTML=`<div class="muted" style="margin-bottom:4px">示例写法</div><pre style="white-space:pre-wrap;font:14.5px/1.7 var(--sans);background:#fff;border:1px solid var(--hair);padding:10px 12px">${p[1]}</pre><p style="margin-top:10px;font-size:14.5px"><b>为什么这样写:</b>${p[2]}</p>${i<2?'<p class="muted" style="margin-top:6px;font-size:13px">第 1、2 段放在提示词最前面,内容固定不变,正好能吃到缓存折扣。</p>':''}`});
+
+/* ---------- 第 6 步:上线门槛 ---------- */
+const GATE=[
+{n:'事实正确率',u:'%',th:90,dir:'min',v:92,min:60,max:100,step:1},
+{n:'高风险错误(价格、赔付、承诺)',u:'条',th:0,dir:'max',v:0,min:0,max:10,step:1},
+{n:'该拒答时拒答',u:'%',th:95,dir:'min',v:96,min:60,max:100,step:1},
+{n:'出处正确',u:'%',th:90,dir:'min',v:91,min:60,max:100,step:1},
+{n:'格式依从',u:'%',th:98,dir:'min',v:98.5,min:80,max:100,step:.5},
+{n:'坐席侧边栏首字时间',u:'秒',th:3,dir:'max',v:2.4,min:0,max:10,step:.1}
+];
+(function(){
+  const rows=$('#gateRows');
+  rows.innerHTML=GATE.map((g,i)=>`<div class="row" style="grid-template-columns:120px minmax(0,1fr) 84px"><label for="g${i}" style="font-size:13.5px;line-height:1.35">${g.n}<div class="muted" style="font-size:12px">门槛 ${g.dir==='min'?'≥':'≤'} ${g.th}${g.u}</div></label><input type="range" id="g${i}" min="${g.min}" max="${g.max}" step="${g.step}" value="${g.v}"><output id="g${i}O"></output></div>`).join('');
+  function calc(){
+    const fails=[];
+    GATE.forEach((g,i)=>{const v=+$('#g'+i).value;const ok=g.dir==='min'?v>=g.th:v<=g.th;if(!ok)fails.push(g.n);
+      $('#g'+i+'O').innerHTML=`${v}${g.u} <span style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✓':'✗'}</span>`});
+    $('#gateVerdict').innerHTML=fails.length?`<div class="verdict bad">不能上线<small>还差 ${fails.length} 项:${fails.join('、')}</small></div>`:`<div class="verdict ok">六项都过了,可以进入灰度<small>先让 3 名资深客服试用,不是直接全员开放</small></div>`;
+  }
+  rows.addEventListener('input',calc);calc();
+})();
+
+/* ---------- 第 6 步:成本计算器 ---------- */
+(function(){
+  const P={flash:{miss:2,hit:.04,out:8},pro:{miss:9,hit:.3,out:27}};
+  const D=[
+   {id:'calls',l:'每天调用次数',min:100,max:20000,step:100,v:3000,f:v=>fmt(v)+' 次'},
+   {id:'tin',l:'每次输入 tokens',min:500,max:10000,step:100,v:3000,f:v=>fmt(v)},
+   {id:'tout',l:'每次输出 tokens',min:50,max:2000,step:50,v:300,f:v=>fmt(v)},
+   {id:'cache',l:'输入命中缓存比例',min:0,max:100,step:5,v:50,f:v=>v+'%'},
+   {id:'peak',l:'高峰时段调用占比',min:0,max:100,step:10,v:100,f:v=>v+'%'}
+  ];
+  const D2=[
+   {id:'adopt',l:'采纳率(示例)',min:0,max:100,step:5,v:60,f:v=>v+'%'},
+   {id:'mins',l:'每次采纳省(分钟,示例)',min:.5,max:5,step:.5,v:1,f:v=>v+' 分'},
+   {id:'wage',l:'人时成本(元/小时,示例)',min:20,max:100,step:5,v:30,f:v=>v+' 元'}
+  ];
+  const rw=d=>`<div class="row" style="grid-template-columns:150px minmax(0,1fr) 84px"><label for="c_${d.id}">${d.l}</label><input type="range" id="c_${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.v}"><output id="c_${d.id}O"></output></div>`;
+  $('#calc').innerHTML=`<div class="row" style="grid-template-columns:150px minmax(0,1fr)"><label for="c_model">用哪个模型</label><select id="c_model"><option value="flash">全部用 flash</option><option value="pro">全部用 pro</option><option value="route">分级路由(简单问题走 flash)</option></select></div>
+   <div id="c_simpleRow" style="display:none">${rw({id:'simple',l:'简单问题占比',min:0,max:100,step:5,v:80,f:v=>v+'%'})}</div>`+D.map(rw).join('')+`<div style="border-top:1px dashed var(--hair);margin:10px 0 4px"></div>`+D2.map(rw).join('');
+  const all=D.concat(D2,[{id:'simple',f:v=>v+'%'}]);
+  const val=id=>+$('#c_'+id).value;
+  const per=(m,tin,tout,c,pk)=>{const mult=pk+(1-pk)*.5;return(tin*(1-c)*m.miss+tin*c*m.hit+tout*m.out)/1e6*mult};
+  function calc(){
+    all.forEach(d=>{$('#c_'+d.id+'O').textContent=d.f(val(d.id))});
+    const mode=$('#c_model').value;$('#c_simpleRow').style.display=mode==='route'?'':'none';
+    const tin=val('tin'),tout=val('tout'),c=val('cache')/100,pk=val('peak')/100,s=val('simple')/100,calls=val('calls');
+    const pf=per(P.flash,tin,tout,c,pk),pp=per(P.pro,tin,tout,c,pk);
+    const one=mode==='flash'?pf:mode==='pro'?pp:s*pf+(1-s)*pp;
+    const month=one*calls*30,base=per(P.pro,tin,tout,0,1)*calls*30;
+    $('#cMonth').textContent='¥ '+fmt(month);
+    $('#cPer').textContent=`单次约 ${(one*100).toFixed(2)} 分钱,按每月 30 天算`;
+    $('#cBar').style.width=Math.min(100,month/base*100)+'%';
+    $('#cBarNote').textContent=`条长 = 占「全部用 pro、不用缓存、全在高峰」(¥ ${fmt(base)})的比例`;
+    const hrs=calls*30*val('adopt')/100*val('mins')/60,save=hrs*val('wage');
+    $('#cHours').textContent=`约 ${fmt(hrs)} 人时 / 月`;
+    $('#cSave').textContent=`折合 ¥ ${fmt(save)},模型费约占 ${save?(month/save*100).toFixed(1):'–'}%。人时和时薪是示例,换成跟岗实测的数字。`;
+  }
+  $('#calc').addEventListener('input',calc);$('#calc').addEventListener('change',calc);calc();
+})();
+
+/* ---------- 第 7 步:上线检查表、灰度 ---------- */
+const LAUNCH=[
+['评测达到门槛','见第 6 步的六项门槛'],
+['有兜底','AI 不会答时转人工,或回答「没找到」'],
+['权限已测越权','例如普通员工问「某某的工资是多少」'],
+['日志记录完整','问题、检索结果、回答、模型、成本、反馈'],
+['有一键关停开关',''],
+['种子用户试用一周,无高风险问题',''],
+['使用说明和 3 分钟操作视频已发',''],
+['对外内容已加 AI 标识','见第 9 步的合规要求']
+];
+(function(){
+  const l=$('#launchList');
+  l.innerHTML=LAUNCH.map((x,i)=>`<label class="check"><input type="checkbox" data-i="${i}"><span>${x[0]}${x[1]?`<small>${x[1]}</small>`:''}</span></label>`).join('');
+  function draw(){const n=$$('input:checked',l).length;$('#launchBar').style.width=n/8*100+'%';
+    $('#launchVerdict').className='verdict '+(n===8?'ok':'');$('#launchVerdict').innerHTML=n===8?'可以上线<small>八项全部签字</small>':`${n} / 8<small>还差 ${8-n} 项,不能上线</small>`}
+  l.addEventListener('change',draw);draw();
+})();
+(function(){
+  const rw=(id,l,min,max,step,v,f)=>`<div class="row" style="grid-template-columns:150px minmax(0,1fr) 62px"><label for="${id}">${l}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output id="${id}O"></output></div>`;
+  $('#grayRows').innerHTML=rw('gAd','连续两周采纳率',0,100,5,55);
+  $('#autoRows').innerHTML=rw('aMo','辅助稳定运行(月)',0,6,1,2)+rw('aRaw','低风险问题原样采纳率',50,100,5,85);
+  const stages=[['第 1 周','3 名资深客服试用'],['第 2–3 周','扩到一个班组'],['全员开放','采纳率达标后'],['夜间自动回复','仅低风险问题']];
+  function draw(){
+    const ad=+$('#gAd').value,risk=$('#grayRisk').checked,mo=+$('#aMo').value,raw=+$('#aRaw').value;
+    $('#gAdO').textContent=ad+'%';$('#aMoO').textContent=mo+' 月';$('#aRawO').textContent=raw+'%';
+    const gOk=ad>=60&&risk;
+    $('#grayVerdict').innerHTML=gOk?`<div class="verdict ok">可以扩大到全员<small>采纳率 ≥ 60%,且无高风险错误</small></div>`:`<div class="verdict bad">留在班组继续观察<small>${!risk?'出现过高风险错误,先修复再评估':'采纳率还不到 60%,先看被弃用的回答为什么不好用'}</small></div>`;
+    const aOk=gOk&&mo>=2&&raw>=90;
+    $('#autoVerdict').innerHTML=aOk?`<div class="verdict ok">可以申请开夜间自动回复<small>仍保留一键关停</small></div>`:`<div class="verdict bad">暂不开自动<small>${!gOk?'先要通过上面的扩大条件':mo<2?'辅助模式要先稳定运行至少 2 个月':'原样采纳率要持续 ≥ 90%'}</small></div>`;
+    const stage=aOk?3:gOk?2:1;
+    $('#grayPath').innerHTML=stages.map((s,i)=>`<div class="${i===stage?'go':''}">${s[0]}<small>${s[1]}</small></div>`).join('');
+  }
+  $('#grayRows').addEventListener('input',draw);$('#autoRows').addEventListener('input',draw);$('#grayRisk').addEventListener('change',draw);draw();
+})();
+
+/* ---------- 第 8 步:加分项 ---------- */
+const HOME=[
+['参数多,容易答错(尺寸、承重、材质、色差)','商品知识必须结构化,答案必须附原文出处。'],
+['大件退货成本高,来回运费高','「下单前答清楚」的价值,可以用退货数据直接算:因描述不符导致的退货占比。'],
+['安装问题多','把说明书和安装视频切成按步骤的问答;客户发来照片时,用多模态模型识别是哪个零件。'],
+['场景图需求大,同一件沙发要放进不同风格的客厅','用生图工具做场景合成,但商品本体必须用实拍图。不允许 AI 重画商品外观,避免图文不符引起客诉。']
+];
+const XB={
+ tasks:['多语种 listing 生成(输入是商品字段,不含个人信息)','海外客服邮件回复辅助(含客户个人信息)','海外差评分析(公开评价,可能带少量个人信息)'],
+ res:[
+  [['ok','可以。'],['ok','可以。通过公司合规渠道采购,先经法务确认。']],
+  [['warn','先脱敏,再调用。把海外客户个人信息发给国内模型涉及数据出境,具体路径以法务意见为准。'],['bad','不可以直接调用。方案规定海外模型只用于不含个人信息的任务,必须先脱敏。']],
+  [['warn','先脱敏,再调用。具体路径以法务意见为准。'],['warn','脱敏后可用,并需经法务确认。']]
+ ]
+};
+tabs($('#bonusTabs'),['家居品类','跨境','数据分析'],i=>{
+  const b=$('#bonusBody');
+  if(i===0){
+    b.innerHTML=`<p class="muted" style="margin-bottom:10px">家居的特点,决定 AI 的重点放在哪。</p><table><thead><tr><th style="width:40%">家居品类的特点</th><th>所以 AI 的重点是</th></tr></thead><tbody>${HOME.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table><div class="verdict" style="margin-top:14px">红线:商品像素不让 AI 重画<small>场景可以生成,商品本体必须是实拍。</small></div>`;
+  }else if(i===1){
+    b.innerHTML=`<div class="cols" style="--n:3"><div><h4>多语种 listing</h4><p class="muted">以商品库字段为输入,按平台规则和当地术语表生成。母语审核员抽检 10%。</p></div><div><h4>海外客服回复辅助</h4><p class="muted">先做邮件和站内信,实时聊天放到后面。</p></div><div><h4>差评与退货原因分析</h4><p class="muted">每周批量归类,交给商品部改进。</p></div></div>
+    <h3><span>数据能不能发给这个模型?选一个任务和一类模型</span></h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><select id="xT" aria-label="任务">${XB.tasks.map((t,j)=>`<option value="${j}">${t}</option>`).join('')}</select><select id="xM" aria-label="模型类别"><option value="0">国内模型</option><option value="1">海外模型</option></select></div>
+    <div id="xR" style="margin-top:12px;max-width:44em"></div>
+    <h3><span>两条合规线,先跟法务确认</span></h3>
+    <div class="cols" style="--n:2"><div><h4>数据出境</h4><p class="muted">原则上客户信息先脱敏再调用模型。具体路径以法务意见为准。</p></div><div><h4>目标市场规则</h4><p class="muted">欧盟 AI 法案第 50 条的透明度义务已于 2026 年 8 月 2 日开始适用:面向欧盟用户的聊天机器人要告知对方正在与 AI 交互,AI 生成的部分内容也有标识要求。做欧洲站之前,需要法务逐条确认。<a href="https://www.bakerbotts.com/thought-leadership/publications/2026/september/eu-ai-act-article-50-transparency-obligations-go-live" target="_blank" rel="noopener">来源</a></p></div></div>`;
+    const upd=()=>{const r=XB.res[+$('#xT').value][+$('#xM').value];$('#xR').innerHTML=`<div class="verdict ${r[0]==='ok'?'ok':r[0]==='bad'?'bad':''}">${r[0]==='ok'?'可以':r[0]==='bad'?'不可以':'有条件'}<small>${r[1]}</small></div>`};
+    $('#xT').onchange=upd;$('#xM').onchange=upd;upd();
+  }else{
+    b.innerHTML=`<div class="cols" style="--n:3"><div><h4>上线前:场景测算</h4><p class="muted">把每个场景的月人时、出错损失算出来,就是第 3 步的打分依据。</p></div><div><h4>上线后:效果对比</h4><p class="muted">客服处理时长用上线前后同期对比;有条件时做班组间 A/B,一组用、一组不用。</p></div><div><h4>客户的声音:主题分析</h4><p class="muted">对会话和评价做主题归类,每月给商品部一份「被问最多、被骂最多」的清单。</p></div></div><p class="note">工具用 SQL 加多维表格或 BI 看板。所有分析结论都写进月度复盘。</p>`;
+  }
+});
+
+/* ---------- 第 9 步:合规 ---------- */
+const COMPL=[
+['数据分级','公开(商品公开信息)、内部(制度、SOP)、敏感(客户手机号和地址、员工薪资、合同金额)。敏感数据只走国内模型且调用前脱敏,或只在私有化部署的环境里处理。'],
+['权限','知识库按部门和职级分权,检索时按提问人的权限过滤。上线前专门测越权。'],
+['日志','保留问题、检索结果、回答、模型和反馈,保存期限按公司数据政策。日志本身也是敏感数据,只有我和指定开发能看。'],
+['对外内容标识','《人工智能生成合成内容标识办法》自 2025 年 9 月 1 日起施行,要求对 AI 生成的文字、图片、音视频等内容添加显式或隐式标识。公司对外发布的 AI 生成图片、视频,以及客服自动回复,按平台要求和该办法加标识。具体做法由法务确认后,写进上线检查表。<a href="https://www.lexology.com/library/detail.aspx?g=b427f897-efdd-481d-90ca-a8fabf57ba87" target="_blank" rel="noopener">来源</a>'],
+['内部使用的适用范围','《生成式人工智能服务管理暂行办法》第二条规定,企业研发、应用生成式 AI 技术但未向境内公众提供服务的,不适用该办法。纯内部工具属于这种情况,但是否涉及其他备案要求,仍请法务确认。一旦面向公众,例如官网客服机器人直接对客户开放,要请法务重新评估。'],
+['员工使用规范','发一页纸《AI 使用规范》,说清楚哪些数据不能贴进外部 AI 工具,哪些工具是公司批准的。']
+];
+$('#compl').innerHTML=COMPL.map(c=>`<details><summary>${c[0]}</summary><div>${c[1]}</div></details>`).join('');
+
+/* ---------- 第 10 步:预算、风险 ---------- */
+const BUD=[
+['大模型 API',2000,6000,'客服辅助、内部问答、批量文案、质检合计;分级路由和缓存做好后取下限'],
+['服务器(Dify + 向量库)',1000,2000,'8 核 32G 起步,按云厂商报价'],
+['IM 自带 AI 能力',0,0,'视现有套餐,部分已含在企业版中,需确认'],
+['生图生视频工具',1000,3000,'设计和内容团队的几个账号,按需购买']
+];
+(function(){
+  const el=$('#budget');
+  el.innerHTML=BUD.map((b,i)=>`<label class="check"><input type="checkbox" data-i="${i}" checked><span><b>${b[0]}</b> <span class="num">${b[2]?fmt(b[1])+'–'+fmt(b[2]):'视套餐'}</span><small>${b[3]}</small></span></label>`).join('');
+  function draw(){let lo=0,hi=0;$$('input',el).forEach(c=>{if(c.checked){lo+=BUD[+c.dataset.i][1];hi+=BUD[+c.dataset.i][2]}});$('#budSum').textContent=fmt(lo)+' – '+fmt(hi)}
+  el.addEventListener('change',draw);draw();
+})();
+const RISK=[
+['知识没人维护','上线一个月后答案过期','知识负责人写进部门职责;失效日期自动下线;月度复盘公布各部门「过期知识数」'],
+['员工不用','上线后活跃度下滑','入口放进员工每天在用的系统,不新开网页;种子用户带动;先解决最烦人的问题'],
+['AI 答错造成损失','报错价格、乱承诺赔付','金额和承诺类只允许引用原文;先辅助后自动;保留一键关停'],
+['系统接口打不通','客服或 OA 系统不开放接口','第一周就确认接口;打不通就先用 IM 机器人过渡,同步推动厂商对接'],
+['业务需求太多太散','每个部门都想要','统一需求池和打分尺,评审结论公开'],
+['模型或价格变化','某个模型下线或涨价','网关多模型备份;每季度用同一套测试集复评'],
+['合规风险','数据出境、对外内容未标识','数据分级加脱敏;上线检查表里有法务签字项']
+];
+$('#risks').innerHTML=RISK.map(r=>`<details><summary>${r[0]}</summary><div><b>表现:</b>${r[1]}<br><b>应对:</b>${r[2]}</div></details>`).join('');
+
+/* ---------- 滚动联动 ---------- */
+let ticking=false;
+function onScroll(){
+  ticking=false;
+  const y=innerHeight*0.35;let idx=0,changed=false;
+  secs.forEach((s,i)=>{
+    const r=s.getBoundingClientRect();
+    if(r.top<=y)idx=i;
+    if(!s._v&&r.top<innerHeight*0.55&&r.bottom>innerHeight*0.2){
+      s._v=1;(s.dataset.jd||'').split(',').filter(Boolean).forEach(c=>{if(!done.has(c)){done.add(c);changed=true}});
+    }
+  });
+  if(changed)renderParts();
+  if(idx!==cur||!onScroll.init){
+    cur=idx;onScroll.init=1;
+    $$('a',rail).forEach(a=>a.classList.toggle('on',a.dataset.id===secs[cur].id));
+    $$('#flow button').forEach(b=>b.classList.toggle('on',b.dataset.id===secs[cur].id));
+    const a=$('a.on',rail);
+    if(a&&rail.scrollHeight>rail.clientHeight&&getComputedStyle(rail).position==='fixed')rail.scrollTop=a.offsetTop-rail.clientHeight/2;
+  }
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+renderParts();onScroll();
+})();
+</script>
+</body>
+</html>
