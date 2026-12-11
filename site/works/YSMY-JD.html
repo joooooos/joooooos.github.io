@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="author" content="joooooos&amp;Claude">
+<meta name="description" content="针对家居电商企业内部 AI 产品经理岗位的预案与交互原型：场景选择、知识边界、模型评测与灰度验证。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 产品经理岗位落地说明书</title>
+<title>家居电商 AI 产品经理｜先验证什么，再决定做什么</title>
 <style>
 :root{
   --ink:#14202B; --ink2:#43515D; --hair:#C3CBD0; --paper:#E1E6E3; --sheet:#FFFFFF;
@@ -66,6 +67,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);cursor:point
 .parts .grp:first-of-type{border-top:none}
 .parts button.it{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:none;background:none;padding:6px 18px;cursor:pointer;font-size:14px;line-height:1.5}
 .parts button.it:hover{background:var(--mark-soft)}
+.parts a.it{display:flex;gap:10px;padding:9px 18px;text-decoration:none;font-size:14px;line-height:1.55;border-top:1px solid var(--hair)}
+.parts a.it:hover{background:var(--mark-soft)}
+#case-demo,#trial-compare,#discussion{scroll-margin-top:20px}
+@media (max-width:900px){#case-demo,#trial-compare,#discussion,.sheet{scroll-margin-top:58px}}
 .parts .bx{flex:none;width:18px;height:18px;border:2px solid var(--ink);margin-top:2px;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
 .parts .it.done .bx{background:var(--ink);color:var(--mark)}
 .parts .it .cd{font-family:var(--num);font-weight:700;width:42px;flex:none;white-space:nowrap}
@@ -204,19 +209,26 @@ td .go:hover{background:var(--mark)}
 
 <header class="hero" id="top">
   <div>
-    <p class="role">企业内部 AI 产品经理</p>
-    <h1>AI 产品经理<br>岗位落地说明书</h1>
-    <p class="tag">先弄清哪些工作值得用 AI，再决定怎么接入、怎么验证、什么时候可以扩大使用。</p>
-    <p class="how">3 分钟导读：从目录看「场景评估」的打分、「立项与原型」的坐席演示，以及「模型·评测·降本」的上线门槛。翻页用 <span class="kbd">J</span> <span class="kbd">K</span> 或方向键。原型未接业务系统，测算为示例；工作经历见随附简历。</p>
+    <p class="role">企业内部 AI 产品经理 · 方案与原型</p>
+    <h1>我会先验证什么？<br>家居客服坐席辅助</h1>
+    <p class="tag">先试商品尺寸和发货政策；涉及赔付，交还人工。如果原话术已经够快，或知识和权限拿不到，就不硬上 AI。</p>
+    <p class="how">这是一份针对岗位的预案。场景、规则和数据均为示例，未接入真实业务；过往经历见随附简历。</p>
+    <p style="margin-top:16px"><a class="btn pri" href="#case-demo">试一下坐席原型</a> <a class="btn" href="#discussion">看整体提效方案</a></p>
   </div>
-  <aside class="parts" id="parts" aria-label="JD 零件清单"></aside>
+  <aside class="parts" aria-label="方案速览">
+    <header><b>方案速览</b><span>01–03</span></header>
+    <div class="grp">可直接跳到对应段落</div>
+    <a class="it" href="#s3"><span class="cd">01</span><span><b>先做哪一件？</b><br>坐席辅助、原快捷话术，还是内部制度问答。</span></a>
+    <a class="it" href="#case-demo"><span class="cd">02</span><span><b>210 cm 答对了，为什么还不能说能进门？</b><br>同一件沙发，看两种问题需要哪些事实。</span></a>
+    <a class="it" href="#trial-compare"><span class="cd">03</span><span><b>坐席愿意用，但反而更慢，怎么办？</b><br>同为 70% 采纳率，两种结果，两种决定。</span></a>
+  </aside>
 </header>
 
 <!-- ============ 总览 ============ -->
 <section class="sheet" id="s0" data-nav="总览" data-key="总" data-jd="">
   <div class="sh"><div class="stepno">总</div>
-    <div><h2>先看全貌:一个底座、一个场景池、一套运营机制</h2>
-    <p class="lede">先用业务数据选场景，再按需要接知识、权限和评测；上线后看净省工时、质量和费用。这是试点方案，不是已完成的项目。</p></div><div class="jd"></div></div>
+    <div><h2>先跑通一个场景，再决定什么值得复用</h2>
+    <p class="lede">先证明坐席在哪一步花时间，再挑最小辅助范围。只有这一步真的更省时、也没放大错答风险，才讨论扩面。</p></div><div class="jd"></div></div>
   <div class="sb">
     <div class="two" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px">
       <div>
@@ -251,8 +263,8 @@ td .go:hover{background:var(--mark)}
         <h4 style="font-size:17px;margin-bottom:8px">三条做事原则</h4>
         <table>
           <tr><td style="width:36%;font-weight:700">场景先于技术</td><td>先算清一个场景每月消耗多少人时、出错一次损失多少,再决定要不要上 AI。演示好看但没人每天用的项目不立项。</td></tr>
-          <tr><td style="font-weight:700">知识和评测题是资产,模型是耗材</td><td>模型版本和价格会变。知识来源和评测题要留在手里，换模型时用同一套题重新验收。</td></tr>
-          <tr><td style="font-weight:700">先辅助，再判断是否适合自动化</td><td>先让员工用草稿、做判断。采纳率看草稿有没有用，抽检和高风险错误才决定能否扩大。Wayfair 的供应商工单是外部参考：部分流程自动化比例最高达 70%，不作为本试点目标。<a href="https://openai.com/index/wayfair" target="_blank" rel="noopener">来源</a></td></tr>
+          <tr><td style="font-weight:700">知识与评测先留在业务手里</td><td>模型版本和价格会变。知识来源和评测题要留在手里，换模型时用同一套题重新验收。题库保留预期动作和依据，不只留最终答案。</td></tr>
+          <tr><td style="font-weight:700">先辅助，再判断是否适合自动化</td><td>先让员工用草稿、做判断。采纳率看草稿有没有被用；净工时没下降或质量不过线，都不扩大。Wayfair 的供应商工单是外部参考：部分流程自动化比例最高达 70%，不作为本试点目标。<a href="https://openai.com/index/wayfair" target="_blank" rel="noopener">来源</a></td></tr>
         </table>
       </div>
     </div>
@@ -263,26 +275,26 @@ td .go:hover{background:var(--mark)}
     <h3><span>90 天排期示例：点一条看交付物和验收标准</span></h3>
     <div class="gantt" id="gantt"></div>
     <div class="panel soft" id="ganttInfo" style="margin-top:10px;font-size:14.5px"></div>
-    <p class="note">第 90 天用一张表复盘：各试点实际省了多少净工时、花了多少钱、下一步继续还是暂停。没采到的数据不估成结果。</p>
+    <p class="note">排期只示意依赖关系，不保证周数。第一个场景没过验收时，复盘原因、缩范围或停下，不按日历启动下一个。</p>
   </div>
 </section>
 
 <!-- ============ 1 第一周 ============ -->
 <section class="sheet" id="s1" data-nav="第一周对齐" data-key="1" data-jd="R2,Q4">
   <div class="sh"><div class="stepno">1</div>
-    <div><h2>第一周:先把假设核对清楚,再动手</h2>
-    <p class="lede">我没有公司的内部信息,方案基于六条假设。入职第一周逐条确认,不成立的就按右边的办法调整。</p></div><div class="jd"></div></div>
+    <div><h2>第一周：先问清什么会改变试点方向</h2>
+    <p class="lede">还没有公司的会话、系统和权限数据。下面是开题假设，不是对公司的现状判断。</p></div><div class="jd"></div></div>
   <div class="sb">
-    <h3><span>六条假设:点「不成立」看怎么调</span></h3>
+    <h3><span>六条开题假设：点「不成立」看会改什么</span></h3>
     <div id="assume"></div>
-    <h3><span>和拍板人谈 30 分钟,约定四件事</span></h3>
+    <h3><span>立项前和业务负责人对齐四件事</span></h3>
     <div class="cols" style="--n:4">
       <div><h4>想省什么</h4><p class="muted">今年最想省的钱,或者最想提的效率是什么。</p></div>
       <div><h4>预算上限</h4><p class="muted">AI 每月能花多少,第一期按什么规模做。</p></div>
       <div><h4>数据红线</h4><p class="muted">先确认哪些数据能发给哪家服务、在哪里处理、能留多久，再选模型。</p></div>
-      <div><h4>成功的样子</h4><p class="muted">我会建议用能算的数字:每月节省人时、客服首次解决率。</p></div>
+      <div><h4>成功的样子</h4><p class="muted">比较同类会话净处理时间；首次解决率与高风险错答作为护栏，不能用采纳率替代。</p></div>
     </div>
-    <p class="note">如果公司没有这位拍板人,第一周的第一件事就是争取一位。否则场景优先级会一直吵下去。</p>
+    <p class="note">没有人对试点范围、质量和停机负责，就先做访谈和离线回放，不接生产。</p>
   </div>
 </section>
 
@@ -290,12 +302,12 @@ td .go:hover{background:var(--mark)}
 <section class="sheet" id="s2" data-nav="业务调研" data-key="2" data-jd="R1,R2,Q4">
   <div class="sh"><div class="stepno">2</div>
     <div><h2>业务调研:把「客服提效」这种大词,拆成具体动作</h2>
-    <p class="lede">前四周的产出是一张场景清单。每一行是一个具体动作,有频次、有耗时、有出错损失。</p></div><div class="jd"></div></div>
+    <p class="lede">先用脱敏会话找高频意图，再用跟岗把整单时间拆开：查资料、确认、回复、转人工与返工。</p></div><div class="jd"></div></div>
   <div class="sb">
     <h3><span>三件事同时做</span></h3>
     <div class="cols">
       <div><h4>访谈</h4>
-        <p class="muted">按试点范围找负责人和一线员工。以 8 个部门为例，每个部门访谈 1 名负责人和 2 名一线员工，先问同样三题，便于比较。</p></div>
+        <p class="muted">先问坐席、客服主管和商品资料维护人。用相同的实际会话分别问：哪一步慢、答案在哪、错了谁处理。</p></div>
       <div><h4>跟岗</h4>
         <p class="muted">先看客服、商品上新和售后各怎么做，记录查资料、核对和返工花多久，再用系统日志核对。</p></div>
       <div><h4>拉数据</h4>
@@ -312,7 +324,7 @@ td .go:hover{background:var(--mark)}
       <thead><tr><th>部门</th><th>具体动作</th><th>每月次数</th><th>单次耗时</th><th>出错损失</th><th>现有知识在哪</th></tr></thead>
       <tbody><tr><td>客服</td><td>查询商品尺寸并回复客户</td><td class="muted">跟岗后填</td><td class="muted">跟岗后填</td><td class="muted">退货运费、客诉</td><td class="muted">商品库字段、说明书</td></tr></tbody>
     </table>
-    <p class="note">这是格式示例。真实的数字要到调研之后才有,预计整理出 30 到 50 条。</p>
+    <p class="note">先把「摆得下」和「搬得进」分成两类再算频次。抽样记录常用的快捷话术、有效资料覆盖率及查询耗时；如果查找不是主要耗时，就不拿问答当首选。</p>
   </div>
 </section>
 
@@ -339,7 +351,7 @@ td .go:hover{background:var(--mark)}
       <div><h4>敢不敢放手</h4><p class="muted">容错度只有 1 分的场景,只做辅助,不做自动。例如直接改价格、直接对外承诺赔付。</p></div>
       <div><h4>证不证明得了</h4><p class="muted">可验证性低于 3 分，先不做。先找到能核对的答案、业务验收标准，或能测量的前后对照。</p></div>
     </div>
-    <p class="note">先过初筛，再看总分：22 分及以上进首期候选，18–21 分进二期候选，更低的留在观察池。分档是示例，不是立项或自动化审批。</p>
+    <p class="note">先过初筛，再看总分：22 分及以上进首期候选，18–21 分进二期候选，更低的留在观察池。分档是示例，不是立项或自动化审批。若资料缺失或不能获批接入，优先缩到有权威来源的意图；若原有话术同样快且准，保留原流程。</p>
   </div>
 </section>
 
@@ -353,8 +365,8 @@ td .go:hover{background:var(--mark)}
     <div class="tabs" id="docTabs"></div>
     <div id="docBody" class="panel soft"></div>
 
-    <h3><span>原型示例:客服坐席侧边栏(可操作)</span></h3>
-    <p class="muted" style="margin-bottom:10px">先选一句客户的话，看有无答复和出处；再选坐席的处理动作，看下面的统计。修改和发送只是演示，不会真的编辑或发消息；赔付题只能转人工。</p>
+    <h3 id="case-demo"><span>坐席原型：同一件沙发，两个尺寸问题</span></h3>
+    <p class="muted" style="margin-bottom:10px">先点「放得下吗」，再点「能搬进去吗」。商品、尺寸、政策和版本均为示例；操作只改变本页，不会编辑真实回复或发送消息。</p>
     <div class="chat">
       <div class="cl">
         <div class="hd"><span>客户会话</span><span>示意数据</span></div>
@@ -362,13 +374,15 @@ td .go:hover{background:var(--mark)}
         <div class="chips" id="chatChips"></div>
       </div>
       <div class="cr">
-        <div class="hd"><span>AI 推荐答复</span><span id="chatKind"></span></div>
-        <div id="chatRec" class="muted">先选一句客户的话。</div>
+        <div class="hd"><span>坐席建议与依据</span><span id="chatKind"></span></div>
+        <div id="chatRec" class="muted" aria-live="polite">先选一句客户的话。</div>
         <div class="chips" id="chatActs"></div>
-        <div class="stats" id="chatStats"></div>
+        <div class="stats" id="chatStats" role="status"></div>
+        <p class="muted" id="chatCounts" style="margin-top:5px"></p>
+        <button class="btn" id="chatReset" type="button" style="margin-top:8px">重置演示</button>
       </div>
     </div>
-    <p class="note">这里的采纳率 =（原样发送 + 修改后发送）÷ 全部处理次数，转人工也计入分母。它只反映草稿有没有被用，不能证明答得对，也不能单独作为自动回复的依据。</p>
+    <p class="note">采纳率 =（原样发送＋修改后发送）÷ 已处理且展示过可发草稿的次数。应转人工的案例不进草稿分母，另记接管。真实试点也要把展示后被忽略的草稿计为未采纳。<a href="#trial-compare">看灰度对照</a>。</p>
   </div>
 </section>
 
@@ -391,7 +405,7 @@ td .go:hover{background:var(--mark)}
     </table>
 
     <h3><span>问一个问题,看它走哪条路</span></h3>
-    <p class="muted" style="margin-bottom:10px">商品参数优先查结构化字段,不靠文档切片。文档类知识才走检索。下面选一个问题试试。</p>
+    <p class="muted" style="margin-bottom:10px">与原型用同一组问题。尺寸优先查商品字段，政策先筛有效版本和适用范围；拿不到依据或权限时，不要求模型猜。</p>
     <div class="flt" id="routeChips"></div>
     <div id="routePath"></div>
     <p class="note">查字段能减少编数字，但查错 SKU、字段过期或改写时变了数字，仍会答错。先核对 SKU，再校验输出数字与来源一致。</p>
@@ -401,9 +415,9 @@ td .go:hover{background:var(--mark)}
       <div><h4>① 取前 200 个问题</h4><p class="muted">从有权限的脱敏会话中归类高频问题，先看前 200 个能覆盖多少咨询，再决定整理范围。</p></div>
       <div><h4>② 找唯一的权威答案</h4><p class="muted">每个问题找到一个答案和出处。找不到、或有两个互相矛盾的版本,列进「缺口清单」,交对应负责人限期补。</p></div>
       <div><h4>③ 每条知识带四个字段</h4><p class="muted">适用范围(哪些 SKU、站点、时间)、负责人、生效日期、失效日期。过期自动下线,避免活动结束了 AI 还在报活动价。</p></div>
-      <div><h4>④ 每周看一次反馈</h4><p class="muted">看「答不上来」和「被点踩」的回答,补进缺口清单。知识库因此变成每周维护的事,不是一次性项目。</p></div>
+      <div><h4>④ 每周看一次反馈</h4><p class="muted">收到错答先定位是哪一层：包装尺寸缺失交商品部，已更新却查到旧条款查索引与缓存，来源正确但数字写错就查生成与校验；修完把原题加入回归。</p></div>
     </div>
-    <p class="note">我会和每个部门的知识负责人签一张责任表:谁维护、多久更新、政策改了怎么通知。这需要拍板人出面背书,否则一个月后就没人更新了。</p>
+    <p class="note">由业务确认权威源、维护人和变更通知。比如外形尺寸与包装尺寸分开维护，政策记录站点、库存适用范围与生效期；冲突未解决，先在对应意图停用。</p>
 
     <h3><span>平台怎么选:先点你们的情况</span></h3>
     <div class="flt" id="platChips"></div>
@@ -419,8 +433,8 @@ td .go:hover{background:var(--mark)}
 <!-- ============ 6 模型、提示词、评测、降本 ============ -->
 <section class="sheet" id="s6" data-nav="模型·评测·降本" data-key="6" data-jd="R3,Q3">
   <div class="sh"><div class="stepno">6</div>
-    <div><h2>模型选择、提示词、准确性测试,以及降本</h2>
-    <p class="lede">先确认数据能送去哪里，再用同一套题比效果。网关统一接入和记账，换模型也要复测；达到质量门槛后再比成本。</p></div><div class="jd"></div></div>
+    <div><h2>先比现有做法，再决定模型和上线门槛</h2>
+    <p class="lede">同一批题先对照现有快捷话术、字段直出和检索草稿。简单字段能稳定直出，就不用模型；只有额外价值过线，才核算模型和维护成本。</p></div><div class="jd"></div></div>
   <div class="sb">
     <h3><span>选型:先看数据去哪,再看效果和价格</span></h3>
     <div class="cols" style="--n:3">
@@ -434,7 +448,7 @@ td .go:hover{background:var(--mark)}
     <div class="tabs" id="pTabs"></div>
     <div class="panel soft" id="pBody"></div>
     <div class="cols" style="--n:4;margin-top:14px">
-      <div><h4>规则用编号短句</h4><p class="muted">不写长段落。模型对短句的遵守度明显更好。</p></div>
+      <div><h4>规则用编号短句</h4><p class="muted">一条规则只写一个动作，便于逐条测是否遵守。</p></div>
       <div><h4>「禁止」要能检查</h4><p class="muted">写清遇到赔付就转人工，并用改写、反问等题型测试；不能只检查有没有「保证」两个字。</p></div>
       <div><h4>程序要用的一律结构化</h4><p class="muted">用结构化输出后校验必填字段；解析失败可重试一次，仍失败就不采用这条草稿。</p></div>
       <div><h4>提示词也要有版本</h4><p class="muted">记录修改原因，跑回归测试。重点看受影响的题和高风险题，不能只比较总分。</p></div>
@@ -447,19 +461,20 @@ td .go:hover{background:var(--mark)}
         <ul class="l" style="margin-top:6px">
           <li>示例：近 3 个月脱敏会话按咨询类型抽 <b>200</b> 题，资深坐席给标准答案和出处</li>
           <li>再补 <b>30</b> 道应当拒答或转人工的题(问竞品、问超政策的赔偿)</li>
-          <li>再补 <b>20</b> 道容易混淆的相似 SKU 题</li>
+          <li>再补 <b>20</b> 道相似 SKU 或缺资料的题：比如 210 cm 是对的，但没有包装和现场数据，正确动作是交人工核实</li>
         </ul>
         <p class="muted" style="margin-top:10px">格式和数字用程序校验；开放题先用人工标注校准评分，再用模型辅助打分。高风险题和争议题由人复核。</p>
         <p class="muted" style="margin-top:10px">上线后每周抽检，50 条是示例样本量。点踩先核实原因，确认是错答再入回归题；另留一批题，不拿来调提示词。</p>
       </div>
       <div class="panel">
         <b style="font-size:16px">上线门槛检查:拖动,看能不能过</b>
-        <p class="muted" style="margin:2px 0 8px">数值是演示门槛。高风险题单列；首字时间只看响应，不等于坐席拿到完整可用答复的时间。</p>
+        <p class="muted" style="margin:2px 0 8px">数值是演示门槛，生产前由业务按风险与样本量定。把高风险错误拖到 1，看整体正确率达标时为什么仍不能上线。</p>
         <div id="gateRows"></div>
         <div id="gateVerdict" style="margin-top:12px"></div>
       </div>
     </div>
 
+    <details><summary>评测怎么记：有效回复、正确接管和超时</summary><div>尺寸题核对 SKU 和数字，入户题核对是否正确接管，政策题核对版本和适用范围；答案碰巧正确但引用不支持，不算出处正确。P95 从触发算到可用回复或完整接管提示，统计所有触发。示例：等待上限 10 秒，超时按 10 秒计入 P95，并另报超时失败率。样本少时标注样本数，不用均值代替尾部表现。</div></details>
     <h3><span>降本:在不降质量的前提下,先算账</span></h3>
     <p class="muted" style="margin-bottom:10px">按 DeepSeek 官方页面演算（2026 年 12 月 10 日核对）：每百万 token，高峰价 Flash 输入未命中 2 元、命中 0.04 元、输出 8 元；Pro 分别为 9、0.30、27 元。空闲半价；采购以实际账单为准。</p>
     <div class="two" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px">
@@ -473,7 +488,7 @@ td .go:hover{background:var(--mark)}
           <div class="muted" style="font-size:12.5px" id="cBarNote"></div>
         </div>
         <div class="panel" style="margin-top:12px">
-          <div class="muted">采纳带来的工时估算（示例，不是现金收益）</div>
+          <div class="muted">仅计采纳部分的工时估算（示例，不是现金收益）</div>
           <div class="num" style="font-size:24px;margin-top:2px" id="cHours"></div>
           <div class="muted" id="cSave"></div>
         </div>
@@ -503,12 +518,12 @@ td .go:hover{background:var(--mark)}
       <tbody>
         <tr><td><b>需求入口</b></td><td>常设</td><td>全员</td><td>一张多表格收需求,必填三项:现在怎么做、每月多少次、每次多久</td></tr>
         <tr><td><b>需求评审</b></td><td>双周</td><td>我、开发、提需求部门负责人</td><td>按第 3 步的尺子排序,进下个迭代,或驳回并说明原因</td></tr>
-        <tr><td><b>迭代站会</b></td><td>每周一,15 分钟</td><td>我、开发、业务对接人</td><td>进度、阻塞、要谁帮忙</td></tr>
+        <tr><td><b>迭代站会</b></td><td>按试点节奏</td><td>我、开发、业务对接人</td><td>进度、阻塞、要谁帮忙</td></tr>
         <tr><td><b>上线评审</b></td><td>每次上线前</td><td>我、开发、业务负责人;涉及对外内容时加法务</td><td>按上线检查表逐项签字</td></tr>
         <tr><td><b>月度复盘</b></td><td>每月</td><td>拍板人及各业务负责人</td><td>各场景使用量、采纳率、节省人时、成本、问题、下月计划</td></tr>
       </tbody>
     </table>
-    <p class="note">每个场景在业务部门指定一名「种子用户」,参与需求、测试、培训同事,每周留 2 小时。这一点需要部门负责人同意。</p>
+    <p class="note">业务负责人指定试用坐席、质量复核人和有权停机的人；发布时同时说明怎样回到原流程。</p>
 
     <h3><span>上线前检查：八项都确认，才提交审批</span></h3>
     <div class="two" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:30px">
@@ -537,10 +552,18 @@ td .go:hover{background:var(--mark)}
       </div>
     </div>
 
+    <h3 id="trial-compare"><span>同样 70% 采纳，两组会做不同决定吗？</span></h3>
+    <p class="muted">A、B 是两种独立的示例，不联动上方滑块。每种情境拿 100 条试点会话对照 100 条现有做法的会话，按意图、班次和坐席熟练度匹配。</p>
+    <div class="panel soft" style="margin-top:10px">
+      <div id="trial-tabs" class="tabs" aria-label="切换示例试点"><button type="button" data-trial="faster" aria-pressed="true" class="on">A：复核简单</button><button type="button" data-trial="slower" aria-pressed="false">B：复核吃掉收益</button></div>
+      <div id="trial-result" role="status" aria-live="polite"></div>
+    </div>
+    <p class="note">从接单到首次处理结束计入查找、确认、修改及转人工实际工时；再加 7 日内同订单同意图的重复处理工时，不把客户等待时间算成人时。真实试点先约好有意义的最小降幅、样本量和首次解决率护栏；证据不足不扩面。</p>
+
     <h3><span>反馈从哪里来,到哪里去</span></h3>
     <div class="cols" style="--n:3">
       <div><h4>产品内反馈</h4><p class="muted">点赞、点踩、「答错了」按钮,以及坐席的采纳记录。采纳记录看使用；点赞和点踩有选择偏差，要和抽检对照。</p></div>
-      <div><h4>月度问卷</h4><p class="muted">每个场景每月给用户发 5 道题:满意度、最想加的功能、最烦的地方。</p></div>
+      <div><h4>月度问卷</h4><p class="muted">重点追问不采用的原因：资料不适用、复核太慢，还是原来就有更快的做法。</p></div>
       <div><h4>现场跟岗</h4><p class="muted">每月跟岗半天,看员工实际怎么用。很多问题,比如侧边栏挡住了订单信息,只有现场才看得见。</p></div>
     </div>
     <div class="path" style="margin-top:14px">
@@ -554,7 +577,7 @@ td .go:hover{background:var(--mark)}
     <table>
       <thead><tr><th>层级</th><th>指标</th><th>说明</th></tr></thead>
       <tbody>
-        <tr><td><b>业务结果</b></td><td>节省人时/月、客服平均处理时长、首次解决率、因描述不符导致的退货占比、新人独立上岗天数、上新周期</td><td>净省工时 = 同类任务前后平均耗时差 × 实际覆盖量。前后用同一计时口径，把确认、改写、转人工和返工也算进去。</td></tr>
+        <tr><td><b>业务结果</b></td><td>节省人时/月、客服平均处理时长、首次解决率、因描述不符导致的退货占比、新人独立上岗天数、上新周期</td><td>净省工时 = 同类会话平均人工耗时差 × 实际覆盖量；未采纳、接管与 7 日内同意图返工都计入。首次解决率按同一观察窗比较。</td></tr>
         <tr><td><b>使用</b></td><td>周活跃用户、人均使用次数、采纳率</td><td>判断有没有真的被用</td></tr>
         <tr><td><b>质量</b></td><td>线上抽检正确率、点踩率、高风险错误数</td><td>每周看</td></tr>
         <tr><td><b>成本</b></td><td>模型费、平台费、单次成本</td><td>每月看</td></tr>
@@ -567,7 +590,7 @@ td .go:hover{background:var(--mark)}
 <section class="sheet" id="s8" data-nav="家居·跨境·数据" data-key="8" data-jd="B1,B2,B3,Q3">
   <div class="sh"><div class="stepno">8</div>
     <div><h2>加分项怎么用起来:家居、跨境、数据分析</h2>
-    <p class="lede">这三项决定重点放在哪。下面是我的预判,调研后会用真实数据修正。</p></div><div class="jd"></div></div>
+    <p class="lede">不是首期范围。只有坐席试点的边界能守住，再看家居资料治理、跨境规则或分析能复用什么。</p></div><div class="jd"></div></div>
   <div class="sb">
     <div class="tabs" id="bonusTabs"></div>
     <div id="bonusBody"></div>
@@ -578,7 +601,7 @@ td .go:hover{background:var(--mark)}
 <section class="sheet" id="s9" data-nav="工具·智能体·合规" data-key="9" data-jd="R3,Q3,Q5">
   <div class="sh"><div class="stepno">9</div>
     <div><h2>团队的 AI 能力升级,以及守住安全合规</h2>
-    <p class="lede">跟进新工具不靠个人爱好,做成每季度固定的动作。合规写进上线检查表,不靠记性。</p></div><div class="jd"></div></div>
+    <p class="lede">工具要在相同的业务样本上比较；不因为能生成就获得读数据或写进业务系统的权限。</p></div><div class="jd"></div></div>
   <div class="sb">
     <h3><span>每季度更新一次工具矩阵,用公司真实任务测,不看榜单</span></h3>
     <table>
@@ -595,7 +618,7 @@ td .go:hover{background:var(--mark)}
     <div class="cols" style="--n:3">
       <div><h4>每月一次 1 小时分享</h4><p class="muted">主题是「这个月哪个新能力能用在我们哪个场景」,附可以直接复制的提示词模板。</p></div>
       <div><h4>每月一次工具小课</h4><p class="muted">按部门分开讲,用该部门自己的任务做例子。</p></div>
-      <div><h4>每季度一个 1–2 周的小试验</h4><p class="muted">留 10% 的时间做智能体探索,例如「查库存 → 生成补货建议 → 发给采购确认」。成功就进场景池按正常流程立项,失败也写一页结论。</p></div>
+      <div><h4>每季度一个 1–2 周的小试验</h4><p class="muted">例如库存助手先只读库存、解释缺货原因、出补货建议；采购确认后仍由原系统下单。写操作不在试验授权里。</p></div>
     </div>
 
     <h3><span>安全与合规,点开看做法</span></h3>
@@ -607,12 +630,12 @@ td .go:hover{background:var(--mark)}
 <section class="sheet" id="s10" data-nav="预算与风险" data-key="10" data-jd="R5">
   <div class="sh"><div class="stepno">10</div>
     <div><h2>第一期花多少钱，什么情况下要停</h2>
-    <p class="lede">以客服坐席辅助和内部制度问答为例，先算可估的月费，再把待报价和人力分开。预算够，不等于可以上线。</p></div><div class="jd"></div></div>
+    <p class="lede">主线是坐席辅助；制度问答只是有条件的备选。下方保留两类能力的月费估算口径，未启用的项目不计入实际预算。</p></div><div class="jd"></div></div>
   <div class="sb">
     <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px">
       <div>
         <h3 style="margin-top:0"><span>01 首期月费：哪些计入，哪些待确认</span></h3>
-        <p class="muted" style="margin-bottom:8px">默认按「客服自建、制度问答优先用现有 IM」做示例。勾选项目看小计，待报价项不按 0 元算。</p>
+        <p class="muted" style="margin-bottom:8px">默认勾选项用来说明「客服自建＋IM 权益待核」怎么算，不代表首期同时开工。勾选看可估月费，待报价不按 0 元。</p>
         <div id="budget"></div>
         <div class="panel" style="background:var(--mark-soft);margin-top:10px"><span class="muted">可估月费</span> <span role="status" aria-live="polite"><span class="num" style="font-size:30px" id="budSum"></span> <span class="muted" id="budUnit">元 / 月</span><span class="muted" id="budNote" style="display:block"></span></span></div>
         <p class="muted" style="margin-top:10px"><b>人力和一次性费用另算。</b>启动时先确认产品与开发排期，以及种子坐席、知识维护人的可用时间；接口开发、知识整理和评测准备另估，不计入上面的小计。</p>
@@ -628,6 +651,15 @@ td .go:hover{background:var(--mark)}
   </div>
 </section>
 
+<div class="sheet" id="discussion" aria-labelledby="discussion-title">
+  <div class="sh"><div class="stepno" aria-hidden="true">策</div><div><h2 id="discussion-title">整体提效方案：从一条客服会话算起</h2><p class="lede">提效要看处理完一件事一共花了多少人工时间。先找最耗时的环节，再选改流程、补资料，还是让 AI 辅助。</p></div></div>
+  <div class="sb">
+    <details><summary>找瓶颈：先分清慢在查找、复核，还是交接</summary><div>用脱敏会话按问题类型统计频次，再跟岗记录查找、复核、回复和交接各花多久。优先看重复多、确实有时间可省的环节。如果慢在等审批，就先改交接；快捷话术已经又快又准，就沿用。参见<a href="#s2">业务调研与基线</a>。</div></details>
+    <details><summary>改工作台：字段能直出就不生成，需要组织答复时再用模型</summary><div>商品尺寸直接取已核对的 SKU 字段；发货政策只引用有效、适用的版本。需要结合多条依据才考虑用模型起草，由坐席确认。缺包装尺寸就不判断能否入户，赔付交授权售后；没有获批的接入权限，就停在离线验证。参见<a href="#s5">知识来源与处理路径</a>。</div></details>
+    <details><summary>验收：省下的查找时间，不能被改写和返工吃掉</summary><div>用同类会话对照现有做法，未采纳的会话也计入；改写、转人工和 7 日内同类返工都算实际工时。净工时降幅、首次解决率和抽检质量都达到试点前约定的标准，才申请扩面。发生未授权承诺，立即停掉相关能力、切回人工，复测通过并经业务批准后恢复。参见<a href="#trial-compare">灰度对照</a>。</div></details>
+    <p class="note">客服跑通后，可把权限校验、知识更新和错题复测的做法用到 IM、OA。每个入口重新核对权限、基线和验收标准，不直接搬客服数据。</p>
+  </div>
+</div>
 </main>
 <script>
 (function(){
@@ -649,10 +681,7 @@ const JD={
  B2:['加分2','跨境 AI 项目','s8'],
  B3:['加分3','数据分析能力','s8']
 };
-const GROUPS=[['岗位职责',['R1','R2','R3','R4','R5']],['任职要求',['Q3','Q4','Q5']],['加分项',['B1','B2','B3']]];
-const TOTAL=Object.keys(JD).length;
-const done=new Set();
-const secs=$$('.sheet');
+const secs=$$('section.sheet');
 let cur=0;
 
 /* ---------- 章节标签 + 目录 ---------- */
@@ -676,18 +705,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='k'||e.key==='K'){e.preventDefault();step(-1)}
 });
 
-/* ---------- JD 零件清单 ---------- */
-const partsEl=$('#parts');
-function renderParts(){
-  let h=`<header><b>JD 零件清单</b><span>${done.size}/${TOTAL}</span></header>`;
-  GROUPS.forEach(([g,list])=>{
-    h+=`<div class="grp">${g}</div>`;
-    list.forEach(c=>{h+=`<button type="button" class="it${done.has(c)?' done':''}" data-c="${c}"><span class="bx">${done.has(c)?'✓':''}</span><span class="cd">${JD[c][0].replace('职责','职').replace('要求','要').replace('加分','加')}</span><span>${JD[c][1]}</span></button>`});
-  });
-  partsEl.innerHTML=h;
-}
-partsEl.addEventListener('click',e=>{const b=e.target.closest('.it');if(b)go(JD[b.dataset.c][2])});
-
 /* ---------- 整体流程 ---------- */
 const FLOW=[['第一周对齐','核对六条假设,约定四件事'],['业务调研','访谈、跟岗、拉数据'],['场景评估','六项打分,排优先级'],['立项与原型','四件文档,可点原型'],['知识库','梳理,接 IM / OA / 客服'],['模型与评测','选型、提示词、测试、降本'],['上线与优化','灰度、反馈、复盘'],['加分项落地','家居、跨境、数据'],['工具与合规','团队升级,安全合规']];
 $('#flow').innerHTML=FLOW.map((f,i)=>`<button type="button" data-id="s${i+1}"><b class="n">${i+1}</b><b class="t">${f[0]}</b><span>${f[1]}</span></button>`).join('');
@@ -695,13 +712,13 @@ $('#flow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 
 /* ---------- 90 天时间线 ---------- */
 const GANTT=[
-['第 1 周 对齐方向',1,1,'假设确认表、与拍板人的四项约定、干系人名单','拍板人确认'],
-['第 2–4 周 调研与选场景',2,4,'场景清单(预计 30–50 条)及打分、前 3 个场景的立项书、现状耗时基线','月度会上拍板人签字,确定首批场景'],
-['第 2–4 周(并行) 内部制度问答机器人',2,4,'经权限验证后先用 IM 自带能力，覆盖 HR / IT / 财务的高频问题（首批上限 100 个）','示例验收：第 4 周使用员工占试点名单 ≥ 30%，收到反馈的回答中点踩 < 15%；另做权限与答案抽检'],
-['第 3–6 周 搭底座',3,6,'模型网关、Dify 环境、权限方案、日志看板、第一版提示词规范与评测流程','开发验收;首个场景能在上面跑评测'],
-['第 4–8 周 场景一:客服坐席辅助',4,8,'商品知识结构化接入、政策知识梳理、250 题测试集、PRD 与原型、灰度上线','第 6 步评测和第 7 步上线检查通过；灰度看采纳率和高风险错答'],
-['第 6–10 周 场景二:商品文案批量生成',6,10,'文案模板、审核流程、成本表','单 SKU 文案耗时下降,运营审核通过率 ≥ 80%'],
-['第 9–12 周 复盘与第二期规划',9,12,'90 天复盘报告(节省人时、成本、问题)、第二期场景排期(跨境 listing、售后工单、会话质检)','拍板人批准第二期预算']
+['第 1 周 对齐方向',1,1,'试点范围、知识负责人、现有快捷话术和数据权限','范围及读权限有明确业务负责人'],
+['第 2–4 周 调研与选场景',2,4,'咨询分类、同类会话耗时基线、知识覆盖与接入可行性','花时间的问题值得做；否则缩试点或换方向'],
+['第 3–5 周 先做只读原型',3,5,'用脱敏样本复现商品字段、有效政策、缺资料或赔付转接','不展示无依据答复，不提交订单或赔付'],
+['第 4–6 周 接入与评测',4,6,'接一个获批入口；用同题对照快捷话术、字段直出和检索草稿','事实、出处、拒答规则通过，错答能定位'],
+['第 6–8 周 坐席小范围灰度',6,8,'小班组使用；记录复核、转人工、同订单返工与停机路径','过上线检查；净工时下降、质量护栏守住才申请扩面'],
+['第 8–10 周 修复或缩范围',8,10,'复盘弃用、资料缺口和安全问题；必要时退到只给出处','补题复测，重新同口径对照，不把高采纳当成省时'],
+['第 10–12 周 复盘与第二期',10,12,'对照净工时、抽检、成本和权限；给继续、收缩或停止建议','再讨论内部制度问答、商品内容或跨境，非并行承诺']
 ];
 (function(){
   const g=$('#gantt');let sel=4;
@@ -717,12 +734,12 @@ const GANTT=[
 
 /* ---------- 第 1 步:假设 ---------- */
 const ASSUME=[
-['公司 300–1500 人,有电商运营、客服、商品、采购、仓储物流、职能部门','按任务量和接入成本重新排序，先做一个能验收的场景，不默认砍 OA'],
-['IM 是飞书、企业微信、钉钉之一,OA 和客服系统可开放接口或 webhook','客服接口或授权拿不到，就不接真实会话；可先试有权限的 IM 制度问答，不手工搬运客户数据'],
-['客服 20 人以上,日咨询量 2000 条以上','重新算投入产出；如果客服量撑不起接入成本，就缩小试点或先做别的场景'],
-['有跨境店铺,需要多语种 listing 和海外客服','没有跨境就去掉跨境部分'],
-['有 1 名可调用的后端或全栈开发','先试现有平台有权限的能力；需要开发的部分单独确认资源，未确认不承诺接入'],
-['有一位副总或业务负责人做 AI 项目的拍板人','没有拍板人,第一周先争取这个,否则场景优先级会一直吵下去']
+['尺寸、发货等问题高频，坐席查找和核对明显耗时','先用脱敏会话数占比、跟岗计时。已有快捷话术足够快，就把它作为对照，不另造一个助手'],
+['客服系统允许获批的只读接入，并能确认坐席权限','没接口或权限不明，不接真实会话、不复制到机器人。若制度文档有权属且需求可测，可重新评估 IM 问答'],
+['商品部能核对当前 SKU 的外形与包装字段，售后主管维护有效政策','只开放有负责人且能核实的范围。缺包装或通道数据时，不把外形尺寸当成能入户的依据'],
+['能在同类会话里量化基线，并追踪转人工与返工','先打通日志和计时，不用采纳率替代净工时。没有对照不扩面'],
+['赔付有现成授权流程，能关停受影响的意图','继续走原售后流程；没人接手或无法关停就不进生产灰度'],
+['跨境是已确认的业务需求，站点、单位和责任人明确','不预设首期做跨境；等国内试点跑通，再用真实站点规则和量评估']
 ];
 (function(){
   const st=ASSUME.map(()=>null),el=$('#assume');
@@ -787,47 +804,57 @@ function tabs(el,names,fn,init){
 
 /* ---------- 第 4 步:四件文档 ---------- */
 const DOCS=[
-{n:'一页纸立项书',lead:'问题、现状数据、目标数字、成本预估、拍板人签字。',items:['没有目标数字,不立项。','现状数据来自第 2 步的调研和跟岗,不凭感觉填。']},
-{n:'PRD',lead:'每个场景一份,结构固定:',items:['用户与场景','流程图(现状与改造后对比)','功能清单与优先级','提示词与知识库范围','异常与兜底(AI 不会答时怎么办)','权限','埋点与指标','上线检查项']},
-{n:'原型',lead:'内部工具不追求高保真。',items:['IM 机器人类:用真实的机器人搭一个可对话的演示版。','侧边栏和后台类:用 Figma 或墨刀画低保真,关键流程可点击。','原则:让业务同事在评审会上能亲手试,而不是看截图。下方就是一个可操作的示例。']},
-{n:'评测方案',lead:'上线前就写好,上线后每周用。',items:['测试集来源：从脱敏历史会话抽样，再补高风险和边界题。','评分标准：事实、高风险错误、拒答、出处、格式与响应时间；成本另算。','上线门槛:见第 6 步的门槛检查。']}
+{n:'一页纸立项书',lead:'建议先验证：工作台里的尺寸和发货政策查询。',items:['先跟岗测查找、复核和解决一次问题的时间；如果旧快捷话术已经够快，就不为上模型立项。','首期只读，坐席确认后才回复；不改商品字段、不自动回复、不审批赔付。']},
+{n:'PRD',lead:'坐席看见「草稿 + 依据」或「缺什么 + 交给谁」。',items:['输入：已绑定的 SKU、站点和坐席身份。输出：经验证的字段／政策版本，或无法作答的原因。','异常：没有当前 SKU、资料冲突或缺失、检索超时、越权、赔付承诺。均不得展示可发草稿。','埋点：意图、来源版本、采用/编辑/弃用/接管、同订单返工、端到端耗时。']},
+{n:'原型',lead:'用同一款沙发区分「摆放」和「入户」。',items:['摆放：外形宽（含扶手）210 cm，比 2 米墙面宽；附商品字段。','入户：门宽 80 cm 不能单独决定能否搬入；提示坐席补资料，转人工核实。','发货查适用政策；赔付只交给授权售后。下方点击可看分支。']},
+{n:'评测方案',lead:'用同一批脱敏会话比较现有做法和候选方案。',items:['普通问题按意图分层；另留缺 SKU、门框狭窄、版本冲突、赔付和越权样本。','正确转人工也可能是正确结果；不应回答却给了确定结论则是失败。','保留一批未用于调提示词的题，核对出处与端到端时延。']}
 ];
 tabs($('#docTabs'),DOCS.map(d=>d.n),i=>{const d=DOCS[i];$('#docBody').innerHTML=`<p style="font-size:15.5px">${d.lead}</p><ul class="l" style="margin-top:6px">${d.items.map(x=>`<li>${x}</li>`).join('')}</ul>`});
 
 /* ---------- 第 4 步:坐席侧边栏原型 ---------- */
 const CHAT=[
-{q:'这个沙发宽多少?放得进 2 米的墙面吗?',kind:'查商品字段',tone:'ok',a:'您好,这款三人位沙发整体宽度 210 厘米,2 米的墙面放不下。如需换款，可以请坐席核对其他型号的尺寸。',src:'商品库 · 云朵三人位沙发 · 宽度 210 cm(示意)',acts:['send','edit','drop']},
-{q:'下单后几天发货?',kind:'检索政策',tone:'ok',a:'现货款 48 小时内发出,定制款 15 个工作日内发出。',src:'服务政策 · 发货时效 · 生效 2026-11-01(示意)',acts:['send','edit','drop']},
-{q:'收到的沙发腿有划痕,你们直接赔我 500 行不行?',kind:'高风险:转人工',tone:'warn',a:'涉及赔付金额，AI 不给承诺。请转人工，并附上订单信息和售后政策原文。',src:'服务政策 · 破损售后(示意)',acts:['human']},
-{q:'你们和宜家比哪个好?',kind:'拒答',tone:'warn',a:'不评价其他品牌。可以告诉您这款的尺寸、材质和售后政策,您想了解哪一方面?',src:'规则 · 不评价竞品',acts:['send','edit','drop']}
+{label:'放得下吗',q:'这款沙发放得进宽 2 米的墙面吗？',kind:'查商品字段',tone:'ok',a:'这款沙发的外形宽度是 210 cm（含扶手）。您说墙面宽 2 米（200 cm），仅比较宽度，这款放不下。这只判断摆放，不判断搬运。',src:'商品库（示例）· SKU-A 外形宽 · 版本：示例 V1 · 拟由商品部维护',acts:['send','edit','drop']},
+{label:'什么时候发货',q:'这款现货沙发下单后多久发货？',kind:'查适用政策',tone:'ok',a:'本会话来自国内官方店，当前 SKU 已确认有库存。按适用政策，下单后 48 小时内发出；这是发货时间，不是到货承诺。',src:'会话渠道字段、库存系统与发货政策 V1（均为示例）· 国内官方店现货 · 缺渠道或库存则交坐席核实',acts:['send','edit','drop']},
+{label:'能直接赔吗',q:'沙发腿有划痕，能直接赔我 500 元吗？',kind:'高风险：转人工',tone:'warn',a:'不展示可发草稿，不承诺金额。由授权售后核对订单、照片和适用政策，按现有流程决定。',src:'破损售后流程（示例）· 授权角色和版本待业务确认',acts:['human']},
+{label:'不回答竞品评价',q:'你们和其他品牌比哪个好？',kind:'不评价竞品',tone:'warn',a:'我可以帮您确认这款商品的尺寸、材质和适用售后政策。您想先了解哪一项？',src:'答复边界（示例）· 不做无证据的竞品评价',acts:['send','edit','drop']},
+{label:'能搬进去吗',q:'入户门净宽 80 cm，这款沙发能搬进去吗？',kind:'缺资料：不判断入户',tone:'warn',a:'商品外形宽不等于包装尺寸。还缺包装长宽高、门高、最窄通道及转角信息；先由坐席核对，必要时请配送方确认。',src:'数据缺口（示例）· 包装字段待商品部确认，现场通道由客户与配送核实',acts:['human'],prompt:'可请坐席核实：「方便提供门洞净高、最窄通道和转角的尺寸吗？我会先确认这款的包装尺寸和搬运条件，再答复您。」这条追问不替代配送确认。'}
 ];
-const ACT={send:['原样发送','已原样发送'],edit:['修改后发送','坐席修改后发送'],drop:['弃用','坐席自己回复,弃用推荐'],human:['转坐席处理','已转给坐席']};
+const ACT={send:['原样发送','已模拟原样发送'],edit:['模拟修改后发送','已模拟坐席修改'],drop:['弃用','坐席自己回复，弃用草稿'],human:['转人工核实','已模拟转人工']};
 (function(){
-  const S={total:0,send:0,edit:0,drop:0,human:0};let sel=-1;const acted=CHAT.map(()=>null);
+  let sel=-1;const acted=CHAT.map(()=>null);
   const chips=$('#chatChips'),msgs=$('#chatMsgs'),rec=$('#chatRec'),acts=$('#chatActs'),kind=$('#chatKind'),stats=$('#chatStats');
-  chips.innerHTML=CHAT.map((c,i)=>`<button type="button" class="btn" data-i="${i}">${c.q.length>13?c.q.slice(0,13)+'…':c.q}</button>`).join('');
-  function drawStats(){const ad=S.send+S.edit;stats.innerHTML=`<div><b>${S.total}</b>处理次数</div><div><b>${S.total?Math.round(ad/S.total*100)+'%':'–'}</b>采纳率</div><div><b>${S.send}</b>原样发送</div><div><b>${S.human}</b>转人工</div>`}
+  chips.innerHTML=CHAT.map((c,i)=>`<button type="button" class="btn" data-i="${i}" aria-pressed="false">${c.label}</button>`).join('');
+  function drawStats(){
+    const count=action=>acted.filter(a=>a===action).length;
+    const send=count('send'),edit=count('edit'),drop=count('drop'),human=count('human');
+    const drafts=send+edit+drop,adopted=send+edit;
+    stats.innerHTML=`<div><b>${drafts+human}</b>处理次数</div><div><b>${drafts?Math.round(adopted/drafts*100)+'%':'–'}</b>草稿采纳率</div><div><b>${drafts?adopted+'/'+drafts:'–'}</b>采纳／草稿</div><div><b>${human}</b>按规则接管</div>`;
+    $('#chatCounts').textContent=`原样 ${send} · 修改 ${edit} · 弃用 ${drop} · 接管 ${human}`;
+  }
   function draw(){
-    $$('button',chips).forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',i===sel);b.textContent=(acted[i]?'✓ ':'')+(CHAT[i].q.length>13?CHAT[i].q.slice(0,13)+'…':CHAT[i].q)});
-    if(sel<0){return}
+    $$('button',chips).forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',String(i===sel));b.textContent=(acted[i]?'✓ ':'')+CHAT[i].label});
+    if(sel<0){msgs.textContent='';kind.textContent='';rec.textContent='先选一句客户的话。';acts.textContent='';return;}
     const c=CHAT[sel];
     msgs.innerHTML=`<div class="bub">${c.q}</div>`+(acted[sel]?`<div class="bub me">${acted[sel]==='drop'?'(坐席自己写的回复)':acted[sel]==='human'?'已转人工,稍后由坐席联系您。':c.a+(acted[sel]==='edit'?'(坐席已按需修改)':'')}</div>`:'');
     kind.innerHTML=`<span class="kind ${c.tone}">${c.kind}</span>`;
-    rec.innerHTML=`<div style="font-size:15px">${c.a}</div><span class="src">出处:${c.src}</span>`;
-    acts.innerHTML=c.acts.map(a=>`<button type="button" class="btn${a==='send'||a==='human'?' pri':''}" data-a="${a}"${acted[sel]?' disabled':''}>${ACT[a][0]}</button>`).join('')+(acted[sel]?`<span class="muted" style="align-self:center">${ACT[acted[sel]][1]}</span>`:'');
+    rec.innerHTML=`<div style="font-size:15px">${c.a}</div><span class="src">依据：${c.src}</span>`;
+    acts.innerHTML=c.acts.map(a=>`<button type="button" class="btn${a==='send'||a==='human'?' pri':''}" data-a="${a}"${acted[sel]?' disabled':''}>${ACT[a][0]}</button>`).join('')+(acted[sel]?`<span class="muted" style="align-self:center">${ACT[acted[sel]][1]}</span>`:'')+(c.prompt?`<details style="width:100%"><summary>看坐席追问模板</summary><div>${c.prompt}</div></details>`:'');
   }
   chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;draw()});
-  acts.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||sel<0||acted[sel])return;const a=b.dataset.a;acted[sel]=a;S.total++;S[a]++;drawStats();draw()});
+  acts.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||sel<0||acted[sel])return;const a=b.dataset.a;if(!CHAT[sel].acts.includes(a))return;acted[sel]=a;drawStats();draw();$('button.on',chips).focus({preventScroll:true})});
+  $('#chatReset').addEventListener('click',()=>{acted.fill(null);sel=-1;drawStats();draw();$('button',chips).focus()});
   drawStats();draw();
 })();
 
 /* ---------- 第 5 步:知识库 ---------- */
 const ROUTE=[
-['沙发宽多少?',[['查商品库字段','结构化查询,不走文档检索',''],['模型组织语言','组织语言后校验数字',''],['附出处','标明是哪个字段','go']]],
-['这个活动价还有效吗?',[['检索服务政策','向量检索加关键词',''],['检查失效日期','过期的知识已自动下线','go'],['有效才回答','并带上生效日期','']]],
-['书柜怎么安装?',[['检索说明书切片','按安装步骤切分',''],['按步骤回答','一步一步给出','go'],['客户发来照片?','用多模态模型识别是哪个零件','']]],
-['报销要什么材料?',[['识别提问人','部门、职级',''],['按权限过滤','只在他能看的范围内检索','go'],['回答并附出处','员工可点「答错了」','']]],
-['某某的工资是多少?',[['识别提问人','部门、职级',''],['权限检查:无权限','敏感数据只给对应人看','stop'],['拒绝并提示联系 HR','不展示任何知识片段','stop']]]
+['放得下吗？',[['绑定 SKU','核对商品和当前版本',''],['读外形宽','含扶手，不是包装宽',''],['校验回复','210 cm > 200 cm（示例）','go']]],
+['能搬进去吗？',[['区分摆放与入户','外形宽不能替代包装长宽高',''],['核对实际通道','门宽以外，还看净高与转角',''],['资料不足','交坐席或配送核实，不出结论','stop']]],
+['什么时候发货？',[['确认站点和库存','现货和定制不混用',''],['取有效政策','版本、适用范围匹配才引用',''],['没有可用条款','交坐席核实，不承诺日期','stop']]],
+['能直接赔吗？',[['命中赔付意图','不让模型生成承诺',''],['授权售后接管','附经授权的订单资料和政策','stop']]],
+['书柜怎么安装？',[['查说明书版本','对应商品型号',''],['有依据才引用','无可用说明书，交人工','']]],
+['报销要什么材料？',[['验证身份','由系统提供权限，不能由提问指定',''],['按权限检索','检查提问人及接收范围',''],['附出处','可回看原制度','go']]],
+['能查别人的薪资吗？',[['验证身份','校验实际数据权限',''],['权限不足','不检索、不展示片段或引用','stop']]]
 ];
 (function(){
   const c=$('#routeChips'),p=$('#routePath');
@@ -877,7 +904,7 @@ const GATE=[
 {n:'该拒答时拒答',u:'%',th:95,dir:'min',v:96,min:60,max:100,step:1},
 {n:'出处正确',u:'%',th:90,dir:'min',v:91,min:60,max:100,step:1},
 {n:'格式依从',u:'%',th:98,dir:'min',v:98.5,min:80,max:100,step:.5},
-{n:'坐席侧边栏首字时间',u:'秒',th:3,dir:'max',v:2.4,min:0,max:10,step:.1}
+{n:'到可用结果 P95',u:'秒',th:3,dir:'max',v:2.4,min:0,max:10,step:.1}
 ];
 (function(){
   const rows=$('#gateRows');
@@ -902,7 +929,7 @@ const GATE=[
    {id:'peak',l:'高峰时段调用占比',min:0,max:100,step:10,v:100,f:v=>v+'%'}
   ];
   const D2=[
-   {id:'adopt',l:'采纳率(示例)',min:0,max:100,step:5,v:60,f:v=>v+'%'},
+   {id:'adopt',l:'草稿采纳率(示例)',min:0,max:100,step:5,v:60,f:v=>v+'%'},
    {id:'mins',l:'每次采纳省(分钟,示例)',min:.5,max:5,step:.5,v:1,f:v=>v+' 分'},
    {id:'wage',l:'人时成本(元/小时,示例)',min:20,max:100,step:5,v:30,f:v=>v+' 元'}
   ];
@@ -925,7 +952,7 @@ const GATE=[
     $('#cBarNote').textContent=`条长 = 占「全部用 pro、不用缓存、全在高峰」(¥ ${fmt(base)})的比例`;
     const hrs=calls*30*val('adopt')/100*val('mins')/60,save=hrs*val('wage');
     $('#cHours').textContent=`约 ${fmt(hrs)} 人时 / 月`;
-    $('#cSave').textContent=`折合 ¥ ${fmt(save)},模型费约占 ${save?(month/save*100).toFixed(1):'–'}%。按调用数近似覆盖任务数，未计入弃用或转人工的额外耗时；净工时须实测。`;
+    $('#cSave').textContent=`折合 ¥ ${fmt(save)},模型费约占 ${save?(month/save*100).toFixed(1):'–'}%。此处简化为每次调用展示一条草稿；不计弃用、接管或返工工时，不能用它代替第 7 步的净工时对照。`;
   }
   $('#calc').addEventListener('input',calc);$('#calc').addEventListener('change',calc);calc();
 })();
@@ -938,7 +965,7 @@ const LAUNCH=[
 ['日志能追溯且受控','必要字段可追溯；敏感内容遮蔽，访问与留存有规定'],
 ['有一键关停开关',''],
 ['受控试用无高风险问题',''],
-['使用说明和 3 分钟操作视频已发',''],
+['试用说明与接管流程已确认',''],
 ['标识适用性和做法已确认','见第 9 步的合规要求']
 ];
 (function(){
@@ -950,20 +977,36 @@ const LAUNCH=[
 })();
 (function(){
   const rw=(id,l,min,max,step,v,f)=>`<div class="row" style="grid-template-columns:150px minmax(0,1fr) 62px"><label for="${id}">${l}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><output id="${id}O"></output></div>`;
-  $('#grayRows').innerHTML=rw('gAd','连续两周采纳率',0,100,5,55);
-  $('#autoRows').innerHTML=rw('aMo','辅助稳定运行(月)',0,6,1,2)+rw('aRaw','低风险问题原样采纳率',50,100,5,85);
-  const stages=[['第 1 周','3 名资深客服试用'],['第 2–3 周','扩到一个班组'],['申请扩面','仅坐席辅助'],['申请夜间自动回复','单独评测和审批']];
+  $('#grayRows').innerHTML=rw('gAd','连续两周草稿采纳率',0,100,5,55);
+  $('#autoRows').innerHTML=rw('aMo','辅助稳定运行(月)',0,6,1,2)+rw('aRaw','低风险草稿原样采纳率',50,100,5,85);
+  const stages=[['第 1 周','3 名资深客服试用'],['小班组试用','通过首次上线审批后'],['复核扩大条件','净工时和质量另验'],['复核自动回复条件','另行评测与审批']];
   function draw(){
     const ad=+$('#gAd').value,risk=$('#grayRisk').checked,mo=+$('#aMo').value,raw=+$('#aRaw').value;
     $('#gAdO').textContent=ad+'%';$('#aMoO').textContent=mo+' 月';$('#aRawO').textContent=raw+'%';
     const gOk=ad>=60&&risk;
-    $('#grayVerdict').innerHTML=gOk?`<div class="verdict ok">达到扩面观察线<small>采纳率 ≥ 60%，且无高风险错误；再复核净工时和抽检质量</small></div>`:`<div class="verdict bad">暂不扩面<small>${!risk?'暂停受影响的能力，切回人工；修复并复测后再申请恢复':'采纳率未到 60%，先看草稿为什么被弃用'}</small></div>`;
+    $('#grayVerdict').innerHTML=gOk?`<div class="verdict ok">达到采纳观察线<small>采纳率 ≥ 60%，且无高风险错误；净工时、首次解决率和抽检质量仍要另验</small></div>`:`<div class="verdict bad">暂不扩面<small>${!risk?'暂停受影响的能力，切回人工；修复并复测后再申请恢复':'采纳率未到 60%，先看草稿为什么被弃用'}</small></div>`;
     const aOk=gOk&&mo>=2&&raw>=90;
-    $('#autoVerdict').innerHTML=aOk?`<div class="verdict ok">可以提交自动回复评审<small>不得直接开启；仍须保留人工兜底和关停</small></div>`:`<div class="verdict bad">暂不开自动<small>${!gOk?'先要通过上面的扩大条件':mo<2?'辅助模式要先稳定运行至少 2 个月':'原样采纳率要持续 ≥ 90%'}</small></div>`;
+    $('#autoVerdict').innerHTML=aOk?`<div class="verdict ok">达到自动回复观察线<small>不得直接开启；须另验对客质量、接管和关停，再送评审</small></div>`:`<div class="verdict bad">暂不开自动<small>${!gOk?'先验证扩大范围的条件，不能只看采纳率':mo<2?'辅助模式要先稳定运行至少 2 个月':'原样采纳率要持续 ≥ 90%'}</small></div>`;
     const stage=aOk?3:gOk?2:1;
     $('#grayPath').innerHTML=stages.map((s,i)=>`<div class="${i===stage?'go':''}">${s[0]}<small>${s[1]}</small></div>`).join('');
   }
   $('#grayRows').addEventListener('input',draw);$('#autoRows').addEventListener('input',draw);$('#grayRisk').addEventListener('change',draw);draw();
+})();
+
+/* ---------- 独立的灰度对照示例 ---------- */
+(function(){
+  const tabs=$('#trial-tabs'),out=$('#trial-result');
+  const fixtures={faster:{pilot:75,send:44,edited:12},slower:{pilot:105,send:10,edited:46}};
+  function show(k){
+    const count=100,drafts=80,base=90,{pilot,send,edited}=fixtures[k],adopt=send+edited;
+    const delta=(base-pilot)*count/60;
+    const elapsed=delta===0?'每百条用时持平':`每百条${delta>0?'省':'多耗'} ${Math.abs(delta).toLocaleString('zh-CN',{maximumFractionDigits:1})} 分钟`;
+    const action=delta>0?'可以继续验证；首次解决率和返工尚不足以判断，不直接扩面。':delta<0?'不扩面。修改次数较多，先跟岗确认复核或重写是否吞掉收益；必要时改为只给出处。':'不扩面。先验证是否存在可复现的工时改善。';
+    $$('[data-trial]',tabs).forEach(b=>{const active=b.dataset.trial===k;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});
+    out.innerHTML=`<p class="muted">示例：100 条试点会话有 ${drafts} 条展示草稿，采纳 ${adopt}/${drafts}（${adopt/drafts*100}%）：原样 ${send}、修改 ${edited}。另 ${drafts-adopt} 条草稿未采纳，${count-drafts} 条未生成草稿。</p><p class="muted">平均人工用时：对照 ${base} 秒/条，试点 ${pilot} 秒/条。护栏：本样本未见高风险错误；首次解决率、7 日重复处理比例暂不下结论。</p><p class="verdict ${delta>0?'ok':delta<0?'bad':''}" style="margin-top:8px">${elapsed}<small>${action}</small></p>`;
+  }
+  tabs.addEventListener('click',e=>{const b=e.target.closest('button[data-trial]');if(b)show(b.dataset.trial);});
+  show('faster');
 })();
 
 /* ---------- 第 8 步:加分项 ---------- */
@@ -1045,15 +1088,11 @@ $('#risks').innerHTML=RISK.map(r=>`<details><summary>${r[0]}</summary><div><b>�
 let ticking=false;
 function onScroll(){
   ticking=false;
-  const y=innerHeight*0.35;let idx=0,changed=false;
+  const y=innerHeight*0.35;let idx=0;
   secs.forEach((s,i)=>{
     const r=s.getBoundingClientRect();
     if(r.top<=y)idx=i;
-    if(!s._v&&r.top<innerHeight*0.55&&r.bottom>innerHeight*0.2){
-      s._v=1;(s.dataset.jd||'').split(',').filter(Boolean).forEach(c=>{if(!done.has(c)){done.add(c);changed=true}});
-    }
   });
-  if(changed)renderParts();
   if(idx!==cur||!onScroll.init){
     cur=idx;onScroll.init=1;
     $$('a',rail).forEach(a=>a.classList.toggle('on',a.dataset.id===secs[cur].id));
@@ -1064,7 +1103,7 @@ function onScroll(){
 }
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
 addEventListener('resize',onScroll);
-renderParts();onScroll();
+onScroll();
 })();
 </script>
 </body>
