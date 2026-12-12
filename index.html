@@ -12,7 +12,7 @@
 <title>郭江硕的工作室 · AI 产品经理</title>
 <meta name="description" content="郭江硕（AI 产品经理）的作品集是一台游戏机：每个作品是一张卡带，插进去玩到它要解决的那个问题。">
 <link rel="icon" href="site/assets/icons/favicon.svg">
-<link id="ldBundle" rel="preload" href="bundle.js?v=b85fa414def4" data-bytes="1303348" as="fetch" crossorigin fetchpriority="high">
+<link id="ldBundle" rel="preload" href="bundle.js?v=12c600c1b5c6" data-bytes="1304497" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/img/ad1.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/ad2.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/ad3.webp?v=1" as="image" fetchpriority="low">
@@ -82,87 +82,150 @@ body[data-view=play] #hint, body[data-view=close] #hint { display: none; }
 #curtain.plane, body.ready #curtain.plane { background: none; transition: none; opacity: 1; }
 body.ready #curtain:not(.plane) { opacity: 0; transition: none; }
 #studio-ui.ld-hush { visibility: hidden; }
-/* 句号开机：整个窗口就是桌上那台 CRT。句号随加载醒来，就绪后按下电源键，外壳缩回 3D 首帧里那台显示器。 */
+/* 句号开机：一台摆在桌垫上的小机器。纸面、机身和状态文字分层，交接时各自退场。 */
 #landing {
-  --plastic: #f3ebdd; --plastic-lo: #e2d5bf; --glass: #221d1a;
-  position: fixed; inset: 0; z-index: 45; isolation: isolate; overflow: hidden; color: var(--paper);
+  --ld-dot-size: clamp(40px, 13vw, 56px);
+  position: fixed; inset: 0; z-index: 45; isolation: isolate; overflow: hidden; display: grid; place-items: center;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); color: var(--ink);
 }
 #landing[hidden], body.nogl #curtain { display: none; }
+/* 桌垫：切割垫网格与台灯光斑 */
+.ld-back {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: var(--ld-paper, 1);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 38%, #fffaf3 0, #fffaf300 70%),
+    linear-gradient(#14131212 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(90deg, #14131212 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(#14131208 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, #14131208 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--cream);
+}
+.ld-back::after { content: "FORMA · 桌垫 A2 · 单位 cm"; position: absolute; left: 18px; bottom: 14px; color: #14131240; font: 600 10px/1 "Fira Code", monospace; letter-spacing: .12em; }
+.ld-stage { display: grid; justify-items: center; gap: 18px; width: min(100%, 560px); padding-top: 44px; }
 .ld-tv {
-  position: absolute; inset: 0; display: grid; grid-template: "screen side" 1fr "chin chin" auto / 1fr auto;
-  gap: clamp(10px, 2vh, 22px) clamp(16px, 2.6vw, 40px);
-  padding: max(clamp(64px, 11vh, 120px), env(safe-area-inset-top)) max(clamp(18px, 3.4vw, 56px), env(safe-area-inset-right)) max(clamp(12px, 2.4vh, 28px), env(safe-area-inset-bottom)) max(clamp(18px, 3.4vw, 56px), env(safe-area-inset-left));
-  border-radius: clamp(22px, 3vw, 48px); background: linear-gradient(168deg, #fbf5ea, var(--plastic) 46%, var(--plastic-lo));
-  box-shadow: inset 0 3px 0 #fff9, inset 0 -6px 0 #d3c4ab;
+  --dial: clamp(22px, 6vw, 34px);
+  position: relative; width: min(88vw, 540px, (100svh - 250px) * 1.3); padding: 12px 14px 9px; display: grid;
+  grid-template: "screen side" auto "label label" auto / minmax(0, 1fr) auto; gap: 8px 12px;
+  border: 1px solid #b6a68e; border-radius: 22px; background: linear-gradient(166deg, var(--paper), #ece0ce 83%);
+  box-shadow: inset 0 2px #fff, inset 0 -5px #d6c5ab, 0 14px 25px #5a3e252b; z-index: 1;
+  opacity: var(--ld-machine, 1); transform: translate(var(--ld-x, 0px), var(--ld-y, 0px)) scale(var(--ld-scale, 1));
 }
+.ld-tv::after { content: ""; position: absolute; z-index: -1; left: 17%; right: 17%; bottom: -8px; height: 10px; border-radius: 4px 4px 8px 8px; background: var(--cob); box-shadow: inset 0 -3px #172fba; }
 .ld-screen {
-  grid-area: screen; position: relative; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
-  padding: clamp(14px, 2.4vh, 26px) clamp(18px, 2.6vw, 40px); border-radius: 2.2% / 3.2%; background: radial-gradient(120% 90% at 30% 20%, #2f2824, var(--glass) 70%);
-  box-shadow: 0 0 0 clamp(7px, .9vw, 14px) #d8cbb4, 0 0 0 calc(clamp(7px, .9vw, 14px) + 2px) #c4b49a, inset 0 0 40px #000a;
+  grid-area: screen; position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden;
+  border: 4px solid #211e1c; border-radius: 13% / 16%; background: #282424;
+  box-shadow: 0 0 0 3px #d0bfa5, inset 0 1px 12px #120f0e;
 }
-.ld-screen::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #fff1 0 18%, transparent 18% 100%); }
-.ld-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 2px, #0002 2px 3px); }
-.ld-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #fff8ee99; }
-.ld-bar b { color: var(--paper); letter-spacing: .08em; }
-.ld-bar b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--ver); }
-.ld-body { margin: auto 0; }
-.ld-title { margin: 0; font: 400 clamp(36px, 5.6vw, 92px)/1.02 "Ld Poster", var(--sans); letter-spacing: -.04em; }
-.ld-caption { margin: clamp(8px, 1.4vh, 14px) 0 0; font-size: clamp(13px, 1.15vw, 16px); color: #fff8eea6; }
-.ld-keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: clamp(4px, .5vw, 8px); max-width: 520px; margin-top: clamp(18px, 4vh, 40px); }
-.ld-keys i { aspect-ratio: 1.15; border-radius: 22%; background: #3a322d; box-shadow: inset 0 -3px 0 #0005; transition: background .25s, translate .25s; }
-.ld-keys i.on { background: var(--c); translate: 0 -2px; box-shadow: inset 0 -4px 0 #0003, 0 2px 0 #0006; }
-.ld-keys i:nth-child(5n+1) { --c: var(--paper); } .ld-keys i:nth-child(5n+2) { --c: var(--ver); } .ld-keys i:nth-child(5n+3) { --c: var(--amb); } .ld-keys i:nth-child(5n+4) { --c: var(--lime); } .ld-keys i:nth-child(5n) { --c: var(--cob); }
-.ld-phase { margin: 10px 0 0; min-height: 1.4em; font-size: 13px; color: #fff8eecc; }
-.ld-phase::after { content: "▍"; margin-left: 3px; color: var(--lime); animation: ldBlink 1s steps(1) infinite; }
+.ld-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(142deg, #fff1 0 23%, transparent 24%), repeating-linear-gradient(0deg, transparent 0 2px, #0002 2px 3px); }
+.ld-signal { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, #f8ffde80, #c1d38b40 55%, transparent 85%); }
+/* 屏幕两层：加载时是开机自检（每一行对应一段真实进度），开机后是 3D 电脑主页的同一张画面（drawHome 的版式按 640 宽折成 cqw），交接时内容接得上 */
+.ld-screen { container-type: inline-size; place-items: stretch; background: #16130f; }
+.ld-log, .ld-home { grid-area: 1 / 1; min-width: 0; margin: 0; }
+.ld-log { overflow: hidden; list-style: none; padding: 5.5cqw 5cqw 0; color: #e9e2d6; font: 500 max(9.5px, 2.6cqw)/1.72 "Fira Code", var(--sans); }
+.ld-log li { display: flex; gap: .6em; align-items: baseline; white-space: nowrap; }
+.ld-log li:not(.cur) { animation: ldLine .22s steps(4) both; }
+.ld-log li > span { overflow: hidden; text-overflow: ellipsis; }
+.ld-log li > s { flex: 1; min-width: 1em; text-decoration: none; overflow: hidden; color: #e9e2d640; }
+.ld-log li > s::before { content: "··························································"; }
+.ld-log em { flex: none; font-style: normal; font-weight: 700; color: var(--lime); }
+.ld-log i { flex: none; width: .62em; height: .62em; border-radius: 2px; background: var(--c); align-self: center; }
+.ld-log .head { color: var(--ver); font-weight: 700; margin-bottom: .45em; }
+.ld-log .head em { color: #e9e2d699; font-weight: 500; }
+.ld-log .bad, .ld-log .bad em { color: var(--ver); }
+.ld-log .go { color: #fff8ee; margin-top: .35em; }
+.ld-log .cur::after, .ld-log .go::after { content: ""; width: .55em; height: 1.05em; align-self: center; background: #e9e2d6; animation: ldBlink 1s steps(1) infinite; }
+.ld-log .cur { color: #e9e2d699; }
+@keyframes ldLine { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
 @keyframes ldBlink { 50% { opacity: 0; } }
-.ld-side { grid-area: side; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.6vh, 26px); padding-top: clamp(10px, 4vh, 48px); }
-.ld-knob { position: relative; width: clamp(42px, 4.6vw, 72px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff6 0 12%, transparent 13%), var(--k); box-shadow: 0 0 0 6px #e4d7c2, 0 0 0 8px #cdbda2, inset 0 -5px 0 #0002, 0 5px 0 #0002; transition: translate .12s, box-shadow .12s; }
-.ld-knob:first-child { --k: var(--ver); } .ld-knob:nth-child(2) { --k: var(--amb); }
-.ld-knob:first-child::after { content: ""; position: absolute; inset: 30%; border: 3px solid #fff8eedd; border-top-color: transparent; border-radius: 50%; }
-.ld-led { width: 8px; height: 8px; border-radius: 50%; background: var(--amb); box-shadow: 0 0 8px var(--amb); animation: ldBlink 1.4s steps(1) infinite; }
-.ld-vent { display: grid; gap: 6px; width: clamp(30px, 3vw, 48px); }
-.ld-vent i { height: 6px; border-radius: 3px; background: #cbbca3; box-shadow: inset 0 2px 0 #0002; }
-.ld-chin { grid-area: chin; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.ld-brand { font-weight: 900; font-size: clamp(14px, 1.3vw, 18px); letter-spacing: .32em; color: #3a3029; }
-.ld-alt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); font-size: 13px; font-weight: 800; text-decoration: none; }
-.ld-alt:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
-#landing[data-state=error] .ld-alt { background: var(--lime); }
-.ld-dot { position: absolute; z-index: 2; left: calc(max(clamp(18px, 3.4vw, 56px), env(safe-area-inset-left)) + 6%); top: max(clamp(64px, 11vh, 120px), env(safe-area-inset-top)); width: clamp(58px, 7vw, 108px); translate: 0 -86%; overflow: visible; color: var(--paper); }
-.ld-dot .ld-body-dot { transform-box: fill-box; transform-origin: 50% 100%; animation: ldSnore 2.6s ease-in-out infinite; }
-.ld-dot .ld-eyes { transform-box: fill-box; transform-origin: center; scale: 1 max(.12, min(1, calc(var(--ld-progress, 0) * 2.8))); translate: var(--ld-lx, 0) var(--ld-ly, 0); transition: translate .2s; }
-.ld-dot .ld-z { font: 700 18px var(--sans); fill: var(--ink); opacity: calc(1 - var(--ld-progress, 0) * 3.2); animation: ldZ 2.6s ease-in-out infinite; }
-.ld-dot .ld-z + .ld-z { animation-delay: -1.3s; font-size: 13px; }
-@keyframes ldSnore { 50% { scale: 1.03 .95; } }
-@keyframes ldZ { 0% { translate: 0 6px; opacity: 0; } 30% { opacity: 1; } 100% { translate: 8px -14px; opacity: 0; } }
-.ld-flash { position: absolute; inset: 0; z-index: 3; background: #fff8ee; opacity: 0; pointer-events: none; }
-#landing[data-state=ready] .ld-knob:first-child { translate: 0 4px; box-shadow: 0 0 0 6px #e4d7c2, 0 0 0 8px #cdbda2, inset 0 -1px 0 #0002, 0 1px 0 #0002; }
-#landing[data-state=ready] .ld-led { background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: none; }
-#landing[data-state=ready] .ld-body-dot { animation: ldHop .4s cubic-bezier(.3,1.6,.5,1); }
-#landing[data-state=ready] .ld-flash { animation: ldFlash .38s .16s ease-out; }
-#landing[data-state=ready] .ld-phase::after { content: none; }
-@keyframes ldHop { 40% { translate: 0 -18%; scale: .94 1.08; } 75% { translate: 0 0; scale: 1.08 .92; } }
-@keyframes ldFlash { 30% { opacity: .85; } }
+/* 下面的数都来自 src/main.js 的 drawHome / topBar / hintBar：画布 640×480，1px = .15625cqw，文字按 middle 基线换成 top = y - 字号/2 */
+.ld-home { position: relative; opacity: 0; color: #fff8ee; font-family: var(--sans); white-space: nowrap;
+  background: radial-gradient(circle 70cqw at 78% 20%, #ff4d0038, #ff4d0000), radial-gradient(#fff8ee09 1px, transparent 1.4px) 0 7.5cqw / 3.75cqw 3.75cqw; }
+.ld-home > * { position: absolute; margin: 0; line-height: 1; }
+.ld-home .bar { inset: 0 0 auto; height: 6.25cqw; display: flex; align-items: center; background: #00000059; font-size: 2.19cqw; font-weight: 700; }
+.ld-home .bar i { position: absolute; left: 2.97cqw; width: 2.19cqw; aspect-ratio: 1; border-radius: 50%; background: var(--ver); }
+.ld-home .bar b { position: absolute; left: 6.25cqw; font: 400 2.66cqw/1 "Sucai Shehui", "Ld Poster", var(--sans); }
+.ld-home .bar span { position: absolute; left: 50%; translate: -50%; color: #fff8ee99; }
+.ld-home .bar time { position: absolute; right: 6cqw; color: #fff8eebf; }
+.ld-home .hi { left: 4.69cqw; top: 11.02cqw; color: var(--ver); font-size: 2.34cqw; font-weight: 800; }
+.ld-home .h { left: 4.69cqw; top: 15.78cqw; font: 400 5.31cqw/1 "Sucai Shehui", "Ld Poster", var(--sans); }
+.ld-home .s { left: 4.69cqw; top: 23.59cqw; color: #fff8eeb8; font-size: 3.44cqw; font-weight: 700; }
+.ld-home .face { left: 84.38cqw; top: 14.69cqw; width: 10.63cqw; aspect-ratio: 1; border-radius: 50%; background-color: #141312;
+  background-image: radial-gradient(ellipse .53cqw 1cqw at 35% 43%, #fff8ee 98%, transparent), radial-gradient(ellipse .53cqw 1cqw at 65% 43%, #fff8ee 98%, transparent); }
+.ld-home .cards { left: 4.06cqw; top: 33.44cqw; display: flex; gap: 1.56cqw; }
+.ld-home .cards > div { position: relative; width: 28.75cqw; height: 26.25cqw; border-radius: 2.5cqw; background: #fff8ee0f; box-shadow: inset 0 0 0 .31cqw #fff8ee2e; }
+.ld-home .cards > .on { translate: 0 -.94cqw; background: var(--ver); box-shadow: 0 0 0 .78cqw #ff4d0000, 0 0 0 1.1cqw #ff4d0059; }
+.ld-home .cards u { position: absolute; left: 2.81cqw; top: 2.81cqw; display: grid; place-items: center; width: 8.44cqw; aspect-ratio: 1; border-radius: 50%; background: #fff8ee1a; text-decoration: none; font-size: 4cqw; }
+.ld-home .cards .on u { background: #fff8ee; color: var(--ver); }
+.ld-home .cards b { position: absolute; left: 2.81cqw; top: 14.84cqw; font-size: 3.44cqw; font-weight: 900; }
+.ld-home .cards small { position: absolute; left: 2.81cqw; top: 20.23cqw; color: #fff8ee8c; font-size: 2.03cqw; font-weight: 600; }
+.ld-home .cards .on small { color: #fff8eee6; }
+.ld-home .tip { inset: auto 0 0; height: 5.63cqw; display: grid; place-items: center; background: #00000080; color: #fff8eed1; font-size: 2.19cqw; font-weight: 700; }
+/* 回头客：3D 那边直接进作品库，所以这里只留顶栏，不画一张对不上的主页 */
+#landing[data-return] .ld-home > :not(.bar) { display: none; }
+/* 提前按了开机：自检还没跑完就继续显示自检，跑完（data-done）才换成主页 */
+#landing:is([data-state=lit][data-done], [data-state=handoff]) .ld-log { opacity: 0; }
+#landing[data-state=lit] .ld-signal { animation: ldSignal .34s ease-out both; }
+#landing:is([data-state=lit][data-done], [data-state=handoff]) .ld-home { opacity: 1; }
+#landing[data-state=lit][data-done] .ld-home { animation: ldWord .34s ease-out both; }
+#landing[data-state=loading] .ld-led { background: var(--amb); animation: ldBlink 1.2s steps(1) infinite; }
+@keyframes ldSignal { 0% { opacity: .72; transform: scale(.12,.025); } 32% { opacity: .68; transform: scale(1,.055); } 68% { opacity: .34; transform: scale(1,1); } 100% { opacity: 0; } }
+@keyframes ldWord { 0%, 40% { opacity: 0; } 100% { opacity: 1; } }
+.ld-side { grid-area: side; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.ld-power { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
+.ld-power:is(:disabled, [aria-disabled=true]) { cursor: default; }
+.ld-power:focus-visible { outline-offset: -1px; }
+.ld-knob { position: relative; width: var(--dial); aspect-ratio: 1; border-radius: 50%; background: var(--ver); box-shadow: 0 0 0 2px #d2b895, inset 0 2px #fff6, inset 0 -4px #8f2a0a66, 0 3px #79361365; transition: translate .09s ease-out, box-shadow .09s ease-out; }
+.ld-power:enabled:not([aria-disabled]):hover .ld-knob { box-shadow: 0 0 0 3px #ba7a57, inset 0 2px #fff6, inset 0 -4px #8f2a0a66, 0 3px #79361365; }
+.ld-power:enabled:not([aria-disabled]):active .ld-knob, #landing[data-state=pressing] .ld-knob { translate: 0 3px; box-shadow: 0 0 0 2px #b08a6c, inset 0 2px 4px #842b17a0; }
+.ld-knob svg { position: absolute; width: 55%; inset: 22.5%; }
+.ld-switch-label { color: #604936; font-size: 10px; font-weight: 700; line-height: 1; }
+.ld-led { flex: none; width: 5px; aspect-ratio: 1; border-radius: 50%; background: #806855; }
+#landing:is([data-state=lit], [data-state=handoff]) .ld-led { background: var(--lime); box-shadow: 0 0 6px #a1ce00; }
+.ld-vent { display: grid; gap: 3px; width: 75%; }
+.ld-vent i { height: 2px; border-radius: 3px; background: #a48f76; }
+.ld-badge { grid-area: label; justify-self: start; border-radius: 3px; padding: 2px 5px; margin-left: 2px; background: var(--lime); color: var(--ink); font: 700 9px/1 "Fira Code", monospace; letter-spacing: .03em; }
+.ld-meta { text-align: center; opacity: var(--ld-meta, 1); }
+.ld-title { margin: 5px 0 0; font: 400 clamp(24px, 4vw, 42px)/1.05 "Ld Poster", var(--sans); letter-spacing: -.035em; }
+.ld-phase { margin: 7px 0 0; min-height: 1.4em; color: #5c4c3e; font-size: 13px; }
+.ld-greet { margin: 0; min-height: 1.3em; font: 400 18px/1.3 "Kaiti SC", "STKaiti", var(--hand); color: #5c4c3e; }
+.ld-alt { display: inline-flex; min-height: 44px; align-items: center; gap: .3em; margin-top: 4px; padding: 4px 10px; color: #594738; font-size: 13px; font-weight: 700; text-underline-offset: 4px; }
+#landing[data-state=error] .ld-alt { color: var(--ink); background: var(--lime); border-radius: 4px; }
+.ld-dot { position: absolute; z-index: 2; left: 17%; top: 1px; width: var(--ld-dot-size); translate: 0 -97%; transform-origin: 50% 97%; overflow: visible; color: var(--paper); pointer-events: none; }
+.ld-shadow { position: absolute; z-index: 1; left: 17%; top: -2px; width: calc(var(--ld-dot-size) * .88); height: 5px; translate: 7%; background: #26190735; filter: blur(2px); border-radius: 50%; }
+.ld-dot[data-airborne] + .ld-shadow { opacity: .22; }
+.ld-body-dot { transform-box: fill-box; transform-origin: 50% 100%; }
+#landing[data-state=loading] .ld-body-dot { transform: scale(1.08,.83) rotate(-8deg); animation: ldDoze 3.2s ease-in-out infinite alternate; }
+#landing:not([data-state=loading]) .ld-body-dot { transition: transform .18s cubic-bezier(.24,.8,.4,1.3); }
+.ld-eyes { translate: 0 0; transition: translate .15s ease-out; }
+.ld-eye { transform-box: fill-box; transform-origin: center; transition: transform .17s ease-out; }
+.ld-eye + .ld-eye { transition-delay: .035s; }
+#landing[data-state=loading] .ld-eye { transform: scaleY(.12); }
+#landing:is([data-state=waking], [data-state=pressing]) .ld-eyes { translate: 5px 2px; }
+#landing:is([data-state=lit], [data-state=handoff]) .ld-eyes { translate: 2px 4px; }
+.ld-z { fill: #775f4c; font: 700 20px/1 "Fira Code", monospace; opacity: 0; transition: opacity .13s; }
+.ld-z + .ld-z { font-size: 14px; }
+#landing[data-state=loading] .ld-z { animation: ldZ 2.8s ease-out infinite; }
+#landing[data-state=loading] .ld-z + .ld-z { animation-delay: 1.4s; }
+.ld-mouth { opacity: .65; }
+.ld-yawn, .ld-bang { opacity: 0; transform-box: fill-box; transform-origin: 50% 40%; }
+.ld-bang { transform-origin: 50% 100%; fill: var(--ver); font: 900 30px/1 var(--sans); }
+/* 起床那一段由脚本逐帧排；先关掉这几处的状态过渡，免得和脚本动画打架 */
+#landing[data-wake] :is(.ld-body-dot, .ld-eye, .ld-eyes, .ld-z) { transition: none; }
+@keyframes ldDoze { to { transform: scale(1.03,.89) rotate(-6deg); } }
+@keyframes ldZ { 0% { opacity: 0; translate: -4px 8px; } 25% { opacity: .85; } 100% { opacity: 0; translate: 10px -18px; } }
+#landing[data-state=handoff] { pointer-events: none; }
 .ld-sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-#landing.ld-exit { pointer-events: none; }
-#landing.ld-exit .ld-tv {
-  transform-origin: var(--ld-ox) var(--ld-oy);
-  translate: calc(var(--ld-dx) * var(--ld-k, 0)) calc(var(--ld-dy) * var(--ld-k, 0));
-  scale: calc(1 + (var(--ld-s) - 1) * var(--ld-k, 0));
-  opacity: calc((1 - var(--ld-k, 0)) / .3);
+@media (max-height: 420px) {
+  #landing { --ld-dot-size: 40px; }
+  .ld-stage { padding-top: 18px; gap: 8px; }
+  .ld-tv { width: min(88svh, 73vw, 400px); }
+  .ld-title { font-size: 24px; }
+  .ld-greet { display: none; }
 }
-@media (orientation: portrait) {
-  .ld-tv { grid-template: "screen" 1fr "side" auto "chin" auto / 1fr; padding-top: max(clamp(70px, 12vh, 110px), env(safe-area-inset-top)); }
-  .ld-side { flex-direction: row; justify-content: center; padding: 6px 0 0; gap: 22px; }
-  .ld-vent { grid-auto-flow: column; width: auto; } .ld-vent i { width: 6px; height: 34px; }
-  .ld-title { font-size: clamp(34px, 10vw, 60px); }
-  .ld-dot { left: calc(max(18px, env(safe-area-inset-left)) + 8%); top: max(clamp(70px, 12vh, 110px), env(safe-area-inset-top)); width: clamp(58px, 17vw, 96px); }
+#landing[data-still] *, #landing[data-still] *::before, #landing[data-still] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #landing *, #landing *::before, #landing *::after { animation: none !important; transition: none !important; }
 }
-@media (max-height: 460px) and (orientation: landscape) {
-  .ld-tv { padding-top: max(46px, env(safe-area-inset-top)); }
-  .ld-dot { top: max(46px, env(safe-area-inset-top)); width: 48px; }
-  .ld-title { font-size: clamp(27px, 8.5vh, 44px); } .ld-keys { margin-top: 10px; max-width: 320px; }
-}
-@media (prefers-reduced-motion: reduce) { .ld-dot .ld-body-dot, .ld-dot .ld-z, .ld-phase::after, .ld-led { animation: none !important; } }
 /* v19 导览：四个区（悬停 = 那盏顶灯先亮） */
 #zones { position: fixed; z-index: 10; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 8px; padding: 6px; border: 2.5px solid var(--ink); border-radius: 18px; background: rgba(255,248,238,.94); box-shadow: 4px 4px 0 var(--ink); }
 #zones button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 92px; padding: 6px 12px 7px; border: 2px solid transparent; border-radius: 12px; background: none; text-align: left; position: relative; }
@@ -438,36 +501,46 @@ html.film-out #filmOut { opacity: 1; }
 <body data-view="room">
 <div id="curtain" aria-hidden="true"><b></b></div>
 <section id="landing" aria-labelledby="ldTitle" data-state="loading">
-  <div class="ld-frames" hidden>
-    <i data-media="(orientation: portrait)" data-w="432" data-h="864" data-frame="-0.042,2.884,5.3,-0.45,1.15,0.2,48.938619,0.349731,0.47672,0.397489"></i>
-    <i data-media="(min-aspect-ratio: 19/10)" data-w="1200" data-h="550" data-frame="1.142,2.766,5.3,0.75,1.1,0.4,47.799546,0.354291,0.44725,0.09187"></i>
-    <i data-w="1440" data-h="900" data-frame="1.142,2.766,5.3,0.75,1.1,0.4,47.993858,0.302212,0.44749,0.123348"></i>
-  </div>
-  <div class="ld-tv">
-    <div class="ld-screen">
-      <div class="ld-bar"><b>FORMA</b><span>郭江硕的电脑</span></div>
-      <div class="ld-body">
-        <h1 class="ld-title" id="ldTitle">郭江硕的工作室</h1>
-        <p class="ld-caption">五件作品，都在这台电脑里。</p>
-        <div class="ld-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="ld-phase" role="status">接收工作室程序</p>
-        <noscript><p class="ld-phase">3D 需要 JavaScript，可直接看滚动版。</p></noscript>
+  <div class="ld-back" aria-hidden="true"></div>
+  <div class="ld-stage">
+    <div class="ld-tv">
+      <div class="ld-screen" aria-hidden="true">
+        <ol class="ld-log"><li class="head"><span>FORMA · 郭江硕的电脑</span><s></s><em></em></li></ol>
+        <div class="ld-home">
+          <p class="bar"><i></i><b>FORMA</b><span>郭江硕的电脑</span><time></time></p>
+          <p class="hi">欢迎</p>
+          <p class="h">我是郭江硕，AI 产品经理。</p>
+          <p class="s">让 AI 真正用进业务里。</p>
+          <i class="face"></i>
+          <div class="cards"><div class="on"><u>▶</u><b>试玩作品</b><small>5 张卡带 · 每张两三分钟</small></div><div><u>◎</u><b>看成片</b><small>放映机放一遍网站</small></div><div><u>↑</u><b>站起来逛逛</b><small>书架 · 方法板 · 会客角</small></div></div>
+          <p class="tip">← → 选 · A 确认 · 也可直接点</p>
+        </div>
+        <i class="ld-signal"></i>
       </div>
-      <i class="ld-flash"></i>
+      <div class="ld-side">
+        <button id="ldPower" class="ld-power" type="button" aria-label="开机，进入工作室" disabled><span class="ld-knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" color="#fff8ee" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v10m-4.8-7.2a8 8 0 1 0 9.6 0"/></svg></span></button>
+        <span class="ld-switch-label" aria-hidden="true">开机</span><i class="ld-led" aria-hidden="true"></i><span class="ld-vent" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <span class="ld-badge" aria-hidden="true">PLAYER 1</span>
+      <svg class="ld-dot" viewBox="0 0 100 100" aria-hidden="true">
+        <text class="ld-z" x="88" y="32">z</text><text class="ld-z" x="80" y="44">z</text>
+        <text class="ld-bang" x="72" y="6">!</text>
+        <g class="ld-body-dot">
+          <ellipse cx="50" cy="55" rx="45" ry="42" fill="#141312"/>
+          <g class="ld-eyes" fill="currentColor"><ellipse class="ld-eye" cx="36" cy="49" rx="6.2" ry="10.5"/><ellipse class="ld-eye" cx="63" cy="49" rx="6.2" ry="10.5"/></g>
+          <path class="ld-mouth" d="M45 67q5 5 10 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+          <ellipse class="ld-yawn" cx="50" cy="69" rx="6" ry="7" fill="currentColor"/>
+        </g>
+      </svg>
+      <span class="ld-shadow" aria-hidden="true"></span>
     </div>
-    <div class="ld-side" aria-hidden="true"><i class="ld-knob"></i><i class="ld-knob"></i><i class="ld-led"></i><span class="ld-vent"><i></i><i></i><i></i><i></i></span></div>
-    <footer class="ld-chin">
-      <span class="ld-brand" aria-hidden="true">FORMA</span>
+    <div class="ld-meta">
+      <p class="ld-greet"></p>
+      <h1 class="ld-title" id="ldTitle">郭江硕的工作室</h1>
+      <p class="ld-phase" role="status">正在准备</p>
+      <noscript><p class="ld-phase">3D 需要 JavaScript，可直接看滚动版。</p></noscript>
       <a class="ld-alt" href="site/index.html?from=studio">看滚动版 <span aria-hidden="true">↗</span></a>
-    </footer>
-    <svg class="ld-dot" viewBox="0 0 100 100" aria-hidden="true">
-      <text class="ld-z" x="86" y="12">z</text><text class="ld-z" x="96" y="2">z</text>
-      <g class="ld-body-dot">
-        <circle cx="50" cy="54" r="44" fill="#141312"/>
-        <g class="ld-eyes" fill="currentColor"><ellipse cx="37" cy="46" rx="5.5" ry="10"/><ellipse cx="63" cy="46" rx="5.5" ry="10"/></g>
-        <path d="M38 68q12 10 24 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
-      </g>
-    </svg>
+    </div>
   </div>
   <div class="ld-track ld-sr" role="progressbar" aria-label="工作室加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 </section>
@@ -496,53 +569,178 @@ html.film-out #filmOut { opacity: 1; }
 /* Give the HTML and the studio one shared boot state. Byte totals are stamped after each build. */
 (function () {
   const el = document.getElementById("landing"), status = el.querySelector("[role=status]"), track = el.querySelector(".ld-track");
-  const screen = el.querySelector(".ld-screen"), dot = el.querySelector(".ld-dot"), keys = [...el.querySelectorAll(".ld-keys i")], frames = [...el.querySelectorAll("[data-frame]")];
-  const phases = ["接收工作室程序", "准备工作室素材", "绘制工作室", "工作室已就绪"];
-  // data-frame = 3D 首帧相机 + CRT 玻璃在一张 cover 裁切画幅里的位置（cx, cy, 半宽 rx）；外壳就缩到那块玻璃上。
-  function plate() {
-    const node = frames.find(f => !f.dataset.media || matchMedia(f.dataset.media).matches);
-    const [px, py, pz, tx, ty, tz, fov, cx, cy, rx] = node.dataset.frame.split(",").map(Number);
-    const w = el.clientWidth, h = el.clientHeight, sw = +node.dataset.w, sh = +node.dataset.h;
-    if (!w || !h) return;
-    const scale = Math.max(w / sw, h / sh), drawnW = sw * scale, drawnH = sh * scale;
-    const x = (w - drawnW) / 2 + drawnW * cx, y = (h - drawnH) / 2 + drawnH * cy;
-    const r = screen.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
-    for (const [key, value] of Object.entries({ox, oy, dx: x - ox, dy: y - oy})) el.style.setProperty("--ld-" + key, value + "px");
-    el.style.setProperty("--ld-s", 2 * rx * drawnW / r.width);
-    return {p: [px, py, pz], t: [tx, ty, tz], fov: Math.atan(Math.tan(fov * Math.PI / 360) * h / drawnH) * 360 / Math.PI};
+  const screen = el.querySelector(".ld-screen"), dot = el.querySelector(".ld-dot"), power = el.querySelector(".ld-power"), knob = power.firstElementChild;
+  const alt = el.querySelector(".ld-alt");
+  // 开机自检：每一行挂在一段真实进度上（35 = bundle 下完，35→67 = 作品图解码，72→97 = 着色器和分块预热，见 src/main.js）。
+  const log = el.querySelector(".ld-log");
+  const ROWS = [
+    [35, "工作室主程序 · " + (+document.querySelector("#ldBundle").dataset.bytes / 1048576 || 1.2).toFixed(1) + " MB"],
+    [42, "卡带 01 · 广告生产与投放系统", "#FF4D00", 0, "卡带 01"], [48, "卡带 02 · 课程内容生产 Agent", "#2E4BFF", 1, "卡带 02"],
+    [55, "卡带 03 · 个人产品实验场", "#E8A838", 2, "卡带 03"], [61, "卡带 04 · Smart Memo", "#FF6B6B", 3, "卡带 04"], [67, "卡带 05 · 念动下一帧", "#8d857c", 4, "卡带 05"],
+    [84, "放映机 · 成片已装片"], [97, "台灯 · 书架 · 会客角"], [100, "句号"],
+  ];
+  let row = 0, cur;
+  function line(text, cls, col, ok = "OK", key) {
+    const li = document.createElement("li");
+    if (cls) li.className = cls;
+    if (key) li.dataset.h = key; // 卡带行留个记号，方便以后定位
+    if (col) { const dot = document.createElement("i"); dot.style.setProperty("--c", col); li.append(dot); }
+    const t = document.createElement("span"); t.textContent = text;
+    li.append(t, document.createElement("s"), Object.assign(document.createElement("em"), {textContent: ok}));
+    log.append(li); log.scrollTop = log.scrollHeight;
+    return li;
   }
-  let last = 0, stage = 0;
-  const refit = () => { if (el.dataset.state === "loading") plate(); };
-  addEventListener("resize", refit);
-  refit();
-  addEventListener("pointermove", e => {
-    if (el.dataset.state !== "loading") return;
-    const r = dot.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, d = Math.hypot(dx, dy) || 1;
-    el.style.setProperty("--ld-lx", dx / d * 4 + "px"); el.style.setProperty("--ld-ly", dy / d * 3 + "px");
-  }, {passive: true});
+  function tick(n) {
+    while (row < ROWS.length && n >= ROWS[row][0]) {
+      const [, text, col, c, key] = ROWS[row++];
+      cur?.remove(); cur = null;
+      line(text, "", col, text === "句号" ? "醒了" : "OK", key);
+    }
+    if (row < ROWS.length) { if (!cur) cur = line(ROWS[row][1], "cur", ROWS[row][2], "", ROWS[row][4]); }
+    else if (!el.hasAttribute("data-done")) { line(power.hasAttribute("aria-disabled") ? "电源已开" : "按下右边的电源", "go", null, ""); el.dataset.done = ""; }
+  }
+  { // 屏幕主页的顶栏和 3D 的 topBar 一致：时间 · 通关数；回头客 3D 那边直接进作品库
+    let clear = 0, back = /^[0-4]$/.test(new URLSearchParams(location.search).get("w") || "");
+    try { clear = JSON.parse(localStorage.getItem("forma.play") || "[]").length; back ||= !!localStorage.getItem("forma.seen"); } catch (e) {}
+    const d = new Date(), h = d.getHours();
+    el.querySelector(".ld-home time").textContent = `${String(h).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}  ·  通关 ${clear}/7`;
+    if (back) { el.dataset.return = ""; el.querySelector(".ld-home .bar span").textContent = "作品库 · 7 张卡带"; }
+    el.querySelector(".ld-greet").textContent = back ? "又见面了，卡带都还在" : h < 5 ? "这么晚还来，谢谢" : h < 11 ? "早上好" : h < 14 ? "中午好" : h < 18 ? "下午好" : "晚上好";
+    tick(0);
+  }
+  const motion = matchMedia("(prefers-reduced-motion: reduce)"), still = new URLSearchParams(location.search).has("reduce");
+  if (still) el.dataset.still = "";
+  const canMove = () => !still && !motion.matches && !!dot.animate;
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const pose = (x, y, sx = 1, sy = 1, r = 0) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sx}, ${sy})`;
+  let last = 0, stage, powered, flight, wakeParts = [];
+  function settleWake() { wakeParts.forEach(a => a.cancel()); wakeParts = []; delete el.dataset.wake; }
+  function move(frames, ms) {
+    const from = getComputedStyle(dot).transform;
+    flight?.cancel();
+    dot.dataset.airborne = "";
+    flight = dot.animate([{transform: from}, ...frames], {duration: ms, fill: "forwards"});
+    return flight.finished.catch(() => {}); // A real click can take over mid-hop.
+  }
+  function park() { flight?.cancel(); flight = null; delete dot.dataset.airborne; }
+  async function powerOn(contact) {
+    settleWake(); // A click mid-yawn: eyes open now, no half-closed lids over a lit screen.
+    const animate = canMove();
+    power.setAttribute("aria-disabled", "true");
+    el.dataset.state = "pressing";
+    if (animate) {
+      // Only the cap moves. Keep the dot's weight on it until the contact closes.
+      if (contact) move([{transform: pose(contact.x, contact.y + 3, 1.16, .78, 3)}], 85);
+      else if (flight) move([{transform: "none", easing: "ease-out"}], 180);
+      await pause(110);
+    }
+    if (el.dataset.state !== "pressing") return;
+    el.dataset.state = "lit";
+    status.textContent = last === 100 ? "正在进入工作室" : "电源已开";
+    if (animate) {
+      if (contact) move([
+        {transform: pose(contact.x * .48, contact.apex * .8, .92, 1.09, -11), offset: .48, easing: "ease-in"},
+        {transform: pose(0, 0, 1.12, .81), offset: .82, easing: "ease-out"},
+        {transform: "none"},
+      ], 320);
+      await pause(340); // The CRT has time to resolve, including on a cold click.
+    }
+    park();
+  }
+  power.disabled = false;
+  power.addEventListener("click", () => {
+    if (!power.hasAttribute("aria-disabled")) powered = powerOn();
+  });
+  addEventListener("resize", () => {
+    // The cap moved; don't land at the previous viewport's coordinates.
+    if (flight && el.dataset.state === "waking") powered = powerOn();
+  });
+  async function wakeAndPress() {
+    const animate = canMove();
+    if (animate) el.dataset.wake = "";
+    el.dataset.state = "waking";
+    status.textContent = "句号醒了";
+    if (!animate) return;
+    // 起床：伸懒腰打哈欠 → 眨眼 → 低头看一眼屏幕（自检刚跑完）→ 转头看开关、冒个「!」→ 往后一蹲，跳过去。
+    // 每段的终点都等于 waking 状态下的 CSS 值，所以最后 cancel 掉不会跳。
+    const $ = s => dot.querySelector(s);
+    const play = (node, frames, ms, delay = 0, easing = "ease-in-out") => wakeParts.push(node.animate(frames, {duration: ms, delay, easing, fill: "both"}));
+    play($(".ld-body-dot"), [
+      {transform: "scale(1.08,.83) rotate(-8deg)"},
+      {transform: "scale(.9,1.17) rotate(5deg)", offset: .45, easing: "cubic-bezier(.3,0,.3,1)"},
+      {transform: "scale(.94,1.12) rotate(4deg)", offset: .62},
+      {transform: "scale(1.05,.95) rotate(-1deg)", offset: .82},
+      {transform: "none"},
+    ], 640, 0, "ease-out");
+    play($(".ld-yawn"), [{opacity: 0, transform: "scale(.3)"}, {opacity: .5, transform: "scale(1)", offset: .5}, {opacity: 0, transform: "scale(.4)"}], 520, 60);
+    play($(".ld-mouth"), [{opacity: .65}, {opacity: 0, offset: .2}, {opacity: 0, offset: .8}, {opacity: .65}], 520, 60);
+    dot.querySelectorAll(".ld-eye").forEach((eye, i) => play(eye, [
+      {transform: "scaleY(.12)"}, {transform: "scaleY(.5)", offset: .3}, {transform: "scaleY(.45)", offset: .62},
+      {transform: "scaleY(.06)", offset: .7}, {transform: "scaleY(1.08)", offset: .84}, {transform: "none"},
+    ], 700, i * 30));
+    play($(".ld-eyes"), [ // 相对 waking 的 translate: 5px 2px（看开关）
+      {transform: "translate(-5px,-2px)"}, {transform: "translate(-5px,-2px)", offset: .38},
+      {transform: "translate(-6px,4px)", offset: .5}, {transform: "translate(-6px,4px)", offset: .8},
+      {transform: "translate(1px,0)", offset: .9}, {transform: "none"},
+    ], 1100);
+    play($(".ld-bang"), [
+      {opacity: 0, transform: "translateY(6px) scale(.3)"}, {opacity: 1, transform: "translateY(-2px) scale(1.15)", offset: .3},
+      {opacity: 1, transform: "none", offset: .55}, {opacity: 0, transform: "translateY(-4px)"},
+    ], 560, 940, "ease-out");
+    await pause(1160);
+    if (el.dataset.state !== "waking") return;
+    if (!canMove()) { settleWake(); return; }
+    settleWake();
+    const a = dot.getBoundingClientRect(), b = knob.getBoundingClientRect();
+    const x = b.left + b.width / 2 - (a.left + a.width / 2), y = b.top + 1 - (a.top + a.height * .97);
+    const apex = Math.max(-24, 9 - a.top); // Keep the arc in view on short screens.
+    await move([
+      {transform: pose(-2, 0, 1.16, .74, -14), offset: .3, easing: "cubic-bezier(.2,.7,.4,1)"},
+      {transform: pose(x * .55, apex, .9, 1.1, 16), offset: .64, easing: "cubic-bezier(.55,.05,.9,.5)"},
+      {transform: pose(x, y, 1.11, .86, 3)},
+    ], 470);
+    if (el.dataset.state === "waking") powered = powerOn({x, y, apex});
+  }
+  let watchdog, bundleStarted = false;
+  const download = typeof AbortController === "function" ? new AbortController() : null;
+  function resetWatchdog() {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => window.__formaLanding.fail("启动等太久了，可以直接看滚动版。"), 90000);
+  }
   function report(n, s) {
-    if (el.dataset.state !== "loading") return;
+    if (el.hidden || el.dataset.state === "error") return;
     n = Math.max(last, Math.floor(n));
-    if (n !== last) { last = n; el.style.setProperty("--ld-progress", n / 100); track.setAttribute("aria-valuenow", n); keys.forEach((k, i) => k.classList.toggle("on", i < Math.round(n / 10))); }
-    if (s !== stage) { stage = s; status.textContent = phases[s]; }
+    if (n !== last || (s !== undefined && stage !== s)) resetWatchdog();
+    if (n !== last) { last = n; track.setAttribute("aria-valuenow", n); tick(n); }
+    if (s === 2 && stage !== s && el.dataset.state === "loading") status.textContent = "正在布置";
+    stage = s;
   }
   window.__formaLanding = {
     report,
+    start() { bundleStarted = true; return el.dataset.state !== "error"; },
+    complete() { clearTimeout(watchdog); },
     fail(message) {
-      if (el.hidden || el.classList.contains("ld-exit")) return;
-      el.dataset.state = "error";
-      removeEventListener("resize", refit);
-      track.removeAttribute("aria-valuenow");
-      status.textContent = message || "工作室没能启动，请直接看滚动版。";
+      if (el.hidden || el.dataset.state === "error") return;
+      el.dataset.state = "error"; el.inert = false;
+      clearTimeout(watchdog); download?.abort(); settleWake();
+      for (const name of ["paper", "machine", "meta", "x", "y", "scale"]) el.style.removeProperty("--ld-" + name);
+      park();
+      if (document.activeElement === power) alt.focus({preventScroll: true});
+      power.disabled = true; track.hidden = true;
+      cur?.remove(); cur = null; line(ROWS[Math.min(row, ROWS.length - 1)][1], "bad", null, "FAIL"); line("改看滚动版 ↓", "go", null, "");
+      status.textContent = message || "没能启动，请看滚动版。";
     },
-    ready(callback) {
-      if (el.dataset.state !== "loading") return;
-      const frame = plate();
-      report(100, 3);
-      el.dataset.state = "ready";
-      removeEventListener("resize", refit);
-      window.__entered = 1; performance.mark("enter");
-      callback(el, frame);
+    async ready(animate, callback) {
+      if (el.hidden || el.dataset.state === "error") return;
+      report(100);
+      if (animate && canMove()) {
+        if (!powered) await wakeAndPress();
+        await powered;
+      }
+      if (el.dataset.state === "error") return;
+      power.setAttribute("aria-disabled", "true");
+      if (status.textContent !== "正在进入工作室") status.textContent = "正在进入工作室";
+      callback(el, animate && canMove() ? screen.getBoundingClientRect() : null);
     }
   };
   window.__bigFonts = function () {
@@ -553,14 +751,19 @@ html.film-out #filmOut { opacity: 1; }
   };
   const bundle = document.querySelector("#ldBundle"), total = +bundle.dataset.bytes;
   function script(src, fallback) {
+    if (el.dataset.state === "error") { if (fallback) URL.revokeObjectURL(src); return; }
     const tag = document.createElement("script"); tag.src = src;
-    tag.onload = () => { if (fallback) URL.revokeObjectURL(src); };
-    tag.onerror = () => { if (fallback) { URL.revokeObjectURL(src); plain(); } else window.__formaLanding.fail("工作室下载失败，请直接看滚动版。"); };
+    tag.onload = () => {
+      if (fallback) URL.revokeObjectURL(src);
+      if (!bundleStarted) window.__formaLanding.fail("主程序未能启动，请看滚动版。");
+    };
+    tag.onerror = () => { if (fallback) { URL.revokeObjectURL(src); plain(); } else window.__formaLanding.fail("下载失败，请看滚动版。"); };
     document.body.append(tag);
   }
   const plain = () => script(bundle.href, false);
+  resetWatchdog();
   if (location.protocol === "file:" || !window.fetch || !window.ReadableStream || !total) { plain(); return; }
-  fetch(bundle.href, {credentials: "same-origin"}).then(async response => {
+  fetch(bundle.href, {credentials: "same-origin", signal: download?.signal}).then(async response => {
     if (!response.ok || !response.body) throw new Error("Studio bundle unavailable");
     const reader = response.body.getReader(), chunks = []; let bytes = 0;
     for (;;) { const {done, value: part} = await reader.read(); if (done) break; chunks.push(part); bytes += part.byteLength; report(Math.min(35, bytes / total * 35), 0); }
