@@ -68,6 +68,12 @@ if (!document.documentElement.classList.contains("to-scroll")) {
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--cream); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
 #gl { position: fixed; inset: 0; touch-action: none; }
 button { font: inherit; cursor: pointer; color: inherit; }
+/* WebView 会把触摸高亮画到代理点击事件的整层，按压反馈只交给控件本身。 */
+@media (any-pointer: coarse), (max-width: 759px) {
+  html, body, #gl, canvas, button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  #gl, canvas, button, [role="button"] { -webkit-user-select: none; user-select: none; }
+  input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+}
 :focus-visible { outline: 3px solid var(--cob); outline-offset: 3px; }
 .chip { position: fixed; z-index: 10; border: 2.5px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
 .chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
