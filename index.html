@@ -14,7 +14,7 @@
 <link rel="icon" href="site/assets/icons/favicon.svg">
 <link rel="preload" href="assets/hand-lite.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/poster.woff2" as="font" type="font/woff2" crossorigin>
-<link id="ldBundle" rel="preload" href="bundle.js?v=6f1d87af916a" data-bytes="1304533" as="fetch" crossorigin fetchpriority="high">
+<link id="ldBundle" rel="preload" href="bundle.js?v=dc01e6555a18" data-bytes="1304550" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/img/ad1.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/ad2.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/ad3.webp?v=1" as="image" fetchpriority="low">
@@ -191,11 +191,6 @@ body.ready #curtain:not(.plane) { opacity: 0; transition: none; }
 .ld-phase { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 7px 0 0; min-height: 1.4em; color: #5c4c3e; font-size: 13px; }
 .ld-phase::before { content: ""; flex: none; width: 12px; height: 12px; border: 2px solid rgba(92,76,62,.22); border-top-color: var(--ver); border-radius: 50%; animation: ldSpin .85s linear infinite; }
 #landing:is([data-state=error], [data-state=handoff], [data-done]) .ld-phase::before { display: none; }
-.ld-progress { display: flex; align-items: center; gap: 9px; width: min(250px, 74vw); margin: 9px auto 0; }
-.ld-bar { position: relative; flex: 1; height: 8px; border: 1.5px solid var(--ink); border-radius: 99px; background: rgba(20,19,18,.07); overflow: hidden; box-shadow: inset 0 1px 2px rgba(20,19,18,.09); }
-.ld-bar i { display: block; width: var(--ld-p, 0%); height: 100%; border-radius: 99px; background: repeating-linear-gradient(135deg, var(--ver) 0 6px, #ff7b3b 6px 12px); background-size: 17px 100%; transition: width .3s ease-out; animation: ldStripe .9s linear infinite; }
-.ld-pct { min-width: 3.2em; text-align: left; font: 700 12px/1 var(--mono); color: #5c4c3e; font-variant-numeric: tabular-nums; }
-#landing:is([data-state=error], [data-done], [data-state=handoff]) .ld-progress { display: none; }
 @keyframes ldSpin { to { transform: rotate(360deg); } }
 @keyframes ldStripe { to { background-position: 17px 0; } }
 .ld-greet { margin: 0; min-height: 1.3em; font: 400 18px/1.3 "Kaiti SC", "STKaiti", var(--hand); color: #5c4c3e; }
@@ -557,7 +552,6 @@ html.film-out #filmOut { opacity: 1; }
       <h1 class="ld-title" id="ldTitle">郭江硕的工作室</h1>
       <p class="ld-phase" role="status">正在加载主程序</p>
       <noscript><p class="ld-phase">3D 需要 JavaScript，可直接看滚动版。</p></noscript>
-      <div class="ld-progress" aria-hidden="true"><span class="ld-bar"><i></i></span><b class="ld-pct">0%</b></div>
       <a class="ld-alt" href="site/index.html?from=studio">看滚动版 <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -588,7 +582,6 @@ html.film-out #filmOut { opacity: 1; }
 /* Give the HTML and the studio one shared boot state. Byte totals are stamped after each build. */
 (function () {
   const el = document.getElementById("landing"), status = el.querySelector("[role=status]"), track = el.querySelector(".ld-track");
-  const meter = el.querySelector(".ld-progress"), meterBar = el.querySelector(".ld-bar i"), meterPct = el.querySelector(".ld-pct");
   const screen = el.querySelector(".ld-screen"), dot = el.querySelector(".ld-dot"), power = el.querySelector(".ld-power"), knob = power.firstElementChild;
   const alt = el.querySelector(".ld-alt");
   // 开机自检：每一行挂在一段真实进度上（35 = bundle 下完，35→67 = 作品图解码，72→97 = 着色器和分块预热，见 src/main.js）。
@@ -726,10 +719,8 @@ html.film-out #filmOut { opacity: 1; }
   const LOAD_LABEL = (n, s) => s === 2 ? "正在布置工作室" : n < 35 ? "正在加载主程序" : n < 72 ? "正在准备作品卡带" : "正在预热 3D 场景";
   paintMeter(0, 0);
   function paintMeter(n, s) {
-    if (meterBar) meterBar.style.setProperty("--ld-p", n + "%");
-    if (meterPct) meterPct.textContent = n + "%";
     if (el.dataset.state !== "loading" || el.hasAttribute("data-done")) return;
-    status.textContent = `${LOAD_LABEL(n, s)} · ${n}%${slowOn ? " · 还在继续加载…" : ""}`;
+    status.textContent = `${LOAD_LABEL(n, s)}${slowOn ? " · 还在继续加载…" : ""}`;
   }
   function armSlow() {
     clearTimeout(slowT); slowOn = false;
