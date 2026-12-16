@@ -5,10 +5,16 @@
 <link rel="canonical" href="https://joooooos.github.io/site/">
 <meta property="og:url" content="https://joooooos.github.io/site/">
 <meta name="twitter:card" content="summary_large_image">
-<script>/* 从工作室飞来：首帧先是满屏奶油云，别闪出首屏 */ if (/[?&]by=film/.test(location.search)) document.documentElement.classList.add("film-in"); else if (/[?&]from=studio/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pl-arrive");</script>
 <meta charset="utf-8">
 <meta name="author" content="joooooos&amp;Claude">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.formaLite = matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches;
+if (!window.formaLite) {
+  if (/[?&]by=film/.test(location.search)) document.documentElement.classList.add("film-in");
+  else if (/[?&]from=studio/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pl-arrive");
+}
+</script>
 <title>Forma · 郭江硕｜AI 产品经理</title>
 <link rel="icon" href="favicon.ico?v=50" sizes="32x32">
 <link rel="icon" href="assets/icons/favicon.svg?v=50" type="image/svg+xml">
@@ -945,7 +951,7 @@ body.cine .auto{bottom:calc(6.5vh + 14px)}
 html.pl-fold,html.pl-fold body{overflow:hidden!important}
 body.pl-fold-b>*:not(.pl-c){visibility:hidden!important}
 
-@view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+@media (min-width: 760px) and (pointer: fine) { @view-transition { navigation: auto; } } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 /* v6 从工作室的放映机走进来：首帧 = 工作室银幕最后那一帧（奶油底 + 标题），四周一圈墨色银幕边框向外散开 */
 #filmIn{display:none;position:fixed;inset:0;z-index:90;pointer-events:none;place-items:center;background:#F5EDE4;box-shadow:inset 0 0 0 18vmin #141312;transition:box-shadow .7s cubic-bezier(.5,0,.2,1),opacity .5s ease .55s}
 #filmIn b{font:400 clamp(40px,8vw,120px)/1 var(--poster);color:#141312;transition:opacity .4s ease .3s}
@@ -1026,8 +1032,7 @@ html.pl-arrive{background:#F5EDE4}html.pl-arrive body>*:not(.pl-c){visibility:hi
  * 自动化测试（webdriver）、从详情页返回（#back）、?s 直接跳过；?ld 强制播放，?ld=3 指定第 3 种摆法。 */
 window.LOADER = (() => {
   const el = document.getElementById("ld"), Q = new URLSearchParams(location.search);
-  window.formaLite = matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches;
-  const skip = !Q.has("ld") && (window.formaLite || navigator.webdriver || location.hash === "#back" || Q.has("s"));
+  const skip = !Element.prototype.animate || (!Q.has("ld") && (window.formaLite || navigator.webdriver || location.hash === "#back" || Q.has("s")));
   if (skip) { el.remove(); return { ready: () => Promise.resolve() }; }
   /* 开场还没撕开之前，滚轮 / 触屏 / 方向键都不让页面在底下偷偷滚走；刷新永远从头开始 */
   try { history.scrollRestoration = "manual"; } catch (e) {}
@@ -1049,7 +1054,7 @@ window.LOADER = (() => {
   let done = 0, shown = 0, shownN = 0, release = null, mainReady = false, hurry = false, closing = false;
   const gate = new Promise((r) => (release = r));
   const hit = () => { done++; };
-  const fonts = document.fonts ? [document.fonts.load('400 40px "Sucai Shehui"'), Promise.all([document.fonts.load('500 20px "Caveat"'), document.fonts.load('400 20px "Fira Code"')])] : [Promise.resolve(), Promise.resolve()];
+  const fonts = document.fonts && document.fonts.load ? [document.fonts.load('400 40px "Sucai Shehui"'), Promise.all([document.fonts.load('500 20px "Caveat"'), document.fonts.load('400 20px "Fira Code"')])] : [Promise.resolve(), Promise.resolve()];
   fonts.forEach((p) => p.then(hit, hit));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hit, { once: true }); else hit();
   if (document.readyState === "complete") hit(); else addEventListener("load", hit, { once: true });
@@ -1095,6 +1100,7 @@ window.LOADER = (() => {
   function pump() { if (!hopping && !closing && ready[landed + 1]) hop(landed + 1); }
   let lastDrop = 0;
   function tick() {
+    if (closing) return;
     const now = performance.now();
     const target = Math.min(5, done + (mainReady ? 1 : 0));
     if (shown < target && (hurry || now - lastDrop >= 160)) { const k = shown; strips[k].classList.add("on"); setTimeout(() => { ready[k] = 1; pump(); }, hurry || RM ? 40 : Math.min(LAND, 360)); shown++; lastDrop = now; }
@@ -1117,7 +1123,7 @@ window.LOADER = (() => {
   for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"]) addEventListener(ev, () => { hurry = true; }, { once: true, passive: true });
   addEventListener("pointerdown", () => { if (closing) return; dotB.classList.add("air"); dotB.animate([{ transform: "translateY(0)" }, { transform: "translateY(-16px) scale(1.12)" }, { transform: "none" }], { duration: 300, easing: "ease-out" }); (window.__ngq = window.__ngq || []).push("hurry"); }, { once: true, passive: true });
   requestAnimationFrame(tick);
-  return { ready: () => { mainReady = true; return gate; }, variant: v };
+  return { ready: () => { mainReady = true; return gate; }, cancel: () => { closing = true; unhold(); el.remove(); release(); }, variant: v };
 })();
 </script>
 <header class="nav"><a class="brand" href="#" id="brand" aria-label="Forma：郭江硕 · AI 产品经理，回到首屏"><span class="bw" aria-hidden="true"><b style="--i:0">F</b><span class="bf" id="brandDot"><s><i></i><i></i><u></u></s></span><b style="--i:2">r</b><b style="--i:3">m</b><b style="--i:4">a</b></span><small><b>郭江硕</b>AI 产品经理</small></a><nav id="navL"><button type="button" class="q30" id="q30"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path class="h" d="M6 6V3"/></svg>30 秒版</button><a href="#" data-go="works" data-k="works">作品</a><a href="#encore" data-k="encore">加映</a><a href="#contact" data-k="contact">写信</a><a href="../index.html?from=site" class="studio-link" id="studioLink" title="回到 3D 工作室">工作室<i> ↗</i></a><i class="nav-dot" aria-hidden="true"></i></nav></header>
@@ -1189,7 +1195,7 @@ window.LOADER = (() => {
     </div>
   </section>
   <section class="curtain" id="curtain" aria-label="剧终"><p class="sr-only">剧终。……但这只是预告。</p></section>
-  <div id="ctRoot"></div>
+  <div id="ctRoot"><footer id="contact" style="padding:12vh 6vw">写信给我 · <a href="mailto:joooooos@foxmail.com">joooooos@foxmail.com</a></footer></div>
 </main>
 <div class="quick" id="quick" role="dialog" aria-modal="true" aria-labelledby="qT"><article>
   <button type="button" class="qx" id="qX" aria-label="关闭">×</button>
@@ -1220,16 +1226,50 @@ var v=document.createElement("div");v.className="studio-veil";v.innerHTML="<i>�
 v.style.display="none"; /* v55：从工作室来，由 plane.js 放「纸飞机飞来展开」 */
 if(from&&!/[?&]by=film/.test(location.search)){d.classList.add("hello");var t=document.createElement("div");t.className="studio-back";t.setAttribute("role","status");t.innerHTML='你从工作室飞出来了 · 左下角这扇小门随时能走回去<button type="button" aria-label="收起">×</button>';document.body.appendChild(t);t.querySelector("button").onclick=function(){t.classList.add("off")};setTimeout(function(){t.classList.add("off");d.classList.remove("hello")},7000);}
 var Wq=(location.search.match(/[?&]w=([0-4])/)||[])[1];
-window.FORMA_REWIND=function(h){var u=h+(h.indexOf("?")<0?"?":"&")+"by=film"+(Wq?"&w="+Wq:"");if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=u;return;}document.documentElement.classList.add("film-back");setTimeout(function(){location.href=u},950);};
+window.FORMA_REWIND=function(h){var u=h+(h.indexOf("?")<0?"?":"&")+"by=film"+(Wq?"&w="+Wq:"");if(window.formaLite||matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=u;return;}document.documentElement.classList.add("film-back");setTimeout(function(){location.href=u},950);};
 addEventListener("pageshow",function(e){if(e.persisted)document.documentElement.classList.remove("film-back")});
 if(/[?&]by=film/.test(location.search)){var fo=function(){document.documentElement.classList.add("film-open");setTimeout(function(){document.documentElement.classList.remove("film-in","film-open")},1400)};if(document.readyState==="complete")setTimeout(fo,200);else addEventListener("load",function(){setTimeout(fo,200)});
 var seen=0;try{seen=localStorage.getItem("forma.film1");localStorage.setItem("forma.film1","1")}catch(_){}if(!seen){var ft=document.createElement("div");ft.className="film-tip";ft.setAttribute("role","status");ft.textContent="你从工作室的放映机飞进了成片 · 往下滑着看 · 左下角小门随时飞回桌前";document.body.appendChild(ft);setTimeout(function(){ft.classList.add("off")},5200);}}
+if(window.formaLite){
+  d.querySelector("b").textContent="进入 3D 工作室";
+  for (const a of [d,document.getElementById("studioLink")]) if(a && Wq) a.href += "&w="+Wq;
+  return;
+}
 function back(e,h){e.preventDefault();d.classList.add("go");if(Wq)h=h+(h.indexOf("?")<0?"?":"&")+"w="+Wq;if(window.FORMA_FOLD){window.FORMA_FOLD(h);return;}v.style.display="flex";v.classList.remove("open");v.querySelector("i").textContent="回";v.querySelectorAll("i")[1].textContent="工作室";v.classList.add("shut");setTimeout(function(){location.href=h},800);}d.addEventListener("click",function(e){back(e,d.href)});var sl=document.getElementById("studioLink");if(sl)sl.addEventListener("click",function(e){back(e,sl.href)});})();</script>
+<style>
+#scrollHelp{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;box-sizing:border-box;overflow:auto;z-index:2147483647;background:#fff8ee;color:#141312;padding:8vh 7vw;font:16px/1.5 system-ui,sans-serif;touch-action:pan-y}
+#scrollHelp a{display:block;color:#213fc7;padding:12px 0;border-bottom:1px solid #14131230}
+</style>
+<aside id="scrollHelp" hidden aria-label="作品目录">
+  <strong>郭江硕 · AI 产品经理</strong>
+  <p>动画暂时没能加载，可以直接看作品。若微信提示访问受限，请在系统浏览器中打开。</p>
+  <a href="works/ad-case.html">01　广告生产与投放系统</a>
+  <a href="works/course-case.html">02　课程内容生产 Agent</a>
+  <a href="works/lab.html">03　个人产品实验场</a>
+  <a href="works/memo-wiki.html">04　Smart Memo</a>
+  <a href="works/forked-cut.html">05　念动下一帧</a>
+  <a href="media/robot_full.mp4">加映 · 我不是机器人</a>
+  <a href="mailto:joooooos@foxmail.com">写信 · joooooos@foxmail.com</a>
+  <a href="../index.html?from=site">进入 3D 工作室 ↗</a>
+  <a href="index.html">重试滚动版</a>
+</aside>
 <script>
+const scrollHelpPanel = document.getElementById("scrollHelp");
+window.scrollFallback = function () {
+  clearTimeout(scrollTimeout);
+  if (window.LOADER && LOADER.cancel) LOADER.cancel();
+  document.documentElement.classList.remove("pl-arrive", "film-in", "film-back", "pl-fold");
+  const loader = document.getElementById("ld"); if (loader) loader.remove();
+  scrollHelpPanel.hidden = false;
+};
+const scrollTimeout = setTimeout(window.scrollFallback, 12000);
+window.scrollStarted = function () { clearTimeout(scrollTimeout); scrollHelpPanel.hidden = true; };
 // 按原有顺序执行；手机直接使用纸带的 2D 实现，不请求 Three.js。
-for (const src of [window.formaLite ? null : "assets/vendor/three.min.js", "bundle.js?v=56", "island/contact-island.js?v=55"]) {
+for (const src of [window.formaLite ? null : "assets/vendor/three.min.js", "bundle.js?v=e11a5d4e679f", "island/contact-island.js?v=55"]) {
   if (!src) continue;
-  const script = document.createElement("script"); script.async = false; script.src = src; document.body.append(script);
+  const script = document.createElement("script"); script.async = false; script.src = src;
+  if (src.startsWith("bundle.js")) script.onerror = window.scrollFallback;
+  document.body.append(script);
 }
 </script>
 <!-- bundle.js 由 build.mjs 拼出来：node build.mjs -->

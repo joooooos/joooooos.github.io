@@ -18,7 +18,8 @@
   const q = new URLSearchParams(location.search);
   const studio = q.has("studio") || q.has("w") || q.has("list") || q.get("from") === "site" ||
     ["plane", "film"].includes(q.get("by")) || location.hash.startsWith("#/play/");
-  if (!studio && matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches) {
+  window.formaLite = matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches;
+  if (!studio && window.formaLite) {
     document.documentElement.classList.add("to-scroll");
     location.replace("site/index.html" + location.search + location.hash);
   }
@@ -27,7 +28,7 @@
 <template id="studioPreloads">
 <link rel="preload" href="assets/hand-lite.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/poster.woff2" as="font" type="font/woff2" crossorigin>
-<link id="ldBundle" rel="preload" href="bundle.js?v=f24db0844e12" data-bytes="1304576" as="fetch" crossorigin fetchpriority="high">
+<link id="ldBundle" rel="preload" href="bundle.js?v=255fc106086d" data-bytes="1308144" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/img/ad1.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/ad2.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/ad3.webp?v=1" as="image" fetchpriority="low">
@@ -44,7 +45,14 @@
 <link rel="preload" href="assets/img/poster2.webp?v=1" as="image" fetchpriority="low">
 </template>
 <script>
-if (!document.documentElement.classList.contains("to-scroll")) document.head.append(document.getElementById("studioPreloads").content);
+if (!document.documentElement.classList.contains("to-scroll")) {
+  const links = document.getElementById("studioPreloads").content;
+  if (window.formaLite || location.protocol === "file:") {
+    const bundle = links.querySelector("#ldBundle");
+    bundle.as = "script"; bundle.removeAttribute("crossorigin");
+  }
+  document.head.append(links);
+}
 </script>
 <style>
 .to-scroll #landing, .to-scroll #studio-ui { display: none !important; }
@@ -434,7 +442,7 @@ body[data-view=play] #vpad, body[data-view=close] #vpad { bottom: 70px; }
 #ejectTip { padding: 9px 18px 9px 9px; border-width: 2.5px; box-shadow: 4px 4px 0 var(--ink); } #ejectTip .ej-k { width: 36px; height: 36px; font-size: 16px; } #ejectTip .ej-t b { font-size: 16px; }
 body[data-view=play] #ejectTip .ej-hand, body[data-view=close] body.ejdone @keyframes ejNudge { 30% { transform: translateX(-10px) rotate(-3deg); } 60% { transform: translateX(4px) rotate(1deg); } }
 @media (max-width: 760px) { #ejectTip .ej-or { display: none; } }
-@view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+@media (min-width: 760px) and (pointer: fine) { @view-transition { navigation: auto; } } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 /* v35 手机：顶部工牌不再压住「清单版」按钮；插卡时退卡按钮不压手柄和字幕 */
 @media (max-width: 760px) {
   #tally { top: 58px !important; left: 10px; right: 10px; transform: none !important; justify-content: space-between; max-width: none; font-size: 10px; opacity: .9; }
@@ -632,7 +640,7 @@ html.film-out #filmOut { opacity: 1; }
   function tick(n) {
     while (row < ROWS.length && n >= ROWS[row][0]) {
       const [, text, col, c, key] = ROWS[row++];
-      cur?.remove(); cur = null;
+      if (cur) cur.remove(); cur = null;
       line(text, "", col, text === "句号" ? "醒了" : "OK", key);
     }
     if (row < ROWS.length) { if (!cur) cur = line(ROWS[row][1], "cur", ROWS[row][2], "", ROWS[row][4]); }
@@ -656,12 +664,12 @@ html.film-out #filmOut { opacity: 1; }
   function settleWake() { wakeParts.forEach(a => a.cancel()); wakeParts = []; delete el.dataset.wake; }
   function move(frames, ms) {
     const from = getComputedStyle(dot).transform;
-    flight?.cancel();
+    if (flight) flight.cancel();
     dot.dataset.airborne = "";
     flight = dot.animate([{transform: from}, ...frames], {duration: ms, fill: "forwards"});
     return flight.finished.catch(() => {}); // A real click can take over mid-hop.
   }
-  function park() { flight?.cancel(); flight = null; delete dot.dataset.airborne; }
+  function park() { if (flight) flight.cancel(); flight = null; delete dot.dataset.airborne; }
   async function powerOn(contact) {
     settleWake(); // A click mid-yawn: eyes open now, no half-closed lids over a lit screen.
     const animate = canMove();
@@ -671,7 +679,9 @@ html.film-out #filmOut { opacity: 1; }
       // Only the cap moves. Keep the dot's weight on it until the contact closes.
       if (contact) move([{transform: pose(contact.x, contact.y + 3, 1.16, .78, 3)}], 85);
       else if (flight) move([{transform: "none", easing: "ease-out"}], 180);
+      // 首次 GPU 绘制可能阻塞超过 110ms；至少让按下的开关真正显示一帧再点亮屏幕。
       await pause(110);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
     if (el.dataset.state !== "pressing") return;
     el.dataset.state = "lit";
@@ -774,12 +784,12 @@ html.film-out #filmOut { opacity: 1; }
       if (el.dataset.state === "error") return;
       if (el.hidden) { if (!reveal) return; el.hidden = false; const ui = document.getElementById("studio-ui"); if (ui) { ui.inert = true; ui.classList.add("ld-hush"); } }
       el.dataset.state = "error"; el.inert = false;
-      this.complete(); download?.abort(); settleWake();
+      this.complete(); if (download) download.abort(); settleWake();
       for (const name of ["paper", "machine", "meta", "x", "y", "scale"]) el.style.removeProperty("--ld-" + name);
       park();
       if (document.activeElement === power) alt.focus({preventScroll: true});
       power.disabled = true; track.hidden = true;
-      cur?.remove(); cur = null; line(ROWS[Math.min(row, ROWS.length - 1)][1], "bad", null, "FAIL"); line("改看滚动版 ↓", "go", null, "");
+      if (cur) cur.remove(); cur = null; line(ROWS[Math.min(row, ROWS.length - 1)][1], "bad", null, "FAIL"); line("改看滚动版 ↓", "go", null, "");
       status.textContent = message || "没能启动，请看滚动版。";
     },
     async ready(animate, callback) {
@@ -796,6 +806,7 @@ html.film-out #filmOut { opacity: 1; }
     }
   };
   window.__bigFonts = function () {
+    if (!document.fonts || !window.FontFace) return Promise.resolve();
     if (!window.__bigFontsP) {
       const face = (name, file) => {
         const font = new FontFace(name, `url(${file})`, {display: "swap"}); document.fonts.add(font); return font;
@@ -821,8 +832,8 @@ html.film-out #filmOut { opacity: 1; }
   }
   const plain = () => script(bundle.href, false);
   resetWatchdog();
-  if (location.protocol === "file:" || !window.fetch || !window.ReadableStream || !total) { plain(); return; }
-  fetch(bundle.href, {credentials: "same-origin", signal: download?.signal}).then(async response => {
+  if (bundle.as === "script" || !window.fetch || !window.ReadableStream || !total) { plain(); return; }
+  fetch(bundle.href, {credentials: "same-origin", signal: download ? download.signal : undefined}).then(async response => {
     if (!response.ok || !response.body) throw new Error("Studio bundle unavailable");
     const reader = response.body.getReader(), chunks = []; let bytes = 0;
     for (;;) { const {done, value: part} = await reader.read(); if (done) break; chunks.push(part); bytes += part.byteLength; report(Math.min(35, bytes / total * 35), 0); }
