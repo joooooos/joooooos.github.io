@@ -1026,7 +1026,8 @@ html.pl-arrive{background:#F5EDE4}html.pl-arrive body>*:not(.pl-c){visibility:hi
  * 自动化测试（webdriver）、从详情页返回（#back）、?s 直接跳过；?ld 强制播放，?ld=3 指定第 3 种摆法。 */
 window.LOADER = (() => {
   const el = document.getElementById("ld"), Q = new URLSearchParams(location.search);
-  const skip = !Q.has("ld") && (navigator.webdriver || location.hash === "#back" || Q.has("s"));
+  window.formaLite = matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches;
+  const skip = !Q.has("ld") && (window.formaLite || navigator.webdriver || location.hash === "#back" || Q.has("s"));
   if (skip) { el.remove(); return { ready: () => Promise.resolve() }; }
   /* 开场还没撕开之前，滚轮 / 触屏 / 方向键都不让页面在底下偷偷滚走；刷新永远从头开始 */
   try { history.scrollRestoration = "manual"; } catch (e) {}
@@ -1224,9 +1225,13 @@ addEventListener("pageshow",function(e){if(e.persisted)document.documentElement.
 if(/[?&]by=film/.test(location.search)){var fo=function(){document.documentElement.classList.add("film-open");setTimeout(function(){document.documentElement.classList.remove("film-in","film-open")},1400)};if(document.readyState==="complete")setTimeout(fo,200);else addEventListener("load",function(){setTimeout(fo,200)});
 var seen=0;try{seen=localStorage.getItem("forma.film1");localStorage.setItem("forma.film1","1")}catch(_){}if(!seen){var ft=document.createElement("div");ft.className="film-tip";ft.setAttribute("role","status");ft.textContent="你从工作室的放映机飞进了成片 · 往下滑着看 · 左下角小门随时飞回桌前";document.body.appendChild(ft);setTimeout(function(){ft.classList.add("off")},5200);}}
 function back(e,h){e.preventDefault();d.classList.add("go");if(Wq)h=h+(h.indexOf("?")<0?"?":"&")+"w="+Wq;if(window.FORMA_FOLD){window.FORMA_FOLD(h);return;}v.style.display="flex";v.classList.remove("open");v.querySelector("i").textContent="回";v.querySelectorAll("i")[1].textContent="工作室";v.classList.add("shut");setTimeout(function(){location.href=h},800);}d.addEventListener("click",function(e){back(e,d.href)});var sl=document.getElementById("studioLink");if(sl)sl.addEventListener("click",function(e){back(e,sl.href)});})();</script>
-<script src="assets/vendor/three.min.js"></script>
-<script src="bundle.js?v=55"></script>
-<script src="island/contact-island.js?v=55"></script>
+<script>
+// 按原有顺序执行；手机直接使用纸带的 2D 实现，不请求 Three.js。
+for (const src of [window.formaLite ? null : "assets/vendor/three.min.js", "bundle.js?v=56", "island/contact-island.js?v=55"]) {
+  if (!src) continue;
+  const script = document.createElement("script"); script.async = false; script.src = src; document.body.append(script);
+}
+</script>
 <!-- bundle.js 由 build.mjs 拼出来：node build.mjs -->
 </body>
 </html>
