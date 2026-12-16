@@ -10,11 +10,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 window.formaLite = matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches;
-if (!window.formaLite) {
+if (window.formaLite) {
+  document.documentElement.classList.add("paper-lite");
+  if (!/[?&]ld(?:=|&|$)/.test(location.search)) document.documentElement.classList.add("paper-first");
+} else {
   if (/[?&]by=film/.test(location.search)) document.documentElement.classList.add("film-in");
   else if (/[?&]from=studio/.test(location.search) && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("pl-arrive");
 }
 </script>
+<link rel="preload" as="script" href="bundle.js?v=ff9631674628" fetchpriority="high">
 <title>Forma · 郭江硕｜AI 产品经理</title>
 <link rel="icon" href="favicon.ico?v=50" sizes="32x32">
 <link rel="icon" href="assets/icons/favicon.svg?v=50" type="image/svg+xml">
@@ -965,7 +969,31 @@ html.film-back body>*:not(#filmBack){transition:transform .9s cubic-bezier(.6,0,
 html.film-back{background:#1f1a17;overflow:hidden}html.film-back #filmBack{opacity:1}
 html.pl-arrive{background:#F5EDE4}html.pl-arrive body>*:not(.pl-c){visibility:hidden}
 </style>
-<link rel="stylesheet" href="island/contact-island.css?v=55">
+<style>
+/* 手机第一帧由 HTML 独立绘制。字体、Canvas 和背景素材都不在首次显示的关键路径上。 */
+.paper-first #ld,.paper-first #balloon,.paper-first #panel,.paper-first #look{display:none}
+.paper-first #paper{--fs:min(10.5vw,46px)}
+.paper-first #paper h1,.paper-first #paper .kick,.paper-first #paper .intro{animation:none;opacity:1;font-family:system-ui,sans-serif}
+.paper-first #paper h1{font-weight:800}
+.paper-first #paper h1:not(.composed):before{content:'AI';display:inline-block;color:#ff4d00;margin-right:.16em}
+.paper-lite #paper h1,.paper-lite #paper .kick,.paper-lite #paper .intro{animation:none}
+.paper-first #paper:after{content:'AI';position:absolute;top:17vh;left:55%;width:1.92em;height:2.12em;display:grid;place-items:center;font:800 min(9vw,44px)/1 system-ui;color:#fff8ee;letter-spacing:-.05em;border-radius:50% 50% 48% 48%;background:radial-gradient(ellipse at 30% 18%,#ffbb89,#ff601e 34%,#ff4d00 66%,#dc3900);box-shadow:inset -3px -6px 10px #a82d0026;transform:rotate(9deg);animation:paperFloat 2.2s ease-in-out infinite alternate}
+@keyframes paperFloat{to{transform:translate(12px,-12px) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){.paper-first #paper:after{animation:none}}
+.paper-lite:not(.paper-fonts) *,.paper-lite #paper h1,.paper-lite #paper h1 *{font-family:system-ui,sans-serif!important}
+.paper-lite #paper h1{font-weight:800}
+.paper-lite:not(.film-media) .cg-t,.paper-lite:not(.film-media) .cg-t i,.paper-lite:not(.film-media) .en-next .img,.paper-lite:not(.film-media) .ng-f{background-image:none}
+.paper-lite #filmCap{white-space:normal;flex-wrap:wrap;height:auto;gap:5px 10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));bottom:0;min-height:76px}
+.paper-lite #filmCap .why{white-space:normal;flex-basis:100%;line-height:1.35;overflow:visible}
+.paper-lite #filmCap .loop{display:none}
+.paper-lite #filmCap s,.paper-lite #filmCap strong,.paper-lite #filmCap .t{flex:1;min-width:0;line-height:1.3}
+#filmKeys{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:12px;z-index:8;border:1px solid #141312;border-radius:24px;background:#fff8ee;overflow:hidden}
+#filmKeys button{font:600 13px system-ui;color:#141312;min-width:44px;min-height:44px;border:0;background:none;touch-action:manipulation}
+#filmKeys button:nth-child(2){border-inline:1px solid #14131233;padding:0 12px}
+.paper-lite .auto.up{top:125px;bottom:auto}
+.paper-lite #capSkip{top:calc(76px + env(safe-area-inset-top,0px));bottom:auto}
+.paper-lite #hero .pin{height:100vh;height:100dvh}
+</style>
 </head>
 <body>
 <div id="filmIn" aria-hidden="true"><b>AI 什么都能做。</b></div>
@@ -1139,11 +1167,11 @@ window.LOADER = (() => {
       <canvas id="gl3" aria-hidden="true"></canvas>
       <div class="cap" id="stairCap"></div>
       <aside id="doc" aria-live="polite"></aside>
-      <div class="desk-title" id="deskTitle"><p>好奇心让我开始，</p><h2>判断决定什么留下。</h2><small>五个作品都下来了，每个作品从 v1 铺到现在这一版。<br><span class="dk">往下滚催它；停下它接着铺。点现行格看作品，点被叉掉的看理由。</span><span class="mb">往下滑催它；停下它接着铺。点一格看看。</span></small></div>
-      <div id="paper">
+      <div class="desk-title" id="deskTitle"><p>好奇心让我开始，</p><h2>判断决定什么留下。</h2><small>五个作品都下来了，每个作品从 v1 铺到现在这一版。<br><span class="dk">往下滚催它；停下它接着铺。点现行格看作品，点被叉掉的看理由。</span><span class="mb">上滑加速，停下接着铺。点旧版看理由，点现行版看作品。</span></small></div>
+      <div id="paper" class="pre">
         <p class="kick">郭江硕 <i>/</i> AI 产品经理</p>
         <div id="panel"></div>
-        <h1 id="h1" aria-label="AI 什么都能做。"></h1>
+        <h1 id="h1" aria-label="AI 什么都能做。">什么都能做。</h1>
         <div class="intro">
           <p class="foot" id="foot" aria-live="polite"></p>
           <p class="pos"><b>Demo 里，AI 无所不能；真到业务里，它常常<span class="piao">飘</span>在半空。</b><span class="l2">我负责把它拉回地面：先找准值得用 AI 的场景，再分清哪些交给模型、哪些留给人，定好合格线，让大模型的本事变成每天都能稳稳交付的产品。</span></p>
@@ -1159,6 +1187,7 @@ window.LOADER = (() => {
       <canvas id="fx" aria-hidden="true"></canvas>
       <div id="lights" aria-hidden="true"></div>
       <div id="filmCap" aria-live="polite"></div>
+      <div id="filmKeys" role="group" aria-label="逐格查看胶卷" hidden><button type="button" aria-label="上一格">‹</button><button type="button">查看这格</button><button type="button" aria-label="下一格">›</button></div>
       <button id="capSkip" type="button">跳到片尾 ↓</button>
       <div id="bursts" aria-hidden="true"></div>
     </div>
@@ -1187,7 +1216,7 @@ window.LOADER = (() => {
         <div class="cg-ft"><span aria-hidden="true">第 1 张 / 共 1 张</span><button type="button" id="cgGo">验证</button></div>
       </div>
       <div class="en-screen" id="enScreen">
-        <video id="enVid" muted playsinline loop preload="none" poster="media/robot_poster.jpg"><source src="media/robot_trailer.mp4" type="video/mp4"></video>
+        <video id="enVid" muted playsinline loop preload="none"><source src="media/robot_trailer.mp4" type="video/mp4"></video>
         <div class="en-bar"><b>《我不是机器人》</b><span>纯代码短片 · 预告 40"</span><button type="button" id="enSnd">开声音 ♪</button><button type="button" id="enFull">看完整版 4'32"</button></div>
       </div>
       <div class="en-seats" id="enSeats" aria-hidden="true"></div>
@@ -1256,19 +1285,41 @@ function back(e,h){e.preventDefault();d.classList.add("go");if(Wq)h=h+(h.indexOf
 <script>
 const scrollHelpPanel = document.getElementById("scrollHelp");
 window.scrollFallback = function () {
-  clearTimeout(scrollTimeout);
+  clearTimeout(scrollTimeout); slowLink.remove(); closeHelp.remove();
   if (window.LOADER && LOADER.cancel) LOADER.cancel();
   document.documentElement.classList.remove("pl-arrive", "film-in", "film-back", "pl-fold");
   const loader = document.getElementById("ld"); if (loader) loader.remove();
   scrollHelpPanel.hidden = false;
 };
-const scrollTimeout = setTimeout(window.scrollFallback, 12000);
-window.scrollStarted = function () { clearTimeout(scrollTimeout); scrollHelpPanel.hidden = true; };
-// 按原有顺序执行；手机直接使用纸带的 2D 实现，不请求 Three.js。
-for (const src of [window.formaLite ? null : "assets/vendor/three.min.js", "bundle.js?v=e11a5d4e679f", "island/contact-island.js?v=55"]) {
+// 下载慢不是失败。保留动画和页面，只有下载/执行出错才自动打开目录。
+const slowLink = document.createElement("button");
+slowLink.type = "button"; slowLink.textContent = "动画还在加载 · 先看作品 ↗";
+slowLink.style.cssText = "position:fixed;bottom:24px;right:16px;z-index:301;padding:12px 16px;border:1px solid #141312;border-radius:24px;background:#fff8ee;color:#141312";
+slowLink.onclick = () => { scrollHelpPanel.hidden = false; };
+const scrollTimeout = setTimeout(() => document.body.append(slowLink), 12000);
+let paperReady = false;
+window.scrollStarted = function () {
+  paperReady = true; clearTimeout(scrollTimeout); slowLink.remove();
+  document.documentElement.classList.remove("paper-first");
+  if (performance.mark) performance.mark("paper-frame");
+};
+const closeHelp = document.createElement("button");
+closeHelp.type = "button"; closeHelp.textContent = "返回动画";
+closeHelp.onclick = () => { scrollHelpPanel.hidden = true; };
+slowLink.addEventListener("click", () => scrollHelpPanel.prepend(closeHelp));
+window.loadContact = function () {
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "island/contact-island.css?v=55";
+  css.onload = () => { const js = document.createElement("script"); js.src = "island/contact-island.js?v=55"; document.body.append(js); };
+  document.head.append(css);
+};
+if (!window.formaLite) window.loadContact();
+for (const src of [window.formaLite ? null : "assets/vendor/three.min.js", "bundle.js?v=ff9631674628"]) {
   if (!src) continue;
   const script = document.createElement("script"); script.async = false; script.src = src;
-  if (src.startsWith("bundle.js")) script.onerror = window.scrollFallback;
+  if (src.startsWith("bundle.js")) {
+    script.onerror = window.scrollFallback;
+    script.onload = () => { if (!window.paperBooting && !paperReady) window.scrollFallback(); };
+  }
   document.body.append(script);
 }
 </script>
