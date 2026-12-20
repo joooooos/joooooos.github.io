@@ -4,6 +4,7 @@
 <meta name="release-version" content="2026.11">
 <link rel="canonical" href="https://joooooos.github.io/site/works/cinematic.html">
 <meta property="og:url" content="https://joooooos.github.io/site/works/cinematic.html">
+<meta property="og:image" content="https://joooooos.github.io/site/works/assets/cinematic/key/hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +12,7 @@
 <meta name="description" content="电影感知识库:东方神话史诗 AIGC 视频的电影感方法论。导演法则、技术层、五叙事阶段、四维度参数、示范分镜与验收清单。">
 <meta property="og:title" content="电影感知识库 · 东方神话史诗 · 郭江硕">
 <meta property="og:description" content="只回答一个问题:我们应该怎么做,才能让 AI 视频的每一帧都在讲故事。">
-<meta property="og:image" content="https://joooooos.github.io/site/works/assets/cinematic/key/hero.jpg">
+
 <link rel="icon" href="../assets/icons/favicon-32.png?v=50">
 <style>
 :root{
@@ -59,14 +60,17 @@ nav{position:fixed;top:var(--bar);left:0;right:0;z-index:70;backdrop-filter:blur
 .btn:hover{color:var(--bone);border-color:var(--bone-faint)}
 .btn[aria-pressed="true"]{color:var(--ink);background:var(--accent);border-color:var(--accent)}
 @media(max-width:900px){.nav-links{display:none}}
+@media(max-width:560px){.nav-in{padding:8px 12px;gap:10px}.brand{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}.tools{margin-left:auto;gap:6px;flex:none}.btn{padding:4px 7px}}
 
 /* Hero */
 .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:130px 0 calc(var(--bar) + 40px);position:relative;overflow:hidden}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;opacity:0;transition:opacity 1.6s ease, transform 14s ease-out;transform:scale(1.06)}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:10% 45%;opacity:0;transition:opacity 1.6s ease, transform 14s ease-out;transform:scale(1.06)}
 .hero-img.on{opacity:1;transform:scale(1)}
 .hero-shade{position:absolute;inset:0;background:
-  linear-gradient(90deg,rgba(10,12,15,.82) 0%,rgba(10,12,15,.45) 26%,rgba(10,12,15,0) 42%),
-  linear-gradient(0deg,rgba(10,12,15,.85) 0%,rgba(10,12,15,0) 28%)}
+  linear-gradient(90deg,rgba(10,12,15,.9) 0%,rgba(10,12,15,.74) 30%,rgba(10,12,15,.3) 48%,rgba(10,12,15,0) 60%),
+  linear-gradient(0deg,rgba(10,12,15,.88) 0%,rgba(10,12,15,0) 32%),
+  linear-gradient(180deg,rgba(10,12,15,.55) 0%,rgba(10,12,15,0) 22%)}
+@media(max-width:900px){.hero-img{object-position:52% 40%}.hero-shade{background:linear-gradient(0deg,rgba(10,12,15,.92) 0%,rgba(10,12,15,.78) 55%,rgba(10,12,15,.35) 80%,rgba(10,12,15,.55) 100%)}}
 .hero .wrap{max-width:none;width:100%;margin:0;padding:0 clamp(28px,5vw,84px)}
 .hero-col{max-width:min(31vw,500px)}
 @media(max-width:900px){.hero-col{max-width:none}}
@@ -382,7 +386,7 @@ body.present .pager{display:flex}
 <div class="bar bot"><span class="tick l mono">24 FPS</span><span class="tick r mono">EASTERN · MYTH · EPIC</span></div>
 
 <nav><div class="nav-in">
-  <a class="home" href="../index.html" title="回到 Forma 首页">← Forma</a><span class="brand">电影感 · <b id="brandStage">知识库</b></span>
+  <a class="home" href="../index.html#back" title="回到 Forma 首页">← Forma</a><span class="brand">电影感 · <b id="brandStage">知识库</b></span>
   <div class="nav-links" id="navLinks"></div>
   <div class="tools">
     <button class="btn" id="btnToc" title="章节总览(G)">总览</button>
@@ -7803,10 +7807,10 @@ function hero() {
       <a href="#rules">导演法则</a><a href="#arc">五叙事阶段</a><a href="#case">示范分镜</a><a href="#check">验收清单</a>
     </div>
     <div class="reel">${S.map((s, i) => `<button class="frame" data-stage="${i}" style="--c:${s.主题色}" title="${esc(s.名称)}">
-      <img src="assets/cinematic/key/stage-${i + 1}.jpg" alt="" onerror="this.remove()"><i></i><span>${esc(s.名称.split('·')[1] || s.名称)}</span></button>`).join('')}</div>
+      <i></i><span>${esc(s.名称.split('·')[1] || s.名称)}</span></button>`).join('')}</div>
     <div class="reel-cap"><span>情绪弧线 · 冷 → 暖 → 极端 → 温</span><span>P 讲解 · G 总览</span></div></div>`;
   const hi = $('#heroImg'), wide = innerWidth / innerHeight > 1;
-  const tries = [wide ? 'assets/cinematic/key/hero.jpg' : 'assets/cinematic/key/hero-m.jpg', 'assets/cinematic/key/hero.jpg'];
+  const tries = ['assets/cinematic/key/hero-yutu.jpg', 'assets/cinematic/key/hero.jpg'];
   hi.onload = () => hi.classList.add('on');
   hi.onerror = () => { tries.shift(); if (tries.length) hi.src = tries[0]; else hi.remove(); };
   hi.src = tries[0];
@@ -7859,7 +7863,6 @@ function renderStage(i) {
   const cols = [['色彩', 'color', 'Color'], ['光影', 'light', 'Light'], ['构图', 'composition', 'Composition'], ['镜头', 'camera', 'Camera'], ['运镜', 'camera', 'Movement']];
   const dl = o => Object.entries(o).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${cell(v)}</dd>`).join('');
   $('#stageView').innerHTML = `
-    <img class="stage-key" src="assets/cinematic/key/stage-${i + 1}.jpg" alt="${esc(s.名称)}关键帧" onerror="this.remove()">
     <div class="stage-top">
       <div class="stage-swatch" style="background:${s.主题色}"></div>
       <div class="stage-title"><span class="num">阶段 ${s.编号} · ${esc(s.标签)}</span><h3>${esc(s.名称)}</h3>
@@ -7889,7 +7892,6 @@ function dimPane(d) {
       <div class="kv"><div><span class="k">核心原则</span><span class="v">${esc(d.核心原则)}</span></div>
         <div><span class="k">验收标准</span><span class="v">${esc(d.验收标准)}</span></div></div>
     </div>
-    <img class="key-banner" src="assets/cinematic/key/dim-${d.id}.jpg" alt="" onerror="this.remove()">
     ${galFor(d.id)}
     ${d.模块.map(block).join('')}
     ${d.分镜间规则.length ? `<div class="between"><div class="lb">分镜间规则 · 跨镜头怎么变</div>${d.分镜间规则.map(block).join('')}</div>` : ''}`;

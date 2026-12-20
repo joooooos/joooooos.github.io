@@ -25,14 +25,15 @@
 <meta name="release-version" content="2026.11">
 <link rel="canonical" href="https://joooooos.github.io/site/works/ad-workflow.html">
 <meta property="og:url" content="https://joooooos.github.io/site/works/ad-workflow.html">
+<meta property="og:image" content="https://joooooos.github.io/site/assets/icons/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Campaign Loom / 广告编排工作台</title>
+  <title>广告编排工作台 · Campaign Loom · 郭江硕</title>
 <meta name="description" content="广告营销 Agent 的 85 节点编排画布：点阶段只看那一段，点「全量执行」约 40 秒跑完一整轮。本地演示版。">
 <meta property="og:title" content="Campaign Loom / 广告编排工作台">
 <meta property="og:description" content="广告营销 Agent 的 85 节点编排画布：点阶段只看那一段，点「全量执行」约 40 秒跑完一整轮。本地演示版。">
-<meta property="og:image" content="https://joooooos.github.io/site/assets/icons/og.jpg">
+
   <link rel="icon" type="image/svg+xml" href="./assets/ad-mark.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/ad-mark-64.png">
 
@@ -6414,14 +6415,14 @@ function _renderCreativeAssetOutputs(){
     ['out-img-xhs','display_image',10510,850,'小红书种草图','3:4 · 1242×1660','yy-xhs-cover-01.jpg'],
     ['out-img-retarget','display_image',10900,850,'重定向产品卡','1:1 · 1080×1080','yy-retarget-square-01.jpg'],
   ];
-  specs.forEach(function(s){var n=_ensureCreativeOutputNode(s[0],s[1],s[2],s[3],s[4],s[5]);var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img src="'+assetBase+s[6]+'" alt="'+s[4]+'"><span class="creative-output-chip">用户生成素材 · '+s[5]+'</span>';}});
+  specs.forEach(function(s){var n=_ensureCreativeOutputNode(s[0],s[1],s[2],s[3],s[4],s[5]);var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+s[6]+'" alt="'+s[4]+'"><span class="creative-output-chip">用户生成素材 · '+s[5]+'</span>';}});
   var videos=[
     ['out-video-douyin',10120,1120,'抖音主片','15s · 9:16 · H.264','yy-douyin-cover-01.jpg'],
     ['out-video-wechat',10510,1120,'视频号生活方式片','15s · 16:9 · H.264','yy-wechat-cover-01.jpg'],
   ];
-  videos.forEach(function(v){var n=_ensureCreativeOutputNode(v[0],'display_video',v[1],v[2],v[3],v[4]);var media=n&&document.getElementById('preview-'+n.id);if(!media)return;media.innerHTML='<img src="'+assetBase+v[5]+'" alt="'+v[3]+'封面"><span class="creative-output-chip">视频封面 / 分镜预览 · '+v[4]+'</span><div class="video-ctrl-bar"><button class="vc-play-btn">▶</button><div class="vc-progress-wrap"><div class="vc-progress-fill" style="width:0%"></div></div><span class="vc-time">0:00 / 0:15</span></div>';var btn=media.querySelector('.vc-play-btn'),fill=media.querySelector('.vc-progress-fill'),time=media.querySelector('.vc-time');var timer=null,sec=0;btn.onclick=function(e){e.stopPropagation();if(timer){clearInterval(timer);timer=null;btn.textContent='▶';return;}btn.textContent='Ⅱ';timer=setInterval(function(){sec=(sec+1)%16;fill.style.width=(sec/15*100)+'%';time.textContent='0:'+(sec<10?'0':'')+sec+' / 0:15';if(sec===15){clearInterval(timer);timer=null;btn.textContent='▶';}},500);};});
+  videos.forEach(function(v){var n=_ensureCreativeOutputNode(v[0],'display_video',v[1],v[2],v[3],v[4]);var media=n&&document.getElementById('preview-'+n.id);if(!media)return;media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+v[5]+'" alt="'+v[3]+'封面"><span class="creative-output-chip">视频封面 / 分镜预览 · '+v[4]+'</span><div class="video-ctrl-bar"><button class="vc-play-btn">▶</button><div class="vc-progress-wrap"><div class="vc-progress-fill" style="width:0%"></div></div><span class="vc-time">0:00 / 0:15</span></div>';var btn=media.querySelector('.vc-play-btn'),fill=media.querySelector('.vc-progress-fill'),time=media.querySelector('.vc-time');var timer=null,sec=0;btn.onclick=function(e){e.stopPropagation();if(timer){clearInterval(timer);timer=null;btn.textContent='▶';return;}btn.textContent='Ⅱ';timer=setInterval(function(){sec=(sec+1)%16;fill.style.width=(sec/15*100)+'%';time.textContent='0:'+(sec<10?'0':'')+sec+' / 0:15';if(sec===15){clearInterval(timer);timer=null;btn.textContent='▶';}},500);};});
   var xhsSet=[['out-xhs-flavors',10900,1120,'小红书 / 双口味','yy-xhs-flavors-02.jpg'],['out-xhs-open',11290,1120,'小红书 / 开罐微距','yy-xhs-open-can-03.jpg'],['out-xhs-bag',10900,1390,'小红书 / 便携场景','yy-xhs-bag-04.jpg'],['out-xhs-facts',11290,1390,'小红书 / 事实卡底图','yy-xhs-facts-05.jpg']];
-  xhsSet.forEach(function(s){var n=_ensureCreativeOutputNode(s[0],'display_image',s[1],s[2],s[3],'3:4 · 1242×1660');var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img src="'+assetBase+s[4]+'" alt="'+s[3]+'"><span class="creative-output-chip">小红书组图 · 用户生成素材</span>';}});
+  xhsSet.forEach(function(s){var n=_ensureCreativeOutputNode(s[0],'display_image',s[1],s[2],s[3],'3:4 · 1242×1660');var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+s[4]+'" alt="'+s[3]+'"><span class="creative-output-chip">小红书组图 · 用户生成素材</span>';}});
   updateStatusBar();
 }
 
@@ -10524,6 +10525,10 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
 #dw .dw-go{margin-top:clamp(12px,2.6vh,26px);display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #dw .dw-go button{padding:11px 20px;border-radius:999px;border:1px solid var(--shad-border);background:var(--shad-muted);color:var(--shad-text);font-size:14px;cursor:pointer}
 #dw .dw-go button.primary{background:var(--shad-text);color:var(--shad-card);border-color:transparent;font-weight:600}
+#dw .dw-go button{transition:transform .15s ease-out,box-shadow .15s ease-out}#dw .dw-go button.primary{box-shadow:3px 3px 0 #FF4D00}#dw .dw-go button.primary:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #FF4D00}#dw .dw-go button.primary:active{transform:translate(2px,2px);box-shadow:0 0 0 #FF4D00}
+#dw .dw-k::before{content:'';display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#FF4D00;vertical-align:1px}
+#dw .dw-k{text-wrap:balance}@media(max-width:520px){#dw .dw-k{letter-spacing:.08em;line-height:1.5}}
+#dw .dw-card img{height:100%}
 #dw .dw-note{margin:clamp(6px,1.4vh,14px) 0 0;font-size:12px;color:var(--shad-muted-fg);text-align:center}
 #gate{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:610;width:min(520px,calc(100% - 40px));padding:16px 18px;border-radius:14px;background:var(--shad-card);border:1px solid #E8A838;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--shad-text);font-size:13px;line-height:1.6}
 #gate[hidden]{display:none}
@@ -10559,16 +10564,16 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
   dw.innerHTML='<p class="dw-k">YY-SPRING-001 · 漾野气泡水春季新品 · 案例模拟</p><h1>一份简报进去，交回了这 9 份素材</h1>'+
     '<p class="dw-sub">8 个阶段、21 个技能分工，故事板、合规、放量三处停下来等人拍板。点任意一张，看它是从哪条路走出来、被谁放行的。</p>'+
     '<div class="dw-verdict"><span>A 版暂定领先 <b>CTR 2.15%</b></span><span>72 小时 ROAS <b>'+R.roas.toFixed(2)+'×</b>（目标 2.0×）</span><span>结论 <b>暂不放量，先修落地页</b></span></div>'+
-    '<div class="dw-grid">'+DELIV.map(function(d,i){return '<button type="button" class="dw-card" data-i="'+i+'"><img src="'+ASSET+d.f+'" alt="'+d.t+'">'+(d.video?'<span class="dw-play">视频</span>':'')+'<i>'+d.t+'<small>'+d.spec+' · '+d.score+'</small></i></button>';}).join('')+'</div>'+
+    '<div class="dw-grid">'+DELIV.map(function(d,i){return '<button type="button" class="dw-card" data-i="'+i+'"><img decoding="async" width="675" height="900" src="'+ASSET+d.f+'" alt="'+d.t+'">'+(d.video?'<span class="dw-play">视频</span>':'')+'<i>'+d.t+'<small>'+d.spec+' · '+d.score+'</small></i></button>';}).join('')+'</div>'+
     '<div class="dw-go"><button type="button" class="primary" id="dw-run">看它是怎么做出来的 · 由你来拍板 →</button><button type="button" id="dw-canvas">直接看画布</button></div>'+
     '<p class="dw-note">约 50 秒；途中会停 3 次，等你选「通过 / 修改 / 否决」。数据为固定口径的仿真回放，不提交真实投放。</p>';
   wrap.appendChild(dw);
   ['wheel','mousedown','pointerdown','touchstart','touchmove','keydown'].forEach(function(t){dw.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
   /* 两支 15 秒成片：交付墙和画布视频节点直接放真视频；加载失败才退回封面图 */
   DELIV.forEach(function(d,i){if(!d.video)return;var c=dw.querySelector('[data-i="'+i+'"]'),img=c&&c.querySelector('img');if(!img)return;
-    var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.poster=ASSET+d.f;v.src=ASSET+d.video;v.setAttribute('aria-label',d.t);
-    v.addEventListener('error',function(){v.replaceWith(img);});img.replaceWith(v);var p=c.querySelector('.dw-play');if(p)p.textContent='▶ 15s 成片';v.play().catch(function(){});
-    var mount=function(){var node=nodes[d.id],media=node&&document.getElementById('preview-'+node.id);if(!media||media.querySelector('video'))return;var v2=document.createElement('video');v2.src=ASSET+d.video;v2.poster=ASSET+d.f;v2.controls=true;v2.playsInline=true;v2.muted=true;v2.style.cssText='width:100%;display:block';media.innerHTML='';media.appendChild(v2);};
+    var v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='none';v.poster=ASSET+d.f;v.src=ASSET+d.video;v.setAttribute('aria-label',d.t);
+    v.addEventListener('error',function(){v.replaceWith(img);});img.replaceWith(v);var p=c.querySelector('.dw-play');if(p)p.textContent='▶ 15s 成片';/* r3 art：不再进页即下 2.5 MB，指到/聚焦卡片才播 */var go=function(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)v.play().catch(function(){});},st=function(){v.pause();};c.addEventListener('pointerenter',go);c.addEventListener('focus',go);c.addEventListener('pointerleave',st);c.addEventListener('blur',st);
+    var mount=function(){var node=nodes[d.id],media=node&&document.getElementById('preview-'+node.id);if(!media||media.querySelector('video'))return;var v2=document.createElement('video');v2.preload='none';v2.src=ASSET+d.video;v2.poster=ASSET+d.f;v2.controls=true;v2.playsInline=true;v2.muted=true;v2.style.cssText='width:100%;display:block';media.innerHTML='';media.appendChild(v2);};
     V2.mounts=(V2.mounts||[]).concat(mount);});
   function hideWall(){dw.hidden=true;var g=$('#guide-card');if(g)g.hidden=true;}
   function showWall(right){if(V2.cancelAuto)V2.cancelAuto();if(V2.on&&typeof stopV2==='function')stopV2(true);if(right!=null)dw.querySelector('h1').textContent='交回的 9 份素材 · 你拍了 3 次板，'+right+' 次判断到位';if(V2.ran)dw.querySelector('#dw-run').textContent='再跑一次，换个选法 →';untrace();dw.hidden=false;}

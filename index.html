@@ -4,13 +4,18 @@
 <meta name="release-version" content="2026.11">
 <link rel="canonical" href="https://joooooos.github.io/">
 <meta property="og:url" content="https://joooooos.github.io/">
-<meta property="og:title" content="郭江硕的工作室 · AI 产品经理">
 <meta property="og:image" content="https://joooooos.github.io/site/assets/icons/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta charset="utf-8">
 <meta name="author" content="joooooos&amp;Claude">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>郭江硕的工作室 · AI 产品经理</title>
 <meta name="description" content="郭江硕（AI 产品经理）的作品集是一台游戏机：每个作品是一张卡带，插进去玩到它要解决的那个问题。">
+<meta property="og:title" content="郭江硕的工作室 · AI 产品经理">
+<meta property="og:description" content="郭江硕（AI 产品经理）的作品集是一台游戏机：每个作品是一张卡带，插进去玩到它要解决的那个问题。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forma · 郭江硕">
+<meta name="theme-color" content="#0B0A09">
 <link rel="icon" href="site/assets/icons/favicon.svg">
 <script>
 // 手机默认走纸张版；工作室门、卡带深链和显式选择仍然进 3D。
@@ -27,22 +32,12 @@
 </script>
 <template id="studioPreloads">
 <link rel="preload" href="assets/hand-lite.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/poster.woff2" as="font" type="font/woff2" crossorigin>
-<link id="ldBundle" rel="preload" href="bundle.js?v=255fc106086d" data-bytes="1308144" as="fetch" crossorigin fetchpriority="high">
+<link id="ldBundle" rel="preload" href="bundle.js?v=9e7af91dbafb" data-bytes="1311368" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="assets/img/ad1.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/ad2.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/ad3.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/ad4.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/ad5.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/course.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/course2.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/memo.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/tower.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/signal.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/memory.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/seed.webp?v=1" as="image" fetchpriority="low">
 <link rel="preload" href="assets/img/poster.webp?v=1" as="image" fetchpriority="low">
-<link rel="preload" href="assets/img/poster2.webp?v=1" as="image" fetchpriority="low">
 </template>
 <script>
 if (!document.documentElement.classList.contains("to-scroll")) {
@@ -77,13 +72,15 @@ button { font: inherit; cursor: pointer; color: inherit; }
 :focus-visible { outline: 3px solid var(--cob); outline-offset: 3px; }
 .chip { position: fixed; z-index: 10; border: 2.5px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
 .chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-#who { left: 18px; top: 16px; display: flex; align-items: center; gap: 8px; box-shadow: none; border-color: transparent; background: none; cursor: default; padding-left: 0; }
+#who { left: 18px; top: 16px; display: flex; align-items: center; gap: 8px; box-shadow: none; border-color: transparent; background: rgba(255,248,238,.82); border-radius: 8px; padding: 6px 10px; cursor: default; backdrop-filter: blur(4px); }
 #who b { font-size: 16px; }
 #who b::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-left: 2px; }
 #who span { font-weight: 500; color: rgba(20,19,18,.55); }
 #soundBtn { right: 196px; top: 16px; }
 #prog { display: none !important; }
+body.night #who { background: rgba(42,33,29,.88); }
 body.night #hint, body.night #who b, body.night #who span { color: #F5EDE4 !important; text-shadow: 0 0 6px #2b221f !important; }
+body.night #who b::after { background: var(--paper); }
 #hint { left: 22px !important; transform: none !important; }
 #hint { background: rgba(255,248,238,.92); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; text-shadow: none !important; }
 body.night #hint { background: rgba(52,38,32,.85); border-color: #F5EDE4; }
@@ -318,7 +315,7 @@ body.lit #listBtn { z-index: 31; }
 body:not([data-view=room]) #vmBtn, body.lit #vmBtn { display: none; }
 @media (prefers-reduced-motion: reduce) { #vmBtn { animation: none; } }
 body:not([data-view=room]):not([data-view=vm]):not([data-view=arch]):not([data-view=lounge]):not([data-view=gate]) #zoomBtn { display: none; }
-body[data-view=vm] #zoomBtn { background: var(--ink); color: var(--paper); }
+body[data-view=vm] #zoomBtn { display: none; }
 body.lit #zoomBtn { visibility: hidden; }
 #tally { position: fixed; z-index: 10; left: 50%; top: 14px; transform: translateX(-50%) rotate(-1.2deg); display: flex; gap: 0; align-items: stretch; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 4px 4px 0 var(--ink); font-size: 12px; font-weight: 700; overflow: hidden; }
 #tally b { background: var(--ink); color: var(--paper); padding: 7px 10px; font-size: 11px; }
@@ -448,7 +445,6 @@ body[data-view=play] #vpad, body[data-view=close] #vpad { bottom: 70px; }
 #ejectTip { padding: 9px 18px 9px 9px; border-width: 2.5px; box-shadow: 4px 4px 0 var(--ink); } #ejectTip .ej-k { width: 36px; height: 36px; font-size: 16px; } #ejectTip .ej-t b { font-size: 16px; }
 body[data-view=play] #ejectTip .ej-hand, body[data-view=close] body.ejdone @keyframes ejNudge { 30% { transform: translateX(-10px) rotate(-3deg); } 60% { transform: translateX(4px) rotate(1deg); } }
 @media (max-width: 760px) { #ejectTip .ej-or { display: none; } }
-@media (min-width: 760px) and (pointer: fine) { @view-transition { navigation: auto; } } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 /* v35 手机：顶部工牌不再压住「清单版」按钮；插卡时退卡按钮不压手柄和字幕 */
 @media (max-width: 760px) {
   #tally { top: 58px !important; left: 10px; right: 10px; transform: none !important; justify-content: space-between; max-width: none; font-size: 10px; opacity: .9; }
@@ -545,9 +541,57 @@ html.film-out #filmOut { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .fc-b [data-film=go] { animation: none; } }
 </style>
 <style>
-#shelfNotes { display:none; top:70px; left:18px; color:var(--ink); text-decoration:none; background:var(--paper); }
-body[data-view=gallery]:not(.lit):not(.touring):not(.mbook) #shelfNotes { display:inline-flex; align-items:center; min-height:40px; }
-#shelfNotes:hover, #shelfNotes:focus-visible { background:var(--lime); }
+#who { display:grid; grid-template-columns:auto auto; gap:5px 8px; }
+#whoEmail { grid-column:1/-1; justify-self:start; font:400 11px/1 "Fira Code",monospace; color:rgba(20,19,18,.78); background:none; border:0; padding:3px 0; }
+#whoEmail:hover, #whoEmail:focus-visible { color:#FF4D00; text-decoration:underline; }
+body.night #whoEmail { color:rgba(245,237,228,.82); }
+#whoStatus { position:fixed; z-index:12; top:76px; left:18px; border-radius:6px; font:700 12px/1.4 var(--sans); }
+#whoStatus:not(:empty) { background:var(--ink); color:var(--paper); padding:6px 10px; }
+#studioTools { position:fixed; z-index:14; right:18px; top:max(16px,env(safe-area-inset-top)); }
+#studioTools #soundBtn { position:relative !important; inset:auto !important; display:grid; place-items:center; width:44px; height:44px; padding:0 !important; border:1.5px solid var(--ink); border-radius:50%; color:var(--ink); background:var(--paper); box-shadow:2px 3px 0 var(--ink); cursor:pointer; font-size:0 !important; transition:transform .18s ease, box-shadow .18s ease, background .2s; }
+#studioTools #soundBtn:hover { transform:translate(-1px,-1px); box-shadow:3px 4px 0 var(--ink); }
+#studioTools #soundBtn:active { transform:translate(2px,3px); box-shadow:0 0 0 var(--ink); }
+#studioTools #soundBtn:focus-visible { outline:2px solid #FF4D00; outline-offset:3px; }
+#soundBtn .eq { display:flex; align-items:flex-end; gap:3px; height:16px; }
+#soundBtn .eq i { width:3px; height:100%; border-radius:2px; background:currentColor; transform-origin:bottom; animation:eqb 1.1s ease-in-out infinite; }
+#soundBtn .eq i:nth-child(2) { animation-duration:.8s; animation-delay:-.3s; }
+#soundBtn .eq i:nth-child(3) { animation-duration:1.3s; animation-delay:-.6s; }
+#soundBtn .eq i:nth-child(4) { animation-duration:.95s; animation-delay:-.15s; }
+@keyframes eqb { 0%,100% { transform:scaleY(.25); } 50% { transform:scaleY(1); } }
+#soundBtn.wait .eq i { animation:none; transform:scaleY(.45); }
+#soundBtn.wait::after { content:""; position:absolute; inset:-5px; border-radius:50%; border:1.5px solid #FF4D00; animation:sndPing 1.6s ease-out infinite; pointer-events:none; }
+@keyframes sndPing { 0% { opacity:.9; transform:scale(.9); } 100% { opacity:0; transform:scale(1.25); } }
+#soundBtn.off { background:var(--cream); }
+#soundBtn.off .eq i { animation:none; transform:scaleY(.18); opacity:.55; }
+#soundBtn .snd-tag { position:absolute; right:calc(100% + 8px); top:50%; transform:translate(6px,-50%); padding:3px 8px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); color:var(--ink); font-family:inherit; font-size:12px !important; font-weight:700; line-height:1.2; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; }
+#soundBtn:hover .snd-tag, #soundBtn:focus-visible .snd-tag, #soundBtn.flash .snd-tag { opacity:1; transform:translate(0,-50%); }
+@media (prefers-reduced-motion: reduce) { #soundBtn .eq i { animation:none; transform:scaleY(.7); } #soundBtn.wait::after { animation:none; opacity:.8; } #studioTools #soundBtn { transition:none; } }
+body:not(.show-tally) #tally { visibility:hidden; pointer-events:none; }
+body.show-tally:is([data-view=seat],[data-view=play],[data-view=close]):not(.film):not(.mbook) #tally { display:flex !important; }
+body:not(.studio-intro) #hint { display:none; }
+body.film #studioTools { visibility:hidden; }
+body.tour-paused #tourBar li.now i { animation-play-state:paused; }
+#vmGateSign { display:none; }
+
+@media (min-width:761px) {
+  body:is([data-view=gate],[data-view=gallery]) #bub { bottom:calc(12px + var(--nav-h, 56px) + 16px) !important; }
+}
+@media (max-width:760px) {
+  #who { top:max(16px,env(safe-area-inset-top)); }
+  #studioTools { right:10px; }
+  #zones { max-width:none; flex-wrap:wrap; justify-content:center; }
+  #zones button { flex:0 0 auto; min-height:32px; }
+  body:is([data-view=room],[data-view=lounge],[data-view=gate],[data-view=arch]) #zoomBtn { bottom:calc(12px + var(--nav-h, 40px) + 12px) !important; }
+  body[data-view=vm]:not(.film):not(.mbook) #vmGateSign { display:block; position:fixed; z-index:8; right:10px; bottom:calc(12px + var(--nav-h, 40px) + 12px); border-radius:4px; padding:4px 8px; background:#1B2A7A; color:#FFF3DC; font:600 12px/1.25 monospace; pointer-events:none; }
+
+  body[data-view] #bub { top:calc(max(16px,env(safe-area-inset-top)) + 64px) !important; bottom:auto !important; }
+  body.show-tally #tally { top:calc(env(safe-area-inset-top) + 110px) !important; flex-wrap:wrap; border-radius:12px; }
+}
+#shelfLinks { display:none; position:fixed; z-index:12; top:70px; left:18px; right:18px; gap:8px; flex-wrap:wrap; }
+body[data-view=gallery]:not(.lit):not(.touring):not(.mbook):not(.film) #shelfLinks { display:flex; }
+#shelfLinks .chip { position:static; display:inline-flex; align-items:center; min-height:40px; color:var(--ink); text-decoration:none; background:var(--paper); }
+#shelfLinks .chip:is(:hover,:focus-visible) { background:var(--lime); }
+@media (max-width:760px) { #shelfLinks { top:auto; bottom:calc(12px + var(--nav-h, 40px) + 16px); left:8px; right:8px; } }
 </style>
 </head>
 <body data-view="room">
@@ -599,26 +643,31 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook) #shelfNotes { displa
   <div class="ld-track ld-sr" role="progressbar" aria-label="工作室加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 </section>
 <div id="studio-ui" inert>
-<div class="chip" id="who"><b>郭江硕</b><span>AI 产品经理 · 这是我的工作室</span></div>
-<button class="chip" id="soundBtn" type="button" aria-pressed="true">♪ 声音 开</button>
-<button class="chip" id="listBtn" type="button" aria-pressed="false" aria-controls="list">使用手册</button>
+<div class="chip" id="who"><b>郭江硕</b><span>AI 产品经理 · 这是我的工作室</span><button id="whoEmail" type="button" title="点一下复制" aria-label="复制邮箱"></button></div>
+<div id="studioTools"><button id="soundBtn" type="button" aria-pressed="true" aria-label="声音：开" title="声音 · 按 M 开关"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-tag" aria-hidden="true">开</span></button></div>
+<div class="studio-tool-hidden" hidden><button id="listBtn" type="button" aria-haspopup="dialog" aria-controls="bk3">使用手册</button><button id="watchFilm" type="button">放映机 · 看成片</button><button id="showTally" type="button" aria-controls="tally" aria-expanded="false">访客清单</button></div>
+<div id="whoStatus" role="status"></div>
 <div id="prog" aria-label="通关进度"></div>
 <p id="hint"></p>
 <div id="tip" role="tooltip"></div>
 <div id="bub" aria-live="polite"></div>
-<div id="vpad" aria-label="手柄">
+<div id="vpad" inert aria-label="手柄">
   <div class="dp"><button data-key="up" aria-label="上">▲</button><button data-key="left" aria-label="左">◀</button><button data-key="right" aria-label="右">▶</button><button data-key="down" aria-label="下">▼</button></div>
   <div class="ab"><button data-key="b" aria-label="B 返回 / 退卡">B</button><button data-key="a" aria-label="A 确认">A</button></div>
 </div>
-<div id="tally" aria-live="polite"></div>
+<div id="tally" inert aria-live="polite"></div>
 <button class="chip" id="zoomBtn" type="button">凑近桌面</button>
 <button type="button" id="ejectTip" aria-label="退卡，回到屋里"><span class="ej-k">B</span><span class="ej-t"><b>退卡</b>回到屋里</span><span class="ej-or">或按 Esc / 桌上蓝色 EJECT</span></button>
-<a id="shelfNotes" class="chip" href="https://joooooos.github.io/notes/">工程与影像手记 ↗</a>
+<nav id="shelfLinks" aria-label="画廊延伸阅读">
+  <a id="shelfNotes" class="chip" href="https://joooooos.github.io/notes/">工程与影像手记 ↗</a>
+  <a id="shelfCinematic" class="chip" href="site/works/cinematic.html">电影感知识库 ↗</a>
+</nav>
+<span id="vmGateSign">GATE 03</span>
 <nav id="zones" aria-label="站起来以后能去的地方"></nav>
-<div id="filmCard" role="dialog" aria-label="要不要进去看成片"><p class="fc-k">FORMA 影院 · 1 号厅 · 座位：郭江硕的椅子</p><p class="fc-t">《AI 什么都能做？》</p><p class="fc-s">成片 = 滚动版网站，往下滑着看。银幕会折成纸飞机带你过去，左下角小门随时飞回这张桌子。</p><div class="fc-b"><button type="button" data-film="go">✈ 坐纸飞机进去</button><button type="button" data-film="no">先不看了</button></div><span class="fc-stub" aria-hidden="true">ADMIT ONE</span></div>
+<div id="filmCard" inert role="dialog" aria-label="要不要进去看成片"><p class="fc-k">FORMA 影院 · 1 号厅 · 座位：郭江硕的椅子</p><p class="fc-t">《AI 什么都能做？》</p><p class="fc-s">成片 = 滚动版网站，往下滑着看。银幕会折成纸飞机带你过去，左下角小门随时飞回这张桌子。</p><div class="fc-b"><button type="button" data-film="go">✈ 坐纸飞机进去</button><button type="button" data-film="no">先不看了</button></div><span class="fc-stub" aria-hidden="true">ADMIT ONE</span></div>
 <div id="filmOut" aria-hidden="true"></div><div id="grain" aria-hidden="true"></div><div id="vig" aria-hidden="true"></div>
-<div id="pop" role="dialog" aria-live="polite"></div>
-<div id="list" aria-hidden="true"></div>
+<div id="pop" inert role="dialog" aria-live="polite"></div>
+<div id="list" inert aria-hidden="true"></div>
 </div>
 <script>
 /* Give the HTML and the studio one shared boot state. Byte totals are stamped after each build. */
@@ -726,7 +775,7 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook) #shelfNotes { displa
     // 起床：伸懒腰打哈欠 → 眨眼 → 低头看一眼屏幕（自检刚跑完）→ 转头看开关、冒个「!」→ 往后一蹲，跳过去。
     // 每段的终点都等于 waking 状态下的 CSS 值，所以最后 cancel 掉不会跳。
     const $ = s => dot.querySelector(s);
-    const play = (node, frames, ms, delay = 0, easing = "ease-in-out") => wakeParts.push(node.animate(frames, {duration: ms, delay, easing, fill: "both"}));
+    const play = (node, frames, ms, delay = 0, easing = "ease-in-out") => wakeParts.push(node.animate(frames, {duration: ms * .72, delay: delay * .72, easing, fill: "both"}));
     play($(".ld-body-dot"), [
       {transform: "scale(1.08,.83) rotate(-8deg)"},
       {transform: "scale(.9,1.17) rotate(5deg)", offset: .45, easing: "cubic-bezier(.3,0,.3,1)"},
@@ -749,7 +798,7 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook) #shelfNotes { displa
       {opacity: 0, transform: "translateY(6px) scale(.3)"}, {opacity: 1, transform: "translateY(-2px) scale(1.15)", offset: .3},
       {opacity: 1, transform: "none", offset: .55}, {opacity: 0, transform: "translateY(-4px)"},
     ], 560, 940, "ease-out");
-    await pause(1160);
+    await pause(835);
     if (el.dataset.state !== "waking") return;
     if (!canMove()) { settleWake(); return; }
     settleWake();
@@ -818,20 +867,19 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook) #shelfNotes { displa
       callback(el, animate && canMove() ? screen.getBoundingClientRect() : null);
     }
   };
-  window.__bigFonts = function () {
+  const loadFont = (name, file) => {
     if (!document.fonts || !window.FontFace) return Promise.resolve();
-    if (!window.__bigFontsP) {
-      const face = (name, file) => {
-        const font = new FontFace(name, `url(${file})`, {display: "swap"}); document.fonts.add(font); return font;
-      };
-      // 首屏只等轻量字集，全量字体退到后台，避免标题回退成其它字体
-      window.__bigFontsP = face("WenKai Lite", "assets/hand-lite.woff2").load()
-        .then(() => Promise.all([face("WenKai Book", "assets/hand.woff2").load(), face("Sucai Shehui", "assets/poster.woff2").load()]))
-        .then(() => document.documentElement.classList.add("fonts"))
-        .catch(() => {});
-    }
-    return window.__bigFontsP;
+    const font = new FontFace(name, `url(${file})`, {display: "swap"});
+    document.fonts.add(font);
+    return font.load().catch(() => {});
   };
+  // 轻量字体服务开机页；屋内字体不再占用入场前的连接和解码时间。
+  const liteFont = loadFont("WenKai Lite", "assets/hand-lite.woff2");
+  window.__liteFont = () => liteFont;
+  let roomFonts;
+  window.__roomFonts = () => roomFonts ||= Promise.all([
+    loadFont("WenKai Book", "assets/hand.woff2"), loadFont("Sucai Shehui", "assets/poster.woff2")
+  ]).then(() => document.documentElement.classList.add("fonts"));
   const bundle = document.querySelector("#ldBundle"), total = +bundle.dataset.bytes;
   function script(src, fallback) {
     if (el.dataset.state === "error") { if (fallback) URL.revokeObjectURL(src); return; }
