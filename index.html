@@ -21,17 +21,10 @@
 (() => {
   // Choose a palette before the first style calculation. No network or location access.
   const q=new URLSearchParams(location.search),now=new Date(),hour=now.getHours();
-  const local=hour<5||hour>=20?'night':hour<9?'dawn':hour<17?'day':'dusk';
-  const review=document.documentElement.hasAttribute('data-preview')&&q.has('review');
-  const sample=review&&q.get('light');
-  const light=['dawn','day','dusk','night'].includes(sample)?sample:local;
+  const light=hour<5||hour>=20?'night':hour<9?'dawn':hour<17?'day':'dusk';
   const root=document.documentElement;
-  // Local time in the real opening. Only the side-by-side preview can pin a time.
-  const eveningTimes=['17:42','18:48','19:40'];
-  function setDusk(time){
-    const [hh,mm]=time.split(':').map(Number);
-    const h=hh+mm/60;
-    root.dataset.duskTime=time;
+  if(light==="dusk"){
+    const h=hour+now.getMinutes()/60;
     const ease=(a,b)=>{const n=Math.max(0,Math.min(1,(h-a)/(b-a)));return n*n*(3-2*n)};
     const blue=ease(17.7,18.8),dark=ease(18.8,20.1);
     const glow=(1-.64*blue)*(1-.86*dark);
@@ -39,16 +32,7 @@
     css.setProperty('--blue-hour',blue*100+'%');
     css.setProperty('--last-light',glow);
   }
-  if(review){
-    window.nextDusk=()=>{
-      const i=q.has('evening')?(eveningTimes.indexOf(root.dataset.duskTime)+1)%3:0;
-      setDusk(eveningTimes[i]);
-    };
-  }
-  if(light==='dusk')setDusk(sample?eveningTimes[0]:[hour,now.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':'));
   root.dataset.light=light;
-  root.toggleAttribute('data-grid',review&&q.has('grid'));
-  root.toggleAttribute('data-sample',review);
   root.toggleAttribute('data-quiet',q.has('reduce')||matchMedia('(prefers-reduced-motion:reduce)').matches);
   document.querySelector('meta[name=theme-color]').content={night:'#0d0e13',dawn:'#e0cfc3',day:'#e6e7de',dusk:'#170f18'}[light];
   window.formaLite = matchMedia("(max-width: 759px), (pointer: coarse) and (max-height: 540px)").matches;
@@ -59,7 +43,7 @@
 <link id="ldBundle" rel="preload" href="bundle.js?v=94be92cb9527" data-bytes="1327411" as="fetch" crossorigin fetchpriority="high">
 </template>
 <script>
-if (!document.documentElement.hasAttribute("data-sample")) {
+{
   const links = document.getElementById("studioPreloads").content;
   if (location.protocol === "file:" || !window.fetch || !window.ReadableStream) {
     const bundle = links.querySelector("#ldBundle");
@@ -154,9 +138,8 @@ html:not([data-quiet]) .p-track[aria-valuenow="0"]::before{
 #percent,.local time{font:14px/1.5 Consolas,"SFMono-Regular",monospace;font-variant-numeric:tabular-nums;letter-spacing:.035em}
 #percent{width:4em;text-align:right;color:var(--ink)}
 #percent small{font-size:inherit}
-#landing :where(.patience,.replay-key,#caption,#ldPower,.change,.invitation),#landing[data-ready] .scan,#landing[data-ready] #progress:before,#landing[data-state=error] :is(.p-track,.readout){display:none}
+#landing :where(.patience,#caption,#ldPower,.invitation),#landing[data-ready] .scan,#landing[data-ready] #progress:before,#landing[data-state=error] :is(.p-track,.readout){display:none}
 #landing[data-waiting] .patience{display:block;text-align:center;margin-top:22px;color:var(--dim);font-size:12px;letter-spacing:.06em}
-#landing[data-review][data-finished] .replay-key{display:block;position:absolute;inset:0;width:100%;height:100%}
 #landing[data-ready] .station *{animation:none}
 #landing[data-ready] .sync{opacity:0}
 #landing[data-state=error] .proof-state{text-align:center}
@@ -166,7 +149,6 @@ html:not([data-quiet]) .p-track[aria-valuenow="0"]::before{
 .local{display:flex;align-items:center;gap:10px;color:var(--dim)}
 .local time{font-size:13px}
 .local .part{line-height:1;border-left:1px solid var(--muted-line);padding-left:10px}
-#landing[data-review] .change{display:block;width:34px;height:34px;font-size:18px;margin-left:-6px}
 #landing[data-describe] .invitation{display:grid;gap:4px;letter-spacing:.035em}
 .invitation b{font-weight:500;color:var(--dim);font-size:12px}
 .invitation em{font-style:normal;color:#ffc386}
@@ -280,11 +262,6 @@ html:not([data-quiet]) .p-track[aria-valuenow="0"]::before{
 :is([data-light=dawn],[data-light=day]) .coffee>path:first-child{fill:#b56c44}
 :is([data-light=dawn],[data-light=day]) .coffee>path:nth-child(3){fill:#f8ae65}
 [data-light=day] .robin{transform-origin:35px 20px}
-[data-grid] #landing :is(.proof-nav,.waterline){display:none}
-[data-grid] #landing{--desk:57%;--size:min(68svh,65vw,392px);--bar:min(260px,53vw);--gap:6svh}
-[data-grid] #landing .readout{font-size:13px;letter-spacing:.03em;margin-top:10px}
-[data-grid] #landing .patience{margin-top:10px}
-@media(max-height:340px){[data-grid] #landing .patience{margin-top:5px}}
 
 /* At .60s the dot lands. The glass lights up, then the key sends
    one amber pixel across the screen to complete Forma's wordmark. */
@@ -528,13 +505,12 @@ html:not([data-quiet]) .p-track[aria-valuenow="0"]::before{
       <div class="elapsed"></div><div class="scan"></div>
     </div>
     <div class="readout"><span id="progress" role="status" aria-atomic="true">正在启动工作室</span><span id="percent">0<small>%</small></span></div>
-    <button class="replay-key" type="button" aria-label="再看一次开屏动画" title="再看一次开屏动画"></button>
     <div class="patience">加载完成后自动进入工作室</div>
     <div id="caption" aria-live="polite"></div>
     <button id="ldPower" type="button"><span>重新加载</span></button>
   </div>
   <footer class="waterline">
-    <div class="local"><time></time><span class="part"></span><button type="button" class="change" aria-label="切换时段" title="切换时段">↻</button></div>
+    <div class="local"><time></time><span class="part"></span></div>
     <div class="invitation" aria-live="polite" aria-atomic="true"></div>
   </footer>
 </section>
@@ -995,39 +971,20 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook):not(.film) #shelfLin
   let bundleStarted=false,last=-1,stage=0,watchdog,slowT,slow=false,done=false,starting=false,go;
   const download=typeof AbortController==='function'?new AbortController():null;
   reminder.querySelector('a').href=alt.href;
-  const review=document.documentElement.hasAttribute('data-sample');
-  el.toggleAttribute('data-review',review);
-  const projects=[...el.querySelectorAll('.work')],note=get('.invitation'),replay=get('.replay-key');
+  const projects=[...el.querySelectorAll('.work')],note=get('.invitation');
   const stroke=get('.elapsed'),digit=get('#percent').firstChild;
   const parts={dawn:'清晨',day:'白昼',dusk:'黄昏',night:'夜晚'};
-  let light=document.documentElement.dataset.light;
+  const light=document.documentElement.dataset.light;
   get('.part').textContent=parts[light];
   const clock=get('.local time');
   function tickTime(){
     if(done||el.hidden||el.dataset.state==='error')return;
-    if(review&&qs.has('light')){
-      clock.textContent=light==='dusk'?document.documentElement.dataset.duskTime:{dawn:'06:48',day:'13:20',night:'22:07'}[light];
-      return;
-    }
     const now=new Date();
     clock.textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
     setTimeout(tickTime,1010-now.getMilliseconds());
   }
   tickTime();
-  if(review&&qs.has('evening')){
-    const change=get('.change');change.title='切换黄昏光线';change.setAttribute('aria-label',change.title);
-  }
-  if(review)get('.change').onclick=()=>{
-    const keys=Object.keys(parts);
-    light=qs.has('evening')?'dusk':keys[(keys.indexOf(light)+1)%keys.length];
-    if(light==='dusk')window.nextDusk();
-    document.documentElement.dataset.light=light;
-    qs.set('light',light);get('.part').textContent=parts[light];
-    document.querySelector('meta[name=theme-color]').content=getComputedStyle(el).getPropertyValue('--mat').trim();
-    tickTime();replay.click();
-    try{history.replaceState(null,'','?'+qs)}catch{}
-  };
-  let endingTimer,demoTimer,choice=-1;
+  let endingTimer,choice=-1;
   function clearNote(){
     if(choice===-1)return;
     choice=-1;
@@ -1036,7 +993,7 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook):not(.film) #shelfLin
     note.replaceChildren();
   }
   function introduce(p){
-    if(el.dataset.state==='error'||(done&&!review))return;
+    if(el.dataset.state==='error'||done)return;
     if(choice===projects.indexOf(p))return;
     choice=projects.indexOf(p);
     projects.forEach(btn=>{btn.classList.toggle('picked',btn===p);btn.setAttribute('aria-pressed',String(btn===p))});
@@ -1187,35 +1144,11 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook):not(.film) #shelfLin
   function finishMotion(complete){
     relax();
     if(reduce||isBack||document.hidden){complete();return}
-    if(review){endingTimer=setTimeout(complete,330);return}
     endingTimer=setTimeout(()=>{
       el.setAttribute('data-leave','');
       endingTimer=setTimeout(complete,600);
       flyHome();
     },75);
-  }
-  if(review){
-    const preview=()=>{
-      resetPlay();clearNote();cancelAnimationFrame(demoTimer);clearTimeout(endingTimer);
-      el.removeAttribute('data-finished');el.removeAttribute('data-invite');
-      const start=performance.now();
-      draw(0);
-      // Let time switches replay the same short power-on sequence mid-load.
-      if(!reduce&&desk.getAnimations)desk.getAnimations({subtree:true}).forEach(a=>{
-        if(a.animationName)a.currentTime=0;
-      });
-      const tick=()=>{
-        const ms=performance.now()-start;
-        if(ms>=4000&&!el.hasAttribute('data-invite'))el.setAttribute('data-invite','');
-        const n=ms/76;
-        draw(Math.min(100,reduce?Math.floor(n):n));
-        if(last===100){
-          finishMotion(()=>el.setAttribute('data-finished',''));
-        }else demoTimer=requestAnimationFrame(tick);
-      };
-      demoTimer=requestAnimationFrame(tick);
-    };
-    replay.onclick=preview;preview();return;
   }
   // Offer the paper site once per visit. Don't keep postponing the hint on every progress tick.
   const inviteTimer=setTimeout(()=>{if(!done)el.setAttribute('data-invite','')},4000);
