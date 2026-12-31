@@ -2627,9 +2627,31 @@ html:not(.dark) .tb-btn svg { color: var(--text); }
 #guide-card[hidden]{display:none}
 @media(max-width:760px){#topbar .logo-sub,#topbar .logo-divider,#topbar .sep,#btn-new,#btn-save,#btn-load,#btn-reset{display:none!important}#topbar .tb-btn,#backend-dot{white-space:nowrap}#status-badge{display:none!important}#stage-rail{max-width:calc(100% - 24px);top:10px}#stage-note{width:calc(100% - 24px);top:54px}#guide-card{left:12px;right:12px;width:auto;top:auto;bottom:60px}#hint-bar{display:none}}
 @media(prefers-reduced-motion:reduce){#stage-note.show{animation:none}#canvas-wrap.stage-focus .node{transition:none}}
+#draft-dialog{margin:auto;width:min(390px,92vw);padding:22px;background:var(--shad-card);border:1px solid var(--shad-border);border-radius:14px;color:var(--shad-text);box-shadow:0 14px 48px rgba(0,0,0,.3)}
+#draft-dialog::backdrop{background:rgba(0,0,0,.52)}
+#draft-warning:not([hidden]){position:fixed;z-index:998;bottom:max(42px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:9px 14px;border:1px solid var(--shad-border);border-radius:10px;background:var(--shad-card);color:var(--shad-text);font-size:13px;box-shadow:0 5px 20px #0002}
+#draft-warning button{font:inherit;font-weight:600;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap;border:0;padding:6px 0}
+#draft-dialog h2{font-size:17px}
+#draft-dialog p{font-size:14px;line-height:1.6;margin:10px 0 18px;color:var(--shad-muted-fg)}
+#draft-dialog footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#draft-dialog button{padding:8px 14px;cursor:pointer;font:inherit;font-size:13px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--shad-border)}
+#draft-dialog #draft-restore{background:var(--shad-text);color:var(--shad-card)}
 </style>
 </head>
 <body>
+  <aside id="draft-warning" hidden>
+    <span role="status"></span>
+    <button type="button">下载当前项目</button>
+  </aside>
+  <dialog id="draft-dialog" aria-labelledby="draft-title" aria-describedby="draft-summary">
+    <h2 id="draft-title">发现本地草稿</h2>
+    <p id="draft-summary"></p>
+    <footer>
+      <button type="button" id="draft-discard">放弃草稿</button>
+      <button type="button" id="draft-download" hidden>下载原文件</button>
+      <button type="button" id="draft-restore" autofocus>恢复草稿</button>
+    </footer>
+  </dialog>
   <!-- 运行进度条 -->
   <div id="run-progress-bar"></div>
 <div id="app">
@@ -3737,79 +3759,37 @@ function buildCompute(def){
     return outputs;
   };
 }
-function initNodeStore(node){
-  node.store={inputs:{},outputs:{},compute:buildCompute(node.def)};
+function initNodeStore(node, inputs = {}){
+  node.store={inputs:WorkbenchProject.copyInput(inputs),outputs:{},compute:buildCompute(node.def)};
   node.store.outputs=node.store.compute(node.store.inputs,node.paramValues);
 }
-function propagateDataFlow(startNodeId){
-  const visited=new Set();
-  const queue=[startNodeId];
-  while(queue.length>0){
-    const nodeId=queue.shift();
-    if(visited.has(nodeId)) continue;
-    visited.add(nodeId);
-    const node=nodes[nodeId];
-    if(!node||!node.store) continue;
-    node.store.outputs=node.store.compute(node.store.inputs,node.paramValues);
-    connections.filter(c=>c.fromNode===nodeId).forEach(c=>{
-      const tn=nodes[c.toNode];
-      if(!tn||!tn.store) return;
-      const val=node.store.outputs[c.fromPin];
-      if(val!==undefined) tn.store.inputs[c.toPin]=val;
-      if(!visited.has(c.toNode)) queue.push(c.toNode);
-    });
-    if(activePanelNodeId===nodeId) refreshPanelStoreDisplay(nodeId);
+function refreshFlowStores(graphNodes, edges, startNodes) {
+  const restoring = startNodes === undefined;
+  const changed = new Set(startNodes);
+  for (const { id, outputs } of WorkbenchProject.flowOrder(Object.keys(graphNodes), edges)) {
+    if (!restoring && !changed.has(id)) continue;
+    const node = graphNodes[id];
+    node.store.outputs = node.store.compute(node.store.inputs, node.paramValues);
+    for (const edge of outputs) {
+      const inputs = graphNodes[edge.toNode].store.inputs;
+      // 模板可单独保留运行时输入。恢复时原样保留显式快照，旧文件由连线补齐。
+      if (restoring && Object.prototype.hasOwnProperty.call(inputs, edge.toPin)) continue;
+      const value = node.store.outputs[edge.fromPin];
+      if (value !== undefined) inputs[edge.toPin] = value;
+      else delete inputs[edge.toPin];
+      changed.add(edge.toNode);
+    }
   }
+}
+function propagateDataFlow(startNodeId){
+  refreshFlowStores(nodes, connections, [startNodeId]);
+  if (activePanelNodeId) refreshPanelStoreDisplay(activePanelNodeId);
 }
 function refreshPanelStoreDisplay(nodeId){ /* disabled — store display removed */ }
 
 
 </script>
-  <script>/* === core/undo.js === */
-/**
- * undo.js — 撤销/重做栈
- *
- * 职责: 维护操作快照，支持 Ctrl+Z / Ctrl+Y
- *
- * 对外暴露:
- *   undoStack, redoStack, UNDO_MAX
- *   snapshotState() → StateSnapshot
- *   pushUndo()
- *
- * 依赖:
- *   - config.js (nodes, connections, canvasTransform)
- */
-/* ===== UNDO / REDO ===== */
-var undoStack = [];
-var redoStack = [];
-var UNDO_MAX  = 50;
-var _undoSaveScheduled = false;
-
-function snapshotState() {
-  return {
-    nodes: Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, {
-      id: n.id, defKey: n.defKey, x: n.x, y: n.y,
-      paramValues: JSON.parse(JSON.stringify(n.paramValues)),
-      attachImages: JSON.parse(JSON.stringify(n.attachImages || [])),
-    }])),
-    connections: JSON.parse(JSON.stringify(connections)),
-    transform: { ...canvasTransform },
-  };
-}
-
-function pushUndo() {
-  if (_undoSaveScheduled) return;
-  _undoSaveScheduled = true;
-  requestAnimationFrame(() => {
-    _undoSaveScheduled = false;
-    undoStack.push(snapshotState());
-    if (undoStack.length > UNDO_MAX) undoStack.shift();
-    redoStack.length = 0;
-  });
-}
-
-
-</script>
+  <script src="./workbench-project.js?v=9194c2901010"></script>
   <script>/* === nodes/node-defs.js === */
 /**
  * node-defs.js — 节点定义注册表 (NODE_DEFS)
@@ -4992,7 +4972,7 @@ var CATS = {
  *   - config.js (全局状态)
  *   - node-defs.js (NODE_DEFS, CATS)
  *   - pin-types.js (PIN_COLORS)
- *   - undo.js (pushUndo)
+ *   - workbench-project.js
  *   - data-flow.js (initNodeStore, propagateDataFlow)
  *   - backend-api.js (_setNodeState)
  */
@@ -5347,80 +5327,34 @@ function drawGrid() {
 
 /* ===== NODE CREATION ===== */
 
-function createNodeSilent(defKey, cx, cy, forceId) {
+function buildNode({ id, defKey, x, y, paramValues = {}, attachImages = [], runtimeInputs }, parent) {
   const def = NODE_DEFS[defKey];
-  if (!def) return null;
-  const id = forceId || uid();
-  const paramValues = {};
-  (def.params || []).forEach(p => { paramValues[p.id] = p.default; });
-  const node = { id, defKey, def, x: cx, y: cy, paramValues, el: null, inputs: {}, outputs: {}, state: 'idle', attachImages: [] };
-  nodes[id] = node;
-  initNodeStore(node);
-  renderNode(node);
+  const defaults = Object.fromEntries((def.params || []).map(p => [p.id, p.default]));
+  const node = {
+    id, defKey, def, x, y, paramValues: { ...defaults, ...paramValues },
+    attachImages: attachImages.map(image => ({ ...image })),
+    el: null, inputs: {}, outputs: {}, state: 'idle',
+  };
+  initNodeStore(node, runtimeInputs);
+  renderNode(node, parent);
+  if (def.displayType === 'text' && typeof node.paramValues.content === 'string') {
+    updateTextPreview(node, node.paramValues.content);
+  }
   return node;
 }
 
-function restoreSnapshot(snap) {
-  Object.keys(nodes).forEach(id => { const n = nodes[id]; if (n && n.el) n.el.remove(); });
-  for (const k in nodes) delete nodes[k];
-  const cg = document.getElementById('conn-group');
-  if (cg) cg.innerHTML = '';
-  connections.length = 0;
-  selectedNodes.clear();
-  closeNodePanel();
-  Object.values(snap.nodes).forEach(nd => {
-    const n = createNodeSilent(nd.defKey, nd.x, nd.y, nd.id);
-    if (!n) return;
-    Object.assign(n.paramValues, nd.paramValues);
-    n.attachImages = nd.attachImages || [];
-  });
-  /* 恢复快照后更新计数器，避免新建节点 ID 与已加载节点冲突 */
-  var maxN = 0;
-  Object.keys(nodes).forEach(id => {
-    const m = id.match(/^n(\d+)$/);
-    if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
-  });
-  if (maxN >= nodeIdCounter) nodeIdCounter = maxN + 1;
-  var maxC = 0;
-  connections.forEach(c => {
-    const m = String(c.id).match(/^c(\d+)$/);
-    if (m) maxC = Math.max(maxC, parseInt(m[1], 10));
-  });
-  if (maxC >= connIdCounter) connIdCounter = maxC + 1;
-  snap.connections.forEach(c => {
-    const fromSock = nodes[c.fromNode]?.outputs[c.fromPin];
-    const toSock   = nodes[c.toNode]?.inputs[c.toPin];
-    if (!fromSock || !toSock) return;
-    /* 快照恢复同样走 fromType 推断链，兼容旧版快照数据 */
-    const resolvedType = c.fromType || fromSock.dataset.type || toSock.dataset.type || 'ANY';
-    const conn = { ...c, fromType: resolvedType };
-    connections.push(conn);
-    renderConnection(conn);
-    updatePinSocket(c.fromNode, c.fromPin, 'out', true);
-    updatePinSocket(c.toNode,   c.toPin,   'in',  true);
-  });
-  canvasTransform.x     = snap.transform.x;
-  canvasTransform.y     = snap.transform.y;
-  canvasTransform.scale = snap.transform.scale;
-  applyTransform(); drawGrid(); updateMinimap(); updateStatusBar();
+function createNodeSilent(defKey, x, y, forceId) {
+  if (!Object.prototype.hasOwnProperty.call(NODE_DEFS, defKey)) return null;
+  const id = forceId || uid();
+  const node = buildNode({ id, defKey, x, y }, $nodes);
+  nodes[id] = node;
+  return node;
 }
 
 function createNode(defKey, cx, cy) {
-  const def = NODE_DEFS[defKey];
-  if (!def) return;
-  const id = uid();
-  const paramValues = {};
-  (def.params||[]).forEach(p => { paramValues[p.id] = p.default; });
-  const node = {
-    id, defKey, def,
-    x: cx, y: cy,
-    paramValues,
-    el: null,
-    inputs: {}, outputs: {},
-    state: 'idle', // idle | running | done | error
-  };
-  nodes[id] = node;
-  renderNode(node);
+  const node = createNodeSilent(defKey, cx, cy);
+  if (!node) return;
+  const { id } = node;
   // Auto-select new node — NO panel auto-open (user must click to open)
   clearSelectionKeepPanel();
   selectedNodes.add(id);
@@ -5430,7 +5364,7 @@ function createNode(defKey, cx, cy) {
   return node;
 }
 
-function renderNode(node) {
+function renderNode(node, parent = $nodes) {
   const def    = node.def;
   const catCfg = CATS[def.cat] || {};
   const catColor = catCfg.dot || 'transparent';
@@ -5560,7 +5494,7 @@ function renderNode(node) {
 
     el.appendChild(wrap);
     el.appendChild(pinCol);  // after wrap so it overlays on top; not clipped by wrap's overflow:hidden
-    $nodes.appendChild(el);
+    parent.appendChild(el);
     node.el = el;
 
     // 节点不阻断 wheel 冒泡 —— 让 wheel 继续冒泡到 $wrap 触发画布缩放
@@ -5733,7 +5667,7 @@ function renderNode(node) {
   // 节点不阻断 wheel 冒泡 —— 让 wheel 继续冒泡到 $wrap 触发画布缩放
   // （节点内部无可滚动内容，无需拦截）
 
-  $nodes.appendChild(el);
+  parent.appendChild(el);
   node.el = el;
 
   // Pin sockets
@@ -5815,12 +5749,11 @@ function updateImagePreview(node) {
   img.src = url;
 }
 
-function onParamChange(node){
-  if(node.defKey==='image_input') updateImagePreview(node);
-  if(node.store){
-    node.store.outputs=node.store.compute(node.store.inputs,node.paramValues);
-    propagateDataFlow(node.id);
-  }
+function onParamChange(node, typing = false){
+  if (nodes[node.id] !== node) return;
+  if (node.defKey === 'image_input') updateImagePreview(node);
+  propagateDataFlow(node.id);
+  projectSession.edit(typing);
 }
 
 function updateTextPreview(node, text) {
@@ -5931,7 +5864,7 @@ function startNodeDrag(e, node) {
     isDraggingNode = false;
     document.removeEventListener('mousemove', onMove);
     document.removeEventListener('mouseup', onUp);
-    if (hasMoved) autoSave();
+    if (hasMoved && nodes[node.id] === node) autoSave();
   }
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mouseup', onUp);
@@ -6022,19 +5955,23 @@ function selectAll() {
 function deleteNode(id) {
   const node = nodes[id];
   if (!node) return;
-  // Remove connections (both visual path + hit-area)
-  connections = connections.filter(c => {
-    if (c.fromNode === id || c.toNode === id) {
-      removeConnectionDom(c.id);
-      updatePinSocket(c.fromNode, c.fromPin, 'out', false);
-      updatePinSocket(c.toNode,   c.toPin,   'in',  false);
-      if (selectedConnId === c.id) selectedConnId = null;
-      return false;
+  const removed = connections.filter(edge => edge.fromNode === id || edge.toNode === id);
+  connections = connections.filter(edge => edge.fromNode !== id && edge.toNode !== id);
+  const downstream = new Set();
+  for (const edge of removed) {
+    removeConnectionDom(edge.id);
+    if (selectedConnId === edge.id) selectedConnId = null;
+    if (edge.toNode !== id) {
+      updatePinSocket(edge.toNode, edge.toPin, 'in', false);
+      delete nodes[edge.toNode].store.inputs[edge.toPin];
+      downstream.add(edge.toNode);
+    } else if (!connections.some(c => c.fromNode === edge.fromNode && c.fromPin === edge.fromPin)) {
+      updatePinSocket(edge.fromNode, edge.fromPin, 'out', false);
     }
-    return true;
-  });
+  }
   node.el.remove();
   delete nodes[id];
+  if (downstream.size) refreshFlowStores(nodes, connections, downstream);
   selectedNodes.delete(id);
   updateStatusBar();
   autoSave();
@@ -6143,7 +6080,7 @@ function startConnDrag(e, sock) {
 
     // elementFromPoint 用视口绝对坐标，不受 SVG 局部坐标影响
     const target = document.elementFromPoint(ev.clientX, ev.clientY);
-    if (target && target.classList.contains('pin-socket') && target !== sock) {
+    if (sock.isConnected && target && target.classList.contains('pin-socket') && target !== sock) {
       tryConnect(connDragData, target);
     }
     connDragData = null;
@@ -6248,7 +6185,7 @@ function removeConnectionDom(connId) {
   $connGrp.querySelector(`.conn-hit[data-conn-id="${connId}"]`)?.remove();
 }
 
-function renderConnection(conn) {
+function renderConnection(conn, parent = $connGrp) {
   const color = PIN_COLORS[conn.fromType] || 'var(--pin-any)';
 
   /* ── 可视线（细，带颜色和动画） ── */
@@ -6279,11 +6216,13 @@ function renderConnection(conn) {
   hit.addEventListener('contextmenu', e => { e.preventDefault(); showConnContextMenu(e, conn); });
 
   /* hit-area 插入可视线之前（z-order 在下，但 pointer-events 在上） */
-  $connGrp.appendChild(hit);
-  $connGrp.appendChild(path);
+  parent.appendChild(hit);
+  parent.appendChild(path);
 
-  /* 用 rAF 确保节点 DOM 完成布局后再计算坐标 */
-  requestAnimationFrame(() => updateConnection(conn));
+  // 离屏构建的连线在提交后由 applyTransform 统一定位。
+  if (parent === $connGrp) requestAnimationFrame(() => {
+    if (path.isConnected) updateConnection(conn);
+  });
 }
 
 function updateConnection(conn) {
@@ -6408,21 +6347,30 @@ function _ensureCreativeOutputNode(id,type,x,y,title,subtitle){
   var s=document.createElement('div');s.className='creative-output-sub';s.textContent=subtitle;n.el.appendChild(s);
   return n;
 }
-function _renderCreativeAssetOutputs(){
+function _renderCreativeAssetOutputs(restoring = false){
+  function ensureOutput(id, type, x, y, title, subtitle) {
+    if (restoring) {
+      const saved = nodes[id];
+      if (!saved || saved.defKey !== type) return null;
+      x = saved.x;
+      y = saved.y;
+    }
+    return _ensureCreativeOutputNode(id, type, x, y, title, subtitle);
+  }
   var assetBase='./assets/campaign/web/'; /* 发布版只带 web/ 下压缩过的 jpg（campaign/ 根目录是 png 原稿，不进 dist） */
   var specs=[
     ['out-img-hero','display_image',10120,850,'主视觉 / 抖音封面','9:16 · 1080×1920','yy-douyin-cover-01.jpg'],
     ['out-img-xhs','display_image',10510,850,'小红书种草图','3:4 · 1242×1660','yy-xhs-cover-01.jpg'],
     ['out-img-retarget','display_image',10900,850,'重定向产品卡','1:1 · 1080×1080','yy-retarget-square-01.jpg'],
   ];
-  specs.forEach(function(s){var n=_ensureCreativeOutputNode(s[0],s[1],s[2],s[3],s[4],s[5]);var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+s[6]+'" alt="'+s[4]+'"><span class="creative-output-chip">用户生成素材 · '+s[5]+'</span>';}});
+  specs.forEach(function(s){var n=ensureOutput(s[0],s[1],s[2],s[3],s[4],s[5]);var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+s[6]+'" alt="'+s[4]+'"><span class="creative-output-chip">用户生成素材 · '+s[5]+'</span>';}});
   var videos=[
     ['out-video-douyin',10120,1120,'抖音主片','15s · 9:16 · H.264','yy-douyin-cover-01.jpg'],
     ['out-video-wechat',10510,1120,'视频号生活方式片','15s · 16:9 · H.264','yy-wechat-cover-01.jpg'],
   ];
-  videos.forEach(function(v){var n=_ensureCreativeOutputNode(v[0],'display_video',v[1],v[2],v[3],v[4]);var media=n&&document.getElementById('preview-'+n.id);if(!media)return;media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+v[5]+'" alt="'+v[3]+'封面"><span class="creative-output-chip">视频封面 / 分镜预览 · '+v[4]+'</span><div class="video-ctrl-bar"><button class="vc-play-btn">▶</button><div class="vc-progress-wrap"><div class="vc-progress-fill" style="width:0%"></div></div><span class="vc-time">0:00 / 0:15</span></div>';var btn=media.querySelector('.vc-play-btn'),fill=media.querySelector('.vc-progress-fill'),time=media.querySelector('.vc-time');var timer=null,sec=0;btn.onclick=function(e){e.stopPropagation();if(timer){clearInterval(timer);timer=null;btn.textContent='▶';return;}btn.textContent='Ⅱ';timer=setInterval(function(){sec=(sec+1)%16;fill.style.width=(sec/15*100)+'%';time.textContent='0:'+(sec<10?'0':'')+sec+' / 0:15';if(sec===15){clearInterval(timer);timer=null;btn.textContent='▶';}},500);};});
+  videos.forEach(function(v){var n=ensureOutput(v[0],'display_video',v[1],v[2],v[3],v[4]);var media=n&&document.getElementById('preview-'+n.id);if(!media)return;media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+v[5]+'" alt="'+v[3]+'封面"><span class="creative-output-chip">视频封面 / 分镜预览 · '+v[4]+'</span><div class="video-ctrl-bar"><button class="vc-play-btn">▶</button><div class="vc-progress-wrap"><div class="vc-progress-fill" style="width:0%"></div></div><span class="vc-time">0:00 / 0:15</span></div>';var btn=media.querySelector('.vc-play-btn'),fill=media.querySelector('.vc-progress-fill'),time=media.querySelector('.vc-time');var timer=null,sec=0;btn.onclick=function(e){e.stopPropagation();if(timer){clearInterval(timer);timer=null;btn.textContent='▶';return;}btn.textContent='Ⅱ';timer=setInterval(function(){sec=(sec+1)%16;fill.style.width=(sec/15*100)+'%';time.textContent='0:'+(sec<10?'0':'')+sec+' / 0:15';if(sec===15){clearInterval(timer);timer=null;btn.textContent='▶';}},500);};});
   var xhsSet=[['out-xhs-flavors',10900,1120,'小红书 / 双口味','yy-xhs-flavors-02.jpg'],['out-xhs-open',11290,1120,'小红书 / 开罐微距','yy-xhs-open-can-03.jpg'],['out-xhs-bag',10900,1390,'小红书 / 便携场景','yy-xhs-bag-04.jpg'],['out-xhs-facts',11290,1390,'小红书 / 事实卡底图','yy-xhs-facts-05.jpg']];
-  xhsSet.forEach(function(s){var n=_ensureCreativeOutputNode(s[0],'display_image',s[1],s[2],s[3],'3:4 · 1242×1660');var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+s[4]+'" alt="'+s[3]+'"><span class="creative-output-chip">小红书组图 · 用户生成素材</span>';}});
+  xhsSet.forEach(function(s){var n=ensureOutput(s[0],'display_image',s[1],s[2],s[3],'3:4 · 1242×1660');var media=n&&document.getElementById('preview-'+n.id);if(media){media.classList.remove('dc-img-empty');media.innerHTML='<img loading="lazy" decoding="async" src="'+assetBase+s[4]+'" alt="'+s[3]+'"><span class="creative-output-chip">小红书组图 · 用户生成素材</span>';}});
   updateStatusBar();
 }
 
@@ -6566,7 +6514,7 @@ function fmtTime(sec) {
  *   - config.js (canvasTransform, nodes, connections, selectedNodes ...)
  *   - canvas-core.js (applyTransform, drawGrid, fitView, updateMinimap,
  *                     selectNode, deleteSelected, createNode, renderConnection)
- *   - undo.js (undoStack, redoStack, snapshotState)
+ *   - workbench-project.js (session)
  *   - ui-panels.js (closeNodePanel)
  *   - run-engine.js (simulateRun, runAll)
  *
@@ -6844,6 +6792,7 @@ $wrap.addEventListener('drop', e => {
 
 /* ===== KEYBOARD ===== */
 document.addEventListener('keydown', e => {
+  if (document.getElementById('draft-dialog')?.open) return;
   if (e.code === 'Space' && !e.target.matches('input,textarea,select')) {
     spaceDown = true; $wrap.style.cursor = 'grab'; e.preventDefault();
   }
@@ -6854,23 +6803,16 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     selectAll(); // selectAll now also closes panels (ref: VisualProgrammingCanvas.tsx:886)
   }
-  if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveProject(); }
-  if (e.ctrlKey && e.key === 'z' && !e.shiftKey && !e.target.matches('input,textarea,select')) {
+  const shortcut = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  if (shortcut && key === 's') { e.preventDefault(); saveProject(); }
+  if (shortcut && (key === 'z' || key === 'y') && !e.target.matches('input,textarea,select')) {
     e.preventDefault();
-    if (undoStack.length > 1) {
-      redoStack.push(undoStack.pop());
-      restoreSnapshot(undoStack[undoStack.length - 1]);
-      toast('已撤销', 'info', 800);
-    } else { toast('无更多撤销记录', 'info', 800); }
-  }
-  if (e.ctrlKey && (e.key === 'y' || (e.key === 'z' && e.shiftKey)) && !e.target.matches('input,textarea,select')) {
-    e.preventDefault();
-    if (redoStack.length) {
-      const snap = redoStack.pop();
-      undoStack.push(snap);
-      restoreSnapshot(snap);
-      toast('已恢复', 'info', 800);
-    } else { toast('无可恢复记录', 'info', 800); }
+    const back = key === 'z' && !e.shiftKey;
+    try {
+      const moved = projectSession.move(back ? -1 : 1);
+      toast(back ? (moved ? '已撤销' : '无更多撤销记录') : (moved ? '已恢复' : '无可恢复记录'), 'info', 800);
+    } catch { toast('无法恢复，已保留当前画布', 'error'); }
   }
   if (e.key === 'Escape') {
     // ESC: close floating panel + deselect (if not in box-select, which handles its own ESC)
@@ -6957,7 +6899,7 @@ function openInputNodePanel(nodeId) {
     mainTA.value       = node.paramValues[mainParam.id] ?? mainParam.default ?? '';
     mainTA.placeholder = mainParam.label + '…';
     mainTA.readOnly    = false;
-    mainTA.oninput = ev => { node.paramValues[mainParam.id] = ev.target.value; autoSave(); };
+    mainTA.oninput = ev => { node.paramValues[mainParam.id] = ev.target.value; onParamChange(node, true); };
   } else {
     mainTA.value = ''; mainTA.placeholder = def.desc || '无文本参数';
     mainTA.oninput = null; mainTA.readOnly = true;
@@ -7007,15 +6949,16 @@ function openInputNodePanel(nodeId) {
         n = parseFloat(n.toFixed(decimals));
         curVal = n;
         inp.value = n.toFixed(decimals);
+        if (nodes[node.id] !== node || node.paramValues[p.id] === n) return;
         node.paramValues[p.id] = n;
-        autoSave();
+        onParamChange(node);
       }
 
       // 输入时：完全自由，不做任何限制（只同步显示，不 clamp）
       inp.addEventListener('input', () => {
         // 仅当字符串是合法数字时才即时同步，否则等 blur
         const raw = parseFloat(inp.value);
-        if (!isNaN(raw)) { node.paramValues[p.id] = raw; }
+        if (Number.isFinite(raw)) { node.paramValues[p.id] = raw; onParamChange(node, true); }
       });
       // 失焦时做范围校正
       inp.addEventListener('blur', () => applyVal(inp.value === '' ? 0 : inp.value));
@@ -7055,7 +6998,7 @@ function openInputNodePanel(nodeId) {
       const inp = document.createElement('input');
       inp.className = 'nfp-sub-val'; inp.type = 'text';
       inp.value = node.paramValues[p.id] ?? p.default ?? '';
-      inp.addEventListener('input', ev => { node.paramValues[p.id] = ev.target.value; autoSave(); });
+      inp.addEventListener('input', ev => { node.paramValues[p.id] = ev.target.value; onParamChange(node, true); });
       inp.addEventListener('mousedown', e => e.stopPropagation());
       cell.appendChild(lbl); cell.appendChild(inp);
       row.appendChild(cell);
@@ -7100,7 +7043,7 @@ function openInputNodePanel(nodeId) {
         const opts = p.options || [];
         const idx = opts.indexOf(node.paramValues[p.id]);
         node.paramValues[p.id] = opts[(idx + 1) % opts.length];
-        lbl.textContent = node.paramValues[p.id]; chip.title = node.paramValues[p.id]; autoSave();
+        lbl.textContent = node.paramValues[p.id]; chip.title = node.paramValues[p.id]; onParamChange(node);
         _closeChipDropdown();
       });
       /* 悬浮 → 弹出浮层显示所有可选项 */
@@ -7109,7 +7052,7 @@ function openInputNodePanel(nodeId) {
       selWrap.addEventListener('mouseenter', () => {
         showChipDropdown(chip, p.options || [], node.paramValues[p.id], p.label, (newVal) => {
           node.paramValues[p.id] = newVal;
-          lbl.textContent = newVal; chip.title = newVal; autoSave();
+          lbl.textContent = newVal; chip.title = newVal; onParamChange(node);
         }, true /* hoverMode */);
       });
       selWrap.addEventListener('mouseleave', () => {
@@ -7124,7 +7067,7 @@ function openInputNodePanel(nodeId) {
       chip.classList.toggle('active', !!node.paramValues[p.id]);
       chip.addEventListener('click', () => {
         node.paramValues[p.id] = !node.paramValues[p.id];
-        chip.classList.toggle('active', !!node.paramValues[p.id]); autoSave();
+        chip.classList.toggle('active', !!node.paramValues[p.id]); onParamChange(node);
       });
       toolbar.appendChild(makeWrap(chip, p.label, '点击切换开/关'));
     }
@@ -7152,7 +7095,6 @@ function openInputNodePanel(nodeId) {
   refreshPanelStoreDisplay(nodeId);
   $nfp.classList.add('visible');
   requestAnimationFrame(() => { positionNodePanel(node); mainTA.focus(); });
-  autoSave();
 }
 
 function openInputNodeFilePicker(node) {
@@ -7168,7 +7110,7 @@ function openInputNodeFilePicker(node) {
       node.paramValues._filePath  = value;
       node.paramValues._fileName  = name;
       if (urlParam) node.paramValues[urlParam.id] = value;
-      autoSave();
+      onParamChange(node);
       toast(`已选择：${name.length > 30 ? '…' + name.slice(-27) : name}`, 'success', 2000);
       /* Show filename badge on node */
       const badge = node.el.querySelector('.gh-file-badge');
@@ -7248,7 +7190,10 @@ function closeCtxMenu() { $ctxMenu.classList.remove('show'); }
 function duplicateNode(node) {
   const newNode = createNode(node.defKey, node.x + 32, node.y + 32);
   if (newNode) {
-    Object.assign(newNode.paramValues, JSON.parse(JSON.stringify(node.paramValues)));
+    Object.assign(newNode.paramValues, node.paramValues);
+    newNode.attachImages = node.attachImages.map(image => ({ ...image }));
+    initNodeStore(newNode);
+    if (newNode._textEl) updateTextPreview(newNode, String(newNode.paramValues.content ?? ''));
     // Re-render params
     node.el.querySelectorAll('.np-input, .np-textarea, .np-select').forEach((el, i) => {
       const newEl = newNode.el.querySelectorAll('.np-input, .np-textarea, .np-select')[i];
@@ -7262,16 +7207,12 @@ function fitView() {
   const ids = Object.keys(nodes);
   if (!ids.length) return;
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  /* 缓存 wrap rect 避免循环内反复触发强制回流 */
-  const wRect = $wrap.getBoundingClientRect();
   ids.forEach(id => {
     const n = nodes[id];
     if (!n.el) return;
-    const r = n.el.getBoundingClientRect();
-    const tl = screenToCanvas(r.left  - wRect.left, r.top    - wRect.top);
-    const br = screenToCanvas(r.right - wRect.left, r.bottom - wRect.top);
-    minX = Math.min(minX, tl.x); minY = Math.min(minY, tl.y);
-    maxX = Math.max(maxX, br.x); maxY = Math.max(maxY, br.y);
+    minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+    maxX = Math.max(maxX, n.x + n.el.offsetWidth);
+    maxY = Math.max(maxY, n.y + n.el.offsetHeight);
   });
   if (minX === Infinity) return;
   const W = $wrap.clientWidth, H = $wrap.clientHeight;
@@ -7552,186 +7493,117 @@ function roundRect(ctx, x, y, w, h, r) {
 
 </script>
   <script>/* === canvas/persistence.js === */
-/**
- * persistence.js — 工作流持久化
- *
- * 职责:
- *   1. 自动保存到 localStorage (debounce 2s)
- *   2. 从 localStorage 恢复
- *   3. 导出 JSON 文件 (saveProject)
- *   4. 导入 JSON 文件 (loadProject)
- *   5. 画布清除 (clearCanvas)
- *
- * 对外暴露:
- *   saveProject()
- *   loadProject()
- *   clearCanvas(keepTransform?)
- *   autoSave()
- *
- * 依赖:
- *   - config.js (nodes, connections, canvasTransform, LS_KEY,
- *               nodeIdCounter, connIdCounter)
- *   - canvas-core.js (createNodeSilent, renderConnection,
- *                     updatePinSocket, applyTransform, drawGrid, updateMinimap)
- *   - ui-panels.js (closeNodePanel)
- */
+var drafts = WorkbenchProject.draftStore(() => localStorage, LS_KEY, 'ad_workbench_autosave');
+const draftWarning = document.getElementById('draft-warning');
+draftWarning.querySelector('button').addEventListener('click', saveProject);
+function showDraftError(error) {
+  const reason = error?.name === 'QuotaExceededError' ? '浏览器空间不足'
+    : error?.name === 'DraftConflict' ? '另一页已修改草稿' : '无法写入本机';
+  draftWarning.hidden = false;
+  draftWarning.querySelector('span').textContent = reason + '，离开前请下载备份。';
+}
+var projectSession = WorkbenchProject.session({
+  capture: snapshotState,
+  apply: restoreSnapshot,
+  write(raw) { drafts.write(raw); draftWarning.hidden = true; },
+  onWriteError: showDraftError,
+});
 
-/* ===== AUTO-SAVE / LOAD (localStorage) ===== */
-// Ref: VisualProgrammingCanvas.tsx:832 - auto-save nodes+edges on every change
-function autoSave() {
-  try {
-    const snodes = {};
-    Object.entries(nodes).forEach(([id, n]) => {
-      snodes[id] = { id: n.id, defKey: n.defKey, x: n.x, y: n.y,
-        paramValues: n.paramValues, attachImages: n.attachImages || [] };
-    });
-    const data = {
-      version: 2,
-      nodes: snodes,
-      connections: connections.map(c => ({ ...c })),
-      transform: { ...canvasTransform },
-    };
-    localStorage.setItem(LS_KEY, JSON.stringify(data));
-  } catch(e) { /* quota exceeded – silently ignore */ }
-  pushUndo();
+function snapshotState() {
+  return WorkbenchProject.snapshot(nodes, connections, canvasTransform);
 }
 
-function loadFromStorage() {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    if (!data || data.version < 1) return false;
-    clearCanvas(true);
-    nodeIdCounter = 1; connIdCounter = 1;
-    // Support both old array format and new object format for nodes
-    const nodeList = Array.isArray(data.nodes) ? data.nodes : Object.values(data.nodes || {});
-    nodeList.forEach(nd => {
-      const n = createNodeSilent(nd.defKey, nd.x, nd.y, nd.id);
-      if (!n) return;
-      Object.assign(n.paramValues, nd.paramValues || {});
-      n.attachImages = nd.attachImages || [];
-    });
-    /* 更新计数器，防止新建节点 ID 与已加载节点冲突（Bug#1 根因修复） */
-    var maxN = 0;
-    Object.keys(nodes).forEach(id => {
-      const m = id.match(/^n(\d+)$/);
-      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
-    });
-    if (maxN >= nodeIdCounter) nodeIdCounter = maxN + 1;
-    (data.connections || []).forEach(c => {
-      const fromSock = nodes[c.fromNode]?.outputs[c.fromPin];
-      const toSock   = nodes[c.toNode]?.inputs[c.toPin];
-      if (!fromSock || !toSock) return;
-      /* fromType 推断链：兼容旧版 localStorage（无 fromType 字段） */
-      const resolvedType = c.fromType || fromSock.dataset.type || toSock.dataset.type || 'ANY';
-      const conn = { ...c, fromType: resolvedType };
-      connections.push(conn);
-      renderConnection(conn);
-      updatePinSocket(c.fromNode, c.fromPin, 'out', true);
-      updatePinSocket(c.toNode,   c.toPin,   'in',  true);
-    });
-    /* 更新连线计数器 */
-    var maxC = 0;
-    connections.forEach(c => {
-      const m = String(c.id).match(/^c(\d+)$/);
-      if (m) maxC = Math.max(maxC, parseInt(m[1], 10));
-    });
-    if (maxC >= connIdCounter) connIdCounter = maxC + 1;
-    if (data.transform) { Object.assign(canvasTransform, data.transform); applyTransform(); drawGrid(); }
-    updateStatusBar();
-    return true;
-  } catch(e) { return false; }
-}
+function autoSave() { projectSession.edit(); }
+window.addEventListener('pagehide', () => projectSession.flush());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) projectSession.flush();
+});
 
-/* ===== SAVE / LOAD ===== */
-function saveProject() {
-  const data = {
-    version: 1,
-    nodes: Object.values(nodes).map(n => ({
-      id: n.id, defKey: n.defKey, x: n.x, y: n.y, paramValues: n.paramValues
-    })),
-    connections: connections.map(c => ({ ...c })),
-    transform: { ...canvasTransform },
+// 只接收已校验项目或内部快照。先离屏渲染，节点、连线与视图均可用后才替换原画布。
+function restoreSnapshot(project, fit = false) {
+  const next = WorkbenchProject.counters(project);
+  const nodeLayer = document.createDocumentFragment();
+  const linkLayer = document.createDocumentFragment();
+  const staged = Object.create(null);
+  for (const item of project.nodes) staged[item.id] = buildNode(item, nodeLayer);
+  const links = project.connections.map(edge => ({ ...edge }));
+  refreshFlowStores(staged, links);
+  for (const edge of links) {
+    const existing = document.getElementById(edge.id);
+    if ((existing && !$connGrp.contains(existing) && !$nodes.contains(existing)) || nodeLayer.getElementById(edge.id)) {
+      throw new Error('连线 ID 与页面元素重复');
+    }
+    staged[edge.fromNode].outputs[edge.fromPin].classList.add('connected');
+    staged[edge.toNode].inputs[edge.toPin].classList.add('connected');
+    renderConnection(edge, linkLayer);
+  }
+
+  const previous = {
+    nodes, connections, selectedNodes, selectedConnId, canvasTransform,
+    elements: [...$nodes.childNodes], paths: [...$connGrp.childNodes],
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  try {
+    $nodes.replaceChildren(nodeLayer);
+    $connGrp.replaceChildren(linkLayer);
+    nodes = staged;
+    connections = links;
+    selectedNodes = new Set();
+    selectedConnId = null;
+    canvasTransform = { ...project.transform };
+    if (fit && project.nodes.length) fitView();
+    else { applyTransform(); drawGrid(); }
+    updateStatusBar();
+  } catch (error) {
+    ({ nodes, connections, selectedNodes, selectedConnId, canvasTransform } = previous);
+    $nodes.replaceChildren(...previous.elements);
+    $connGrp.replaceChildren(...previous.paths);
+    applyTransform();
+    drawGrid();
+    updateStatusBar();
+    throw error;
+  }
+  nodeIdCounter = next.node;
+  connIdCounter = next.connection;
+  _hoverPromoteToClick();
+  closeNodePanel();
+  _execRun.token++;
+  document.dispatchEvent(new Event('workbench:replace'));
+}
+
+function downloadProject(raw, prefix = 'aigc_canvas') {
+  const blob = new Blob([raw], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `aigc_canvas_${Date.now()}.json`;
-  a.click();
-  toast('项目已保存', 'success');
+  a.download = prefix + '_' + Date.now() + '.json';
+  try { a.click(); } finally { setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+}
+
+function saveProject() {
+  try {
+    downloadProject(projectSession.flush(true));
+    toast('已导出项目 JSON', 'success');
+  } catch { toast('无法导出项目，请重试', 'error'); }
 }
 
 function loadProject() {
   const input = document.createElement('input');
   input.type = 'file'; input.accept = '.json';
-  input.onchange = e => {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        clearCanvas(true);
-        nodeIdCounter = 1; connIdCounter = 1;
-        data.nodes.forEach(nd => {
-          const n = createNodeSilent(nd.defKey, nd.x, nd.y, nd.id);
-          if (!n) return;
-          Object.assign(n.paramValues, nd.paramValues || {});
-          n.attachImages = nd.attachImages || [];
-          if (n.store) n.store.outputs = n.store.compute(n.store.inputs, n.paramValues);
-        });
-        /* 更新节点计数器，防止 ID 冲突（Bug#1 根因修复） */
-        var maxN = 0;
-        Object.keys(nodes).forEach(id => {
-          const m = id.match(/^n(\d+)$/);
-          if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
-        });
-        if (maxN >= nodeIdCounter) nodeIdCounter = maxN + 1;
-        // rebuild connections — 补全 fromType 推断（兼容旧版 JSON 无 fromType 字段，确保连线颜色正确）
-        data.connections.forEach(c => {
-          const fromSock = nodes[c.fromNode]?.outputs?.[c.fromPin];
-          const toSock   = nodes[c.toNode]?.inputs?.[c.toPin];
-          const resolvedType = c.fromType || fromSock?.dataset?.type || toSock?.dataset?.type || 'ANY';
-          const conn = { ...c, fromType: resolvedType };
-          connections.push(conn);
-          renderConnection(conn);
-          updatePinSocket(c.fromNode, c.fromPin, 'out', true);
-          updatePinSocket(c.toNode,   c.toPin,   'in',  true);
-        });
-        /* 更新连线计数器 */
-        var maxC = 0;
-        connections.forEach(c => {
-          const m = String(c.id).match(/^c(\d+)$/);
-          if (m) maxC = Math.max(maxC, parseInt(m[1], 10));
-        });
-        if (maxC >= connIdCounter) connIdCounter = maxC + 1;
-        if (data.transform) { Object.assign(canvasTransform, data.transform); applyTransform(); drawGrid(); }
-        updateStatusBar();
-        autoSave();
-        toast('项目已加载', 'success');
-      } catch(err) { toast('文件格式错误', 'error'); }
-    };
-    reader.readAsText(file);
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const project = WorkbenchProject.normalize(JSON.parse(await file.text()), NODE_DEFS);
+      projectSession.replace(project);
+      toast('项目已加载', 'success');
+    } catch {
+      toast('无法读取项目，请检查文件格式、节点和连线。当前画布已保留。', 'error', 4500);
+    }
   };
   input.click();
 }
 
-/* ===== CLEAR CANVAS ===== */
-function clearCanvas(silent = false) {
-  closeNodePanel();
-  Object.keys(nodes).forEach(id => {
-    if (nodes[id].el) nodes[id].el.remove();
-    delete nodes[id];
-  });
-  // Defensive sweep: remove any orphaned node DOM elements not tracked in nodes{}
-  if ($nodes) $nodes.innerHTML = '';
-  $connGrp.innerHTML = '';
-  connections = [];
-  selectedNodes.clear();
-  nodeIdCounter = 1; connIdCounter = 1;
-  try { localStorage.removeItem(LS_KEY); } catch(e) {}
-  updateStatusBar();
-  updateMinimap();
+function clearCanvas(silent = false, transform = canvasTransform) {
+  projectSession.replace(WorkbenchProject.snapshot([], [], transform));
   if (!silent) toast('画布已清空', 'info');
 }
 
@@ -7906,7 +7778,8 @@ function _finalizeWorkflowOutputs(source){
   _renderFinalCanvasOutputs();
   _layoutFinalOutputRegion();
   autoSave();
-  requestAnimationFrame(function(){requestAnimationFrame(_focusFinalOutputRegion);});
+  const finishedCanvas = canvasTransform;
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (canvasTransform === finishedCanvas) _focusFinalOutputRegion(); }));
   document.getElementById('exec-stop').textContent='关闭详情';
   document.getElementById('exec-title').textContent='完整流程 · 交付结果已生成';
   document.getElementById('exec-phase').textContent='DELIVERY READY';
@@ -8424,7 +8297,13 @@ document.addEventListener('DOMContentLoaded', function() {
     catch(e) { return []; }
   }
   function saveTemplates(arr) {
-    localStorage.setItem(TPL_KEY, JSON.stringify(arr));
+    try {
+      localStorage.setItem(TPL_KEY, JSON.stringify(arr));
+      return true;
+    } catch {
+      toast('模板保存失败，请检查本地存储空间。', 'error', 4000);
+      return false;
+    }
   }
 
   function genId() {
@@ -8449,11 +8328,12 @@ document.addEventListener('DOMContentLoaded', function() {
       };
       /* keepNodeConfig: 保留面板配置参数 */
       if (keepNodeConfig) {
-        entry.paramValues = JSON.parse(JSON.stringify(n.paramValues || {}));
+        entry.paramValues = { ...n.paramValues };
+        entry.attachImages = (n.attachImages || []).map(image => ({ ...image }));
       }
       /* keepInputParams: 保留运行时端口流入快照 */
       if (keepInputParams && n.store && n.store.inputs && Object.keys(n.store.inputs).length) {
-        entry.runtimeInputs = JSON.parse(JSON.stringify(n.store.inputs));
+        entry.runtimeInputs = WorkbenchProject.copyInput(n.store.inputs);
       }
       nodeData[id] = entry;
     });
@@ -8614,7 +8494,7 @@ document.addEventListener('DOMContentLoaded', function() {
         saveOpts: { keepNodeConfig, keepInputParams }, // 记录本次保存模式
         data: serializeCanvas({ keepNodeConfig, keepInputParams }),
       });
-      saveTemplates(tpls);
+      if (!saveTemplates(tpls)) return;
       renderTemplates();
       const modeLabel = (!keepNodeConfig && !keepInputParams) ? '（纯拓扑）'
         : (!keepNodeConfig || !keepInputParams) ? '（精简）' : '';
@@ -8692,106 +8572,36 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function _applyTemplate(tpl, mode) {
-    const { nodes: nd, connections: cnx } = tpl.data;
-    if (!nd || !Object.keys(nd).length) { toast('模板内容为空', 'error', 1800); return; }
-
-    /* ── 策略一：安全状态合并 ──────────────────────────────────────
-       mode=new  → 用 clearCanvas(silent) 完整清空（含计数器归零、DOM 清扫）
-       mode=add  → 保留旧节点，只追加，计算偏移避免位置重叠
-    ─────────────────────────────────────────────────────────────── */
-    let offsetX = 0, offsetY = 0;
-    if (mode === 'new') {
-      clearCanvas(true);  // 完整清空：DOM + connections[] + 计数器归零，不触发 toast
-    } else {
-      /* 追加模式：将模板整体平移到画布右侧/下方，避免与旧节点重叠 */
-      const existing = Object.values(nodes);
-      if (existing.length > 0) {
-        const maxY = Math.max(...existing.map(n => n.y + (n.el ? n.el.offsetHeight : 80)));
-        const minTY = Math.min(...Object.values(nd).map(n => n.y));
-        offsetY = maxY - minTY + 120;   // 垂直追加，留 120px 间距
+    try {
+      const source = tpl.data;
+      const entries = Object.entries(source.nodes);
+      if (!entries.length) { toast('模板内容为空', 'error', 1800); return; }
+      const project = mode === 'new' ? WorkbenchProject.snapshot([], [], canvasTransform) : snapshotState();
+      const next = WorkbenchProject.counters(project);
+      const ids = new Map();
+      let offsetY = 0;
+      if (project.nodes.length) {
+        const bottom = Math.max(...Object.values(nodes).map(n => n.y + (n.el?.offsetHeight || 80)));
+        offsetY = bottom - Math.min(...entries.map(([, node]) => node.y)) + 120;
       }
-    }
-
-    /* ── 策略二：强制 ID 清洗与映射 ─────────────────────────────────
-       createNodeSilent 生成全新 uid()，idMap 记录 旧ID → 新ID 映射
-       绝不传入模板原始 ID（forceId），防止与现有节点碰撞
-    ─────────────────────────────────────────────────────────────── */
-    const idMap = {};
-    const insertedNodes = [];
-
-    Object.entries(nd).forEach(([oldId, info]) => {
-      if (!info.defKey) return;    // 跳过损坏的模板条目
-      /* createNodeSilent：纯数据插入，不触发选中/面板副作用 */
-      const newNode = createNodeSilent(info.defKey, (info.x || 0) + offsetX, (info.y || 0) + offsetY);
-      if (!newNode) return;
-      idMap[oldId] = newNode.id;
-      /* 恢复参数值（深拷贝防止模板数据被污染） */
-      const saved = info.paramValues || info.params || {};
-      if (Object.keys(saved).length) {
-        Object.assign(newNode.paramValues, JSON.parse(JSON.stringify(saved)));
+      // 旧版自定义模板以键保存节点 ID，连线没有 ID。先分配新 ID，再统一校验。
+      for (const [key, item] of entries) {
+        const id = 'n' + next.node++;
+        ids.set(key, id);
+        project.nodes.push({ ...item, id, y: item.y + offsetY, paramValues: item.paramValues || item.params });
       }
-      insertedNodes.push(newNode);
-    });
-
-    /* ── 连线重建（阶段二：智能反序列化 + 交互强制兜底）────────────────
-       1. fromType 推断链：模板字段 → DOM sock dataset → 目标输入口 → 'ANY'
-          确保颜色即使在旧格式模板（无 fromType 字段）下也能正确恢复
-       2. 每条 conn 对象强制标注 _selectable:true，供选中/删除逻辑使用
-    ─────────────────────────────────────────────────────────────── */
-    if (cnx && cnx.length) {
-      cnx.forEach(cn => {
-        const newFromId = idMap[cn.fromNode];
-        const newToId   = idMap[cn.toNode];
-        if (!newFromId || !newToId) return;           // 模板内部孤立连线，跳过
-
-        const fromSock = nodes[newFromId]?.outputs[cn.fromPin];
-        const toSock   = nodes[newToId]?.inputs[cn.toPin];
-        if (!fromSock || !toSock) return;             // pin 不存在，跳过
-
-        /* ── 智能兜底：fromType 推断链 ── */
-        const resolvedType = cn.fromType                           // 优先：序列化字段
-          || fromSock.dataset.type                                 // 次选：输出口 DOM
-          || toSock.dataset.type                                   // 再次：输入口 DOM
-          || 'ANY';                                                // 最终兜底
-
-        /* 移除目标输入口的旧连线（输入口单一来源约束） */
-        connections = connections.filter(c => {
-          if (c.toNode === newToId && c.toPin === cn.toPin) {
-            removeConnectionDom(c.id);
-            if (selectedConnId === c.id) selectedConnId = null;
-            updatePinSocket(c.fromNode, c.fromPin, 'out', false);
-            return false;
-          }
-          return true;
-        });
-
-        const conn = {
-          id: cuid(),
-          fromNode: newFromId, fromPin: cn.fromPin, fromType: resolvedType,
-          toNode:   newToId,   toPin:   cn.toPin,
-          _selectable: true,   // 阶段二：强制开启交互标志
-        };
-        connections.push(conn);
-        renderConnection(conn);
-        updatePinSocket(newFromId, cn.fromPin, 'out', true);
-        updatePinSocket(newToId,   cn.toPin,   'in',  true);
-      });
-    }
-
-    /* ── 策略三：Z-Index 与事件层防护 ───────────────────────────────
-       所有新节点通过 createNodeSilent → renderNode → $nodes.appendChild
-       扁平插入画布 DOM 流，不产生任何全屏 wrapper，不影响事件委托
-       （对话框 dlg 在调用本函数前已被 removeDlg() 从 body 移除）
-    ─────────────────────────────────────────────────────────────── */
-
-    /* 选中所有新插入节点（可选：方便用户立即感知插入位置） */
-    clearSelectionKeepPanel();
-    insertedNodes.forEach(n => { selectedNodes.add(n.id); n.el.classList.add('selected'); });
-
-    updateStatusBar();
-    autoSave();
-    setTimeout(() => fitView(), 100);
-    toast((mode === 'new' ? '已从模板新建画布：' : '已追加模板节点：') + tpl.name, 'success', 2500);
+      for (const edge of source.connections || []) {
+        project.connections.push({ ...edge, id: 'c' + next.connection++,
+          fromNode: ids.get(edge.fromNode), toNode: ids.get(edge.toNode) });
+      }
+      projectSession.replace(WorkbenchProject.normalize(project, NODE_DEFS), next => restoreSnapshot(next, true));
+      for (const id of ids.values()) {
+        selectedNodes.add(id);
+        nodes[id].el.classList.add('selected');
+      }
+      updateStatusBar();
+      toast((mode === 'new' ? '已从模板新建画布：' : '已追加模板节点：') + escHtml(tpl.name), 'success', 2500);
+    } catch { toast('模板格式错误，无法载入', 'error'); }
   }
 
   /* ── Delete template ── */
@@ -8800,7 +8610,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const tpl = tpls.find(t => t.id === id);
     if (!tpl) return;
     if (!confirm(`删除模板「${tpl.name}」？此操作不可撤销。`)) return;
-    saveTemplates(tpls.filter(t => t.id !== id));
+    if (!saveTemplates(tpls.filter(t => t.id !== id))) return;
     renderTemplates();
     toast('模板已删除', 'info', 1500);
   }
@@ -8825,7 +8635,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const tpl = tpls.find(t => t.id === id);
     if (!tpl) return;
     tpl.thumbnail = getThumbnail();
-    saveTemplates(tpls);
+    if (!saveTemplates(tpls)) return;
     renderTemplates();
     toast('封面已更新', 'success', 1500);
   }
@@ -9053,8 +8863,9 @@ function openNodePanel(nodeId) {
     node.attachImages.forEach((img, idx) => {
       const thumb = document.createElement('div');
       thumb.className = 'nfp-img-thumb';
-      thumb.innerHTML = `<img src="${img.dataUrl}" title="${img.name || '图片'}">
-        <div class="nfp-img-del" data-idx="${idx}" title="移除">✕</div>`;
+      thumb.innerHTML = '<img alt="附件"><div class="nfp-img-del" title="移除">✕</div>';
+      thumb.firstElementChild.src = img.dataUrl;
+      thumb.firstElementChild.title = img.name || '图片';
       thumb.querySelector('.nfp-img-del').addEventListener('click', e => {
         e.stopPropagation();
         node.attachImages.splice(idx, 1);
@@ -9076,11 +8887,13 @@ function openNodePanel(nodeId) {
     fileInput.onchange = e => {
       const file = e.target.files[0];
       if (!file) return;
+      if (!file.type.startsWith('image/')) { toast('请选择图片文件', 'error'); return; }
       const reader = new FileReader();
       reader.onload = ev => {
+        if (nodes[node.id] !== node) return;
         node.attachImages.push({ dataUrl: ev.target.result, name: file.name });
         autoSave();
-        renderAttachRow();
+        if (activePanelNodeId === node.id) renderAttachRow();
       };
       reader.readAsDataURL(file);
     };
@@ -9098,9 +8911,10 @@ function openNodePanel(nodeId) {
         const file = item.getAsFile();
         const reader = new FileReader();
         reader.onload = e2 => {
+          if (nodes[node.id] !== node) return;
           node.attachImages.push({ dataUrl: e2.target.result, name: 'pasted' });
           autoSave();
-          renderAttachRow();
+          if (activePanelNodeId === node.id) renderAttachRow();
         };
         reader.readAsDataURL(file);
         return;
@@ -9135,7 +8949,7 @@ function openNodePanel(nodeId) {
     mainTA.oninput = ev => {
       node.paramValues[mainParam.id] = ev.target.value;
       if (node.defKey === 'display_text') updateTextPreview(node, ev.target.value);
-      autoSave();
+      onParamChange(node, true);
     };
   } else {
     mainTA.placeholder = def.desc || '该节点无文本参数';
@@ -9191,11 +9005,13 @@ function openNodePanel(nodeId) {
         if (isFinite(maxV)) n = Math.min(maxV, n);
         n = parseFloat(n.toFixed(decimals));
         curVal = n; inp.value = n.toFixed(decimals);
-        node.paramValues[p.id] = n; autoSave();
+        if (nodes[node.id] !== node || node.paramValues[p.id] === n) return;
+        node.paramValues[p.id] = n;
+        onParamChange(node);
       }
       inp.addEventListener('input', () => {
         const raw = parseFloat(inp.value);
-        if (!isNaN(raw)) { node.paramValues[p.id] = raw; }
+        if (Number.isFinite(raw)) { node.paramValues[p.id] = raw; onParamChange(node, true); }
       });
       inp.addEventListener('blur', () => applyVal(inp.value === '' ? 0 : inp.value));
       inp.addEventListener('keydown', e => {
@@ -9244,7 +9060,7 @@ function openNodePanel(nodeId) {
       inp.className = 'nfp-sub-val'; inp.type = 'text';
       inp.value = node.paramValues[p.id] ?? p.default ?? '';
       inp.placeholder = p.placeholder || '';
-      inp.addEventListener('input', ev => { node.paramValues[p.id] = ev.target.value; autoSave(); });
+      inp.addEventListener('input', ev => { node.paramValues[p.id] = ev.target.value; onParamChange(node, true); });
       inp.addEventListener('mousedown', e => e.stopPropagation());
 
       if (p.placeholder) {
@@ -9318,7 +9134,7 @@ function openNodePanel(nodeId) {
         const next = opts[(idx + 1) % opts.length];
         node.paramValues[p.id] = next;
         lbl.textContent = next; chip.title = next;
-        autoSave();
+        onParamChange(node);
         _closeChipDropdown(); // 关闭悬浮浮层（点击后不再保留）
       });
       /* 悬浮 → 弹出浮层显示所有可选项 */
@@ -9328,7 +9144,7 @@ function openNodePanel(nodeId) {
         showChipDropdown(chip, opts, node.paramValues[p.id], p.label, (newVal) => {
           node.paramValues[p.id] = newVal;
           lbl.textContent = newVal; chip.title = newVal;
-          autoSave();
+          onParamChange(node);
         }, true /* hoverMode */);
       });
       selWrap.addEventListener('mouseleave', () => {
@@ -9345,7 +9161,7 @@ function openNodePanel(nodeId) {
       chip.addEventListener('click', () => {
         node.paramValues[p.id] = !node.paramValues[p.id];
         chip.classList.toggle('active', !!node.paramValues[p.id]);
-        autoSave();
+        onParamChange(node);
       });
       toolbar.appendChild(makeChipWrap(chip, p.label, '点击切换开/关'));
     }
@@ -9379,7 +9195,6 @@ function openNodePanel(nodeId) {
   refreshPanelStoreDisplay(nodeId);
   $nfp.classList.add('visible');
   requestAnimationFrame(() => { positionNodePanel(node); mainTA.focus(); });
-  autoSave();
 }
 
 function positionNodePanel(node) {
@@ -9423,7 +9238,6 @@ function positionNodePanelAtPointer(clientX, clientY) {
 }
 
 function closeNodePanel() {
-  if (activePanelNodeId) autoSave();  // 关闭时保存输入的内容
   activePanelNodeId = null;
   $nfp.classList.remove('visible');
   $nfp.classList.remove('hover-mode');  // 同步清理 hover-mode
@@ -9590,12 +9404,7 @@ document.getElementById('btn-save').addEventListener('click', saveProject);
 document.getElementById('btn-load').addEventListener('click', loadProject);
 document.getElementById('btn-run').addEventListener('click', runAll);
 document.getElementById('btn-reset').addEventListener('click', function() {
-  clearCanvas(true);
-  canvasTransform.x = 0;
-  canvasTransform.y = 0;
-  canvasTransform.scale = 1;
-  applyTransform(); drawGrid();
-  updateMinimap();
+  clearCanvas(true, { x: 0, y: 0, scale: 1 });
   toast('画布已重置', 'info');
 });
 
@@ -10190,36 +9999,6 @@ function _setNodeState(node, status) {
 }
 
 /* ──────────────────────────────
- * 保存/载入增强：支持后端工作流持久化（同时兼容本地 JSON）
- * ────────────────────────────── */
-(function patchSaveLoad() {
-  const _origSave = window.saveProject;
-  const _origLoad = window.loadProject;
-
-  window.saveProject = function() {
-    // 1. 本地 JSON 下载（原逻辑保留）
-    if (typeof _origSave === 'function') _origSave();
-    // 2. 同步写入 localStorage 自动存档（供下次刷新恢复，由 loadFromStorage 统一读取）
-    try {
-      const data = {
-        _schema:     'ad_workbench_v2',           // schema 标记，供 cleanLegacyStorage 快速校验
-        version:     2,
-        savedAt:     new Date().toISOString(),
-        nodes:       Object.values(nodes).map(n => ({ id: n.id, defKey: n.defKey, x: n.x, y: n.y, paramValues: n.paramValues })),
-        connections: connections.map(c => ({ ...c })),
-        transform:   { ...canvasTransform },
-      };
-      localStorage.setItem('ad_workbench_autosave', JSON.stringify(data));
-    } catch(e) { console.warn('[patchSaveLoad] autosave write failed:', e); }
-  };
-
-  window.loadProject = function() {
-    if (typeof _origLoad === 'function') _origLoad();
-  };
-  // 注：autosave 的恢复逻辑统一由 init.js 的 loadFromStorage() 负责，此处不重复实现
-})();
-
-/* ──────────────────────────────
  * 启动
  * ────────────────────────────── */
 BackendAPI.init();
@@ -10243,10 +10022,7 @@ BackendAPI.init();
  *
  * 依赖（必须在此之前加载）:
  *   - canvas-core.js  (drawGrid, applyTransform, updateAllConnections, updateMinimap)
- *   - persistence.js  (loadFromStorage)
- *   - demo-scene.js   (buildDemoScene)
- *   - ui/sidebar-palette.js (buildPalette)
- *   - core/undo.js    (undoStack, snapshotState)
+ *   - persistence.js, ui/sidebar-palette.js, workbench-project.js
  *   - core/config.js  ($wrap)
  */
 
@@ -10264,101 +10040,64 @@ buildPalette();
 drawGrid();
 applyTransform();
 
-// 清理旧视频工作台遗留的 localStorage 数据，防止错误恢复
-(function cleanLegacyStorage() {
-  // 1. 无条件删除旧视频工作台的 key
-  ['aigc_canvas_v2', 'aigc_canvas_autosave'].forEach(function(k) {
-    try { localStorage.removeItem(k); } catch(e) {}
-  });
-
-  // 2. 校验广告工作台的 key 是否被旧数据污染
-  //    优先用 _schema 标记快速判断（v2 起写入，比全量节点扫描高效）；
-  //    兜底仍做前缀扫描，兼容用旧版 saveProject 写入的数据（无 _schema 字段）
-  var adPrefixes  = ['input_','insight_','strategy_','blueprint_','produce_','post_','compliance_','deploy_','analytics_','display_'];
-  var adAllowList = ['input_brand','input_product','input_budget','input_reference'];
-
-  function isContaminated(storageKey) {
-    try {
-      var raw = localStorage.getItem(storageKey);
-      if (!raw) return false;
-      var d = JSON.parse(raw);
-      // 快速路径：有 _schema 标记且正确，直接通过
-      if (d._schema === 'ad_workbench_v2') return false;
-      // 慢路径：全量节点扫描（兼容无标记的旧存档）
-      var nodeList = Array.isArray(d.nodes) ? d.nodes : Object.values(d.nodes || {});
-      if (!nodeList.length) return false;
-      return nodeList.some(function(n) {
-        var key = n.defKey || '';
-        return !adPrefixes.some(function(p) { return key.startsWith(p); }) &&
-               !adAllowList.includes(key);
-      });
-    } catch(e) {
-      console.warn('[cleanLegacyStorage] parse failed for', storageKey, '— clearing:', e);
-      return true; // 解析失败视为污染，安全地清除
-    }
-  }
-
-  ['ad_workbench_v1', 'ad_workbench_autosave'].forEach(function(k) {
-    if (isContaminated(k)) {
-      try { localStorage.removeItem(k); } catch(e) {}
-    }
-  });
-})();
-
 // 默认模板数据（aigc_canvas_模板.json）
 var DEFAULT_TEMPLATE = {"version":1,"nodes":[{"id":"n1","defKey":"input_marketing_goal","x":-550,"y":-350,"paramValues":{"marketing_goal":"直接购买","kpi_target":"ROAS ≥ 2.0×（72 小时首轮）"}},{"id":"n2","defKey":"input_budget_config","x":8070,"y":-990,"paramValues":{"total_budget":50000,"warning_ratio":0.8}},{"id":"n3","defKey":"input_platform_list","x":-550,"y":-70,"paramValues":{"platforms":"抖音+小红书+视频号"}},{"id":"n4","defKey":"input_tts_voice","x":2890,"y":-1440,"paramValues":{"voice_style":"品牌音色克隆","speed":1}},{"id":"n5","defKey":"input_digital_avatar","x":2890,"y":-1190,"paramValues":{"avatar_style":"品牌形象人","avatar_id":""}},{"id":"n6","defKey":"input_bgm_library","x":4430,"y":-950,"paramValues":{"bgm_level":"S级优先"}},{"id":"n7","defKey":"input_platform_specs","x":5130,"y":-900,"paramValues":{"aspect_ratio":"9:16"}},{"id":"n8","defKey":"input_avatar_clone","x":2890,"y":-1050,"paramValues":{"clone_video_url":""}},{"id":"n9","defKey":"input_voice_clone","x":2890,"y":-1300,"paramValues":{"clone_audio_url":""}},{"id":"n10","defKey":"input_creative_direction","x":1530,"y":550,"paramValues":{"style_preference":"高级感","color_tone":"明亮","target_mood":"积极"}},{"id":"n11","defKey":"input_product_category","x":5110,"y":-1050,"paramValues":{"primary_category":"食品","sub_category":"饮料 / 气泡水"}},{"id":"n12","defKey":"input_historical_data","x":-550,"y":-210,"paramValues":{"project_id":"新品首发 · 无历史投放（参考同品类基准）","date_range":"近30天"}},{"id":"n13","defKey":"input_product_image","x":2350,"y":650,"paramValues":{"image_url":"","image_count":3,"image_quality":"AI增强"}},{"id":"n14","defKey":"input_ref_video","x":3160,"y":640,"paramValues":{"video_url":"","ref_type":"历史优质","extract_keyframe":true}},{"id":"n15","defKey":"input_brand_image","x":1540,"y":650,"paramValues":{"image_type":"产品场景图","image_url":""}},{"id":"n16","defKey":"insight_brand","x":-550,"y":-520,"paramValues":{"brand_name":"漾野","product_desc":"0 糖气泡水，青柠 / 白桃双口味，29.9 元 / 6 罐，便携铝罐","vi_doc_url":""}},{"id":"n17","defKey":"insight_product","x":-540,"y":-610,"paramValues":{"source":"产品详情页","max_points":5,"model":"ERNIE-4.0"}},{"id":"n18","defKey":"insight_audience","x":-210,"y":-450,"paramValues":{"framework":"5W1H","platform":"全平台"}},{"id":"n19","defKey":"insight_platform","x":230,"y":-90,"paramValues":{"platforms":"全平台"}},{"id":"n20","defKey":"insight_competitor","x":-540,"y":-760,"paramValues":{"competitor_count":3,"depth":"深度拆解"}},{"id":"n21","defKey":"strategy_hook","x":80,"y":-690,"paramValues":{"hook_types":"痛点型","count":4}},{"id":"n22","defKey":"strategy_emotion","x":290,"y":-750,"paramValues":{"arc_type":"PAS"}},{"id":"n23","defKey":"strategy_cta","x":630,"y":-750,"paramValues":{"cta_style":"强CTA","marketing_goal":"直接购买"}},{"id":"n24","defKey":"strategy_brief","x":940,"y":-960,"paramValues":{"scenario_count":3}},{"id":"n25","defKey":"strategy_matrix","x":1270,"y":-890,"paramValues":{"dimensions":5,"max_count":30}},{"id":"n26","defKey":"strategy_score","x":1540,"y":-820,"paramValues":{"score_dims":8,"top_n":20}},{"id":"n27","defKey":"strategy_pretest","x":1820,"y":-810,"paramValues":{"pass_threshold":60,"max_input":15}},{"id":"n28","defKey":"blueprint_hook_copy","x":1100,"y":-350,"paramValues":{"variants_per_type":3}},{"id":"n29","defKey":"blueprint_body_copy","x":1310,"y":-630,"paramValues":{"tone":"亲切友好"}},{"id":"n30","defKey":"blueprint_cta_copy","x":1520,"y":-690,"paramValues":{"count":4}},{"id":"n31","defKey":"blueprint_title","x":2130,"y":-110,"paramValues":{"title_styles":"FOMO型","count":8}},{"id":"n32","defKey":"blueprint_shot_list","x":1620,"y":130,"paramValues":{"shot_count":6,"aspect_ratio":"9:16"}},{"id":"n33","defKey":"blueprint_visual_style","x":2110,"y":0,"paramValues":{"style_type":"活力动感"}},{"id":"n34","defKey":"blueprint_director","x":2800,"y":-60,"paramValues":{"director_style":"商业大片"}},{"id":"n35","defKey":"blueprint_qa_hitl","x":2400,"y":-430,"paramValues":{"review_mode":"单条审核"}},{"id":"n36","defKey":"blueprint_qa_auto","x":2740,"y":-430,"paramValues":{"quality_threshold":75,"check_dims":"全维度"}},{"id":"n37","defKey":"blueprint_queue","x":3080,"y":-430,"paramValues":{"priority_mode":"时效优先","batch_size":5,"auto_escalate":true}},{"id":"n38","defKey":"blueprint_cost_gate","x":3420,"y":-430,"paramValues":{"total_budget":500,"warning_ratio":0.8,"pause_ratio":1.0}},{"id":"n39","defKey":"produce_char_makeup","x":2100,"y":220,"paramValues":{"confidence":0.7,"char_style":"广告商业"}},{"id":"n40","defKey":"produce_img_prompt","x":2640,"y":170,"paramValues":{"quality":"commercial photography","neg_prompt":"blurry, lowres, watermark, text overlay"}},{"id":"n41","defKey":"produce_t2i","x":3770,"y":220,"paramValues":{"model":"妙画-写实","steps":25,"cfg":7.5,"width":"1024","height":"1024"}},{"id":"n42","defKey":"produce_camera","x":3790,"y":280,"paramValues":{"motion_type":"产品推镜","speed":1}},{"id":"n43","defKey":"produce_i2v","x":4350,"y":0,"paramValues":{"model":"妙影-v2","fps":"25","motion":5}},{"id":"n44","defKey":"produce_tts","x":3760,"y":-890,"paramValues":{"voice_style":"品牌音色克隆","speed":1,"volume":0.9}},{"id":"n45","defKey":"produce_digital_human","x":3790,"y":-220,"paramValues":{"avatar_style":"品牌形象人","bg_type":"产品场景"}},{"id":"n46","defKey":"produce_qa_visual","x":4780,"y":450,"paramValues":{"eval_dims":"全维度(6项)","threshold":75}},{"id":"n47","defKey":"produce_i2i","x":4420,"y":420,"paramValues":{"strength":0.5,"style_transfer":"品牌调性统一"}},{"id":"n48","defKey":"produce_product_enhance","x":3790,"y":350,"paramValues":{"enhance_type":"全套处理","bg_color":"white","output_scale":"2x"}},{"id":"n49","defKey":"produce_img_style_transfer","x":3780,"y":-20,"paramValues":{"style_strength":0.7,"preserve_structure":true,"transfer_mode":"风格迁移"}},{"id":"n50","defKey":"produce_ref_video_analysis","x":3780,"y":100,"paramValues":{"keyframe_count":8,"extract_motion":true,"analyze_rhythm":true}},{"id":"n51","defKey":"produce_video_style_transfer","x":4780,"y":30,"paramValues":{"transfer_strength":0.6,"frame_consistency":0.85,"transfer_scope":"全量"}},{"id":"n52","defKey":"post_subtitle","x":4530,"y":-610,"paramValues":{"font_style":"白字黑边","font_size":32}},{"id":"n53","defKey":"post_bgm","x":4870,"y":-750,"paramValues":{"bgm_level":"S级优先","volume":0.35,"fade_in":1,"fade_out":2}},{"id":"n54","defKey":"post_concat","x":4950,"y":-160,"paramValues":{"transition_type":"淡入淡出","transition_dur":0.5,"output_res":"1080x1920"}},{"id":"n55","defKey":"post_mux","x":5600,"y":-850,"paramValues":{"format":"MP4(H264)","bitrate":"8M"}},{"id":"n56","defKey":"post_platform_adapt","x":6380,"y":-560,"paramValues":{"platforms":"抖音+小红书+视频号"}},{"id":"n57","defKey":"compliance_keyword","x":1840,"y":-690,"paramValues":{"platform":"全平台统一"}},{"id":"n58","defKey":"compliance_visual","x":6910,"y":-780,"paramValues":{"check_items":"全项检查"}},{"id":"n59","defKey":"compliance_policy","x":6900,"y":-650,"paramValues":{"special_category":false}},{"id":"n60","defKey":"compliance_brand","x":6930,"y":-500,"paramValues":{"threshold":85}},{"id":"n61","defKey":"compliance_aigc_tag","x":6940,"y":-230,"paramValues":{"tag_type":"数字指纹+显式标识"}},{"id":"n62","defKey":"deploy_ab_test","x":8120,"y":90,"paramValues":{"variant_count":3,"test_budget_ratio":0.2}},{"id":"n63","defKey":"deploy_winner","x":8640,"y":160,"paramValues":{"confidence_level":"95%"}},{"id":"n64","defKey":"deploy_audience","x":6940,"y":-380,"paramValues":{"targeting_type":"首方数据","privacy_mode":true}},{"id":"n65","defKey":"deploy_bid_schedule","x":8670,"y":-180,"paramValues":{"bid_strategy":"OCPM","marketing_goal":"直接购买"}},{"id":"n66","defKey":"deploy_budget_ctrl","x":9620,"y":-110,"paramValues":{"roas_target":2,"auto_adjust":true}},{"id":"n67","defKey":"deploy_personalize","x":8650,"y":10,"paramValues":{"dco_mode":"降级-创意轮播"}},{"id":"n68","defKey":"analytics_tracker","x":8920,"y":20,"paramValues":{"platforms":"抖音+小红书+视频号"}},{"id":"n69","defKey":"analytics_fatigue","x":9320,"y":-60,"paramValues":{"ctr_drop_threshold":0.2,"freq_threshold":5}},{"id":"n70","defKey":"analytics_attribution","x":9230,"y":120,"paramValues":{"method":"增量测试"}},{"id":"n71","defKey":"analytics_viral_gene","x":9240,"y":230,"paramValues":{"top_n":3}},{"id":"n72","defKey":"analytics_cost_roi","x":9260,"y":-360,"paramValues":{"currency":"CNY"}},{"id":"n73","defKey":"display_text","x":4360,"y":710,"paramValues":{"content":""}},{"id":"n74","defKey":"display_text","x":9900,"y":-130,"paramValues":{"content":""}},{"id":"n75","defKey":"display_text","x":9890,"y":50,"paramValues":{"content":""}},{"id":"n76","defKey":"display_text","x":9890,"y":200,"paramValues":{"content":""}},{"id":"n77","defKey":"display_text","x":9890,"y":340,"paramValues":{"content":""}},{"id":"n78","defKey":"display_text","x":9890,"y":-320,"paramValues":{"content":""}},{"id":"n79","defKey":"display_text","x":2070,"y":-930,"paramValues":{"content":""}},{"id":"n80","defKey":"display_text","x":7370,"y":-1020,"paramValues":{"content":""}},{"id":"n81","defKey":"display_text","x":7350,"y":-880,"paramValues":{"content":""}},{"id":"n82","defKey":"display_text","x":7360,"y":-730,"paramValues":{"content":""}},{"id":"n83","defKey":"display_text","x":5160,"y":450,"paramValues":{"content":""}},{"id":"n84","defKey":"display_text","x":2060,"y":-1300,"paramValues":{"content":""}},{"id":"n85","defKey":"display_text","x":9890,"y":540,"paramValues":{"content":""}}],"connections":[{"id":"c1","fromNode":"n1","fromPin":"marketing_goal","fromType":"STRING","toNode":"n23","toPin":"marketing_goal","_selectable":true},{"id":"c2","fromNode":"n1","fromPin":"marketing_goal","fromType":"STRING","toNode":"n25","toPin":"marketing_goal","_selectable":true},{"id":"c3","fromNode":"n1","fromPin":"marketing_goal","fromType":"STRING","toNode":"n65","toPin":"marketing_goal","_selectable":true},{"id":"c4","fromNode":"n2","fromPin":"budget_config","fromType":"STRING","toNode":"n38","toPin":"budget_config","_selectable":true},{"id":"c5","fromNode":"n2","fromPin":"budget_config","fromType":"STRING","toNode":"n65","toPin":"budget_config","_selectable":true},{"id":"c6","fromNode":"n3","fromPin":"platform_list","fromType":"STRING","toNode":"n19","toPin":"platform_list","_selectable":true},{"id":"c7","fromNode":"n4","fromPin":"voice_config","fromType":"STRING","toNode":"n44","toPin":"voice_config","_selectable":true},{"id":"c8","fromNode":"n5","fromPin":"digital_avatar_config","fromType":"STRING","toNode":"n45","toPin":"avatar_config","_selectable":true},{"id":"c9","fromNode":"n6","fromPin":"bgm_library","fromType":"STRING","toNode":"n53","toPin":"bgm_library","_selectable":true},{"id":"c10","fromNode":"n7","fromPin":"platform_specs","fromType":"STRING","toNode":"n56","toPin":"platform_specs","_selectable":true},{"id":"c11","fromNode":"n7","fromPin":"platform_specs","fromType":"STRING","toNode":"n65","toPin":"platform_specs","_selectable":true},{"id":"c12","fromNode":"n8","fromPin":"avatar_clone_source","fromType":"STRING","toNode":"n45","toPin":"clone_source","_selectable":true},{"id":"c13","fromNode":"n9","fromPin":"voice_clone_source","fromType":"STRING","toNode":"n44","toPin":"voice_clone_source","_selectable":true},{"id":"c14","fromNode":"n10","fromPin":"creative_direction","fromType":"STRING","toNode":"n33","toPin":"creative_direction","_selectable":true},{"id":"c15","fromNode":"n11","fromPin":"product_category","fromType":"STRING","toNode":"n59","toPin":"product_category","_selectable":true},{"id":"c16","fromNode":"n12","fromPin":"historical_data","fromType":"STRING","toNode":"n18","toPin":"historical_data","_selectable":true},{"id":"c17","fromNode":"n12","fromPin":"historical_data","fromType":"STRING","toNode":"n26","toPin":"historical_data","_selectable":true},{"id":"c18","fromNode":"n12","fromPin":"historical_data","fromType":"STRING","toNode":"n64","toPin":"historical_data","_selectable":true},{"id":"c19","fromNode":"n16","fromPin":"brand_assets","fromType":"STRING","toNode":"n21","toPin":"selling_points","_selectable":true},{"id":"c20","fromNode":"n17","fromPin":"selling_points","fromType":"STRING","toNode":"n18","toPin":"selling_points","_selectable":true},{"id":"c21","fromNode":"n18","fromPin":"audience_profile","fromType":"STRING","toNode":"n21","toPin":"audience_profile","_selectable":true},{"id":"c22","fromNode":"n18","fromPin":"audience_profile","fromType":"STRING","toNode":"n19","toPin":"audience_profile","_selectable":true},{"id":"c23","fromNode":"n20","fromPin":"competitor_report","fromType":"STRING","toNode":"n25","toPin":"competitor_report","_selectable":true},{"id":"c24","fromNode":"n20","fromPin":"viral_vectors","fromType":"STRING","toNode":"n26","toPin":"viral_vectors","_selectable":true},{"id":"c25","fromNode":"n21","fromPin":"hook_strategies","fromType":"STRING","toNode":"n22","toPin":"hook_strategies","_selectable":true},{"id":"c26","fromNode":"n21","fromPin":"hook_strategies","fromType":"STRING","toNode":"n24","toPin":"hook_strategies","_selectable":true},{"id":"c27","fromNode":"n22","fromPin":"emotion_arc","fromType":"STRING","toNode":"n23","toPin":"emotion_arc","_selectable":true},{"id":"c28","fromNode":"n22","fromPin":"emotion_arc","fromType":"STRING","toNode":"n24","toPin":"emotion_arc","_selectable":true},{"id":"c29","fromNode":"n23","fromPin":"cta_strategy","fromType":"STRING","toNode":"n24","toPin":"cta_strategy","_selectable":true},{"id":"c30","fromNode":"n24","fromPin":"creative_brief","fromType":"STRING","toNode":"n25","toPin":"creative_brief","_selectable":true},{"id":"c31","fromNode":"n25","fromPin":"creative_matrix","fromType":"STRING","toNode":"n26","toPin":"creative_matrix","_selectable":true},{"id":"c32","fromNode":"n26","fromPin":"scored_creatives","fromType":"STRING","toNode":"n27","toPin":"scored_creatives","_selectable":true},{"id":"c33","fromNode":"n21","fromPin":"hook_strategies","fromType":"STRING","toNode":"n28","toPin":"hook_strategies","_selectable":true},{"id":"c34","fromNode":"n22","fromPin":"emotion_arc","fromType":"STRING","toNode":"n29","toPin":"emotion_arc","_selectable":true},{"id":"c35","fromNode":"n17","fromPin":"selling_points","fromType":"STRING","toNode":"n29","toPin":"selling_points","_selectable":true},{"id":"c36","fromNode":"n23","fromPin":"cta_strategy","fromType":"STRING","toNode":"n30","toPin":"cta_strategy","_selectable":true},{"id":"c37","fromNode":"n19","fromPin":"platform_ctx","fromType":"STRING","toNode":"n31","toPin":"platform_ctx","_selectable":true},{"id":"c38","fromNode":"n29","fromPin":"body_copy","fromType":"STRING","toNode":"n31","toPin":"body_copy","_selectable":true},{"id":"c39","fromNode":"n29","fromPin":"body_copy","fromType":"STRING","toNode":"n32","toPin":"body_copy","_selectable":true},{"id":"c40","fromNode":"n22","fromPin":"emotion_arc","fromType":"STRING","toNode":"n32","toPin":"emotion_arc","_selectable":true},{"id":"c41","fromNode":"n16","fromPin":"brand_assets","fromType":"STRING","toNode":"n33","toPin":"brand_assets","_selectable":true},{"id":"c42","fromNode":"n32","fromPin":"shot_list","fromType":"STORYBOARD","toNode":"n33","toPin":"approved_creatives","_selectable":true},{"id":"c43","fromNode":"n32","fromPin":"shot_list","fromType":"STORYBOARD","toNode":"n34","toPin":"shot_list","_selectable":true},{"id":"c44","fromNode":"n33","fromPin":"visual_style","fromType":"STRING","toNode":"n34","toPin":"visual_style","_selectable":true},{"id":"c45","fromNode":"n32","fromPin":"shot_list","fromType":"STORYBOARD","toNode":"n35","toPin":"shot_list","_selectable":true},{"id":"c46","fromNode":"n28","fromPin":"hook_copies","fromType":"STRING","toNode":"n35","toPin":"hook_copies","_selectable":true},{"id":"c47","fromNode":"n35","fromPin":"qa1_result","fromType":"STRING","toNode":"n36","toPin":"qa1_result","_selectable":true},{"id":"c48","fromNode":"n36","fromPin":"qa2_result","fromType":"STRING","toNode":"n37","toPin":"qa2_result","_selectable":true},{"id":"c49","fromNode":"n37","fromPin":"queue_status","fromType":"STRING","toNode":"n38","toPin":"queue_status","_selectable":true},{"id":"c50","fromNode":"n32","fromPin":"shot_list","fromType":"STORYBOARD","toNode":"n39","toPin":"shot_list","_selectable":true},{"id":"c51","fromNode":"n39","fromPin":"makeup_json","fromType":"STRING","toNode":"n40","toPin":"makeup_json","_selectable":true},{"id":"c52","fromNode":"n33","fromPin":"visual_style","fromType":"STRING","toNode":"n40","toPin":"visual_style","_selectable":true},{"id":"c53","fromNode":"n32","fromPin":"shot_list","fromType":"STORYBOARD","toNode":"n40","toPin":"shot_list","_selectable":true},{"id":"c54","fromNode":"n32","fromPin":"shot_list","fromType":"STORYBOARD","toNode":"n42","toPin":"shot_list","_selectable":true},{"id":"c55","fromNode":"n29","fromPin":"body_copy","fromType":"STRING","toNode":"n44","toPin":"body_copy","_selectable":true},{"id":"c56","fromNode":"n29","fromPin":"tts_script","fromType":"STRING","toNode":"n44","toPin":"script","_selectable":true},{"id":"c57","fromNode":"n29","fromPin":"body_copy","fromType":"STRING","toNode":"n45","toPin":"body_copy","_selectable":true},{"id":"c58","fromNode":"n29","fromPin":"tts_script","fromType":"STRING","toNode":"n45","toPin":"script","_selectable":true},{"id":"c59","fromNode":"n43","fromPin":"ad_videos","fromType":"VIDEO","toNode":"n46","toPin":"ad_videos","_selectable":true},{"id":"c60","fromNode":"n44","fromPin":"tts_audio","fromType":"AUDIO","toNode":"n52","toPin":"tts_audio","_selectable":true},{"id":"c61","fromNode":"n44","fromPin":"tts_timeline","fromType":"STRING","toNode":"n52","toPin":"tts_timeline","_selectable":true},{"id":"c62","fromNode":"n22","fromPin":"emotion_arc","fromType":"STRING","toNode":"n53","toPin":"emotion_arc","_selectable":true},{"id":"c63","fromNode":"n54","fromPin":"concat_video","fromType":"VIDEO","toNode":"n55","toPin":"concat_video","_selectable":true},{"id":"c64","fromNode":"n44","fromPin":"tts_audio","fromType":"AUDIO","toNode":"n55","toPin":"tts_audio","_selectable":true},{"id":"c65","fromNode":"n53","fromPin":"bgm_audio","fromType":"AUDIO","toNode":"n55","toPin":"bgm_audio","_selectable":true},{"id":"c66","fromNode":"n55","fromPin":"final_ad","fromType":"VIDEO","toNode":"n56","toPin":"final_ad","_selectable":true},{"id":"c67","fromNode":"n13","fromPin":"product_image","fromType":"IMAGE","toNode":"n48","toPin":"product_image","_selectable":true},{"id":"c68","fromNode":"n13","fromPin":"product_image","fromType":"IMAGE","toNode":"n49","toPin":"product_image","_selectable":true},{"id":"c69","fromNode":"n13","fromPin":"product_image","fromType":"IMAGE","toNode":"n40","toPin":"product_image","_selectable":true},{"id":"c70","fromNode":"n14","fromPin":"ref_video","fromType":"VIDEO","toNode":"n50","toPin":"ref_video","_selectable":true},{"id":"c71","fromNode":"n14","fromPin":"ref_video","fromType":"VIDEO","toNode":"n49","toPin":"ref_video","_selectable":true},{"id":"c72","fromNode":"n14","fromPin":"ref_video","fromType":"VIDEO","toNode":"n43","toPin":"ref_video","_selectable":true},{"id":"c73","fromNode":"n14","fromPin":"ref_video","fromType":"VIDEO","toNode":"n51","toPin":"ref_video","_selectable":true},{"id":"c74","fromNode":"n48","fromPin":"enhanced_image","fromType":"IMAGE","toNode":"n47","toPin":"enhanced_image","_selectable":true},{"id":"c75","fromNode":"n40","fromPin":"img_prompts","fromType":"PROMPT","toNode":"n47","toPin":"img_prompts","_selectable":true},{"id":"c76","fromNode":"n33","fromPin":"visual_style","fromType":"STRING","toNode":"n47","toPin":"visual_style","_selectable":true},{"id":"c77","fromNode":"n47","fromPin":"refined_images","fromType":"IMAGE","toNode":"n46","toPin":"ad_images","_selectable":true},{"id":"c78","fromNode":"n50","fromPin":"keyframes","fromType":"IMAGE","toNode":"n43","toPin":"keyframes","_selectable":true},{"id":"c79","fromNode":"n42","fromPin":"camera_params","fromType":"STORYBOARD","toNode":"n43","toPin":"camera_params","_selectable":true},{"id":"c80","fromNode":"n49","fromPin":"styled_image","fromType":"IMAGE","toNode":"n43","toPin":"ad_images","_selectable":true},{"id":"c81","fromNode":"n43","fromPin":"ad_videos","fromType":"VIDEO","toNode":"n51","toPin":"ad_videos","_selectable":true},{"id":"c82","fromNode":"n51","fromPin":"styled_videos","fromType":"VIDEO","toNode":"n54","toPin":"styled_videos","_selectable":true},{"id":"c83","fromNode":"n51","fromPin":"styled_videos","fromType":"VIDEO","toNode":"n58","toPin":"styled_videos","_selectable":true},{"id":"c84","fromNode":"n41","fromPin":"ad_images","fromType":"IMAGE","toNode":"n58","toPin":"ad_images","_selectable":true},{"id":"c85","fromNode":"n19","fromPin":"platform_ctx","fromType":"STRING","toNode":"n59","toPin":"platform_ctx","_selectable":true},{"id":"c86","fromNode":"n56","fromPin":"multi_format_pack","fromType":"VIDEO","toNode":"n60","toPin":"final_ad","_selectable":true},{"id":"c87","fromNode":"n16","fromPin":"brand_assets","fromType":"STRING","toNode":"n60","toPin":"brand_assets","_selectable":true},{"id":"c88","fromNode":"n56","fromPin":"multi_format_pack","fromType":"VIDEO","toNode":"n61","toPin":"final_ad","_selectable":true},{"id":"c89","fromNode":"n61","fromPin":"tagged_ad","fromType":"VIDEO","toNode":"n62","toPin":"tagged_ad","_selectable":true},{"id":"c90","fromNode":"n61","fromPin":"qualified_assets","fromType":"VIDEO","toNode":"n62","toPin":"assets","_selectable":true},{"id":"c91","fromNode":"n27","fromPin":"approved_creatives","fromType":"STRING","toNode":"n62","toPin":"approved_creatives","_selectable":true},{"id":"c92","fromNode":"n62","fromPin":"ab_variants","fromType":"STRING","toNode":"n63","toPin":"ab_variants","_selectable":true},{"id":"c93","fromNode":"n18","fromPin":"audience_profile","fromType":"STRING","toNode":"n64","toPin":"audience_profile","_selectable":true},{"id":"c94","fromNode":"n64","fromPin":"audience_config","fromType":"STRING","toNode":"n65","toPin":"audience_config","_selectable":true},{"id":"c95","fromNode":"n62","fromPin":"ab_variants","fromType":"STRING","toNode":"n67","toPin":"ab_variants","_selectable":true},{"id":"c96","fromNode":"n64","fromPin":"audience_config","fromType":"STRING","toNode":"n67","toPin":"audience_config","_selectable":true},{"id":"c97","fromNode":"n67","fromPin":"render_rules","fromType":"STRING","toNode":"n68","toPin":"render_rules","_selectable":true},{"id":"c98","fromNode":"n68","fromPin":"effect_db","fromType":"STRING","toNode":"n69","toPin":"effect_db","_selectable":true},{"id":"c99","fromNode":"n68","fromPin":"effect_db","fromType":"STRING","toNode":"n70","toPin":"effect_db","_selectable":true},{"id":"c100","fromNode":"n68","fromPin":"effect_db","fromType":"STRING","toNode":"n71","toPin":"effect_db","_selectable":true},{"id":"c101","fromNode":"n63","fromPin":"winner_creative","fromType":"STRING","toNode":"n71","toPin":"winner_creative","_selectable":true},{"id":"c102","fromNode":"n38","fromPin":"cost_decision","fromType":"STRING","toNode":"n72","toPin":"cost_decision","_selectable":true},{"id":"c103","fromNode":"n38","fromPin":"cost_record","fromType":"STRING","toNode":"n72","toPin":"cost_data","_selectable":true},{"id":"c104","fromNode":"n68","fromPin":"effect_db","fromType":"STRING","toNode":"n72","toPin":"effect_db","_selectable":true},{"id":"c105","fromNode":"n68","fromPin":"effect_db","fromType":"STRING","toNode":"n72","toPin":"effect_data","_selectable":true},{"id":"c106","fromNode":"n69","fromPin":"fatigue_alert","fromType":"STRING","toNode":"n66","toPin":"fatigue_alert","_selectable":true},{"id":"c107","fromNode":"n52","fromPin":"subtitle_file","fromType":"STRING","toNode":"n55","toPin":"subtitle_file","_selectable":true},{"id":"c108","fromNode":"n45","fromPin":"dh_video","fromType":"VIDEO","toNode":"n54","toPin":"ad_videos","_selectable":true},{"id":"c109","fromNode":"n34","fromPin":"director_prompt","fromType":"PROMPT","toNode":"n41","toPin":"img_prompts","_selectable":true},{"id":"c110","fromNode":"n29","fromPin":"body_copy","fromType":"STRING","toNode":"n52","toPin":"body_copy","_selectable":true},{"id":"c111","fromNode":"n30","fromPin":"cta_copies","fromType":"STRING","toNode":"n57","toPin":"cta_copies","_selectable":true},{"id":"c112","fromNode":"n50","fromPin":"rhythm_data","fromType":"STRING","toNode":"n73","toPin":"text","_selectable":true},{"id":"c113","fromNode":"n33","fromPin":"visual_style","fromType":"STRING","toNode":"n49","toPin":"visual_style","_selectable":true},{"id":"c114","fromNode":"n17","fromPin":"selling_points","fromType":"STRING","toNode":"n22","toPin":"selling_points","_selectable":true},{"id":"c115","fromNode":"n12","fromPin":"historical_data","fromType":"STRING","toNode":"n18","toPin":"history_data","_selectable":true},{"id":"c116","fromNode":"n66","fromPin":"budget_rules","fromType":"STRING","toNode":"n74","toPin":"text","_selectable":true},{"id":"c117","fromNode":"n65","fromPin":"bid_schedule","fromType":"STRING","toNode":"n75","toPin":"text","_selectable":true},{"id":"c118","fromNode":"n70","fromPin":"attribution_report","fromType":"STRING","toNode":"n76","toPin":"text","_selectable":true},{"id":"c119","fromNode":"n71","fromPin":"viral_template","fromType":"STRING","toNode":"n77","toPin":"text","_selectable":true},{"id":"c120","fromNode":"n72","fromPin":"roi_report","fromType":"STRING","toNode":"n78","toPin":"text","_selectable":true},{"id":"c121","fromNode":"n15","fromPin":"brand_image","fromType":"IMAGE","toNode":"n33","toPin":"brand_image","_selectable":true},{"id":"c122","fromNode":"n18","fromPin":"audience_profile","fromType":"STRING","toNode":"n28","toPin":"audience_profile","_selectable":true},{"id":"c123","fromNode":"n65","fromPin":"bid_schedule","fromType":"STRING","toNode":"n66","toPin":"bid_schedule","_selectable":true},{"id":"c124","fromNode":"n41","fromPin":"ad_images","fromType":"IMAGE","toNode":"n47","toPin":"ad_images","_selectable":true},{"id":"c125","fromNode":"n57","fromPin":"keyword_report","fromType":"STRING","toNode":"n79","toPin":"text","_selectable":true},{"id":"c126","fromNode":"n58","fromPin":"visual_report","fromType":"STRING","toNode":"n80","toPin":"text","_selectable":true},{"id":"c127","fromNode":"n59","fromPin":"policy_checklist","fromType":"STRING","toNode":"n81","toPin":"text","_selectable":true},{"id":"c128","fromNode":"n60","fromPin":"brand_consistency","fromType":"STRING","toNode":"n82","toPin":"text","_selectable":true},{"id":"c129","fromNode":"n46","fromPin":"qa3_report","fromType":"STRING","toNode":"n83","toPin":"text","_selectable":true},{"id":"c130","fromNode":"n27","fromPin":"pretest_result","fromType":"STRING","toNode":"n84","toPin":"text","_selectable":true},{"id":"c131","fromNode":"n71","fromPin":"feedback_signals","fromType":"STRING","toNode":"n85","toPin":"text","_selectable":true},{"id":"c201","fromNode":"n28","fromPin":"hook_copies","fromType":"STRING","toNode":"n57","toPin":"hook_copies","_selectable":true},{"id":"c202","fromNode":"n29","fromPin":"body_copy","fromType":"STRING","toNode":"n57","toPin":"body_copy","_selectable":true},{"id":"c203","fromNode":"n31","fromPin":"titles","fromType":"STRING","toNode":"n57","toPin":"titles","_selectable":true}],"transform":{"x":164.39791940946895,"y":401.0300741365985,"scale":0.11698077644923476}};
 
-function loadTemplateData(data) {
+function offerDraft() {
+  let saved;
+  try { saved = drafts.read(); }
+  catch (error) { showDraftError(error); return; }
+  if (!saved) return;
+
+  const dialog = document.getElementById('draft-dialog');
+  const summary = document.getElementById('draft-summary');
+  const restore = document.getElementById('draft-restore');
+  const discard = document.getElementById('draft-discard');
+  const download = document.getElementById('draft-download');
+  dialog.addEventListener('cancel', event => event.preventDefault());
+  let project;
   try {
-    clearCanvas(true);
-    nodeIdCounter = 1; connIdCounter = 1;
-    var nodeList = Array.isArray(data.nodes) ? data.nodes : Object.values(data.nodes || {});
-    nodeList.forEach(function(nd) {
-      var n = createNodeSilent(nd.defKey, nd.x, nd.y, nd.id);
-      if (!n) return;
-      Object.assign(n.paramValues, nd.paramValues || {});
-      n.attachImages = nd.attachImages || [];
-    });
-    var maxN = 0;
-    Object.keys(nodes).forEach(function(id) {
-      var m = id.match(/^n(\d+)$/);
-      if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
-    });
-    if (maxN >= nodeIdCounter) nodeIdCounter = maxN + 1;
-    (data.connections || []).forEach(function(c) {
-      var fromSock = nodes[c.fromNode] && nodes[c.fromNode].outputs[c.fromPin];
-      var toSock   = nodes[c.toNode] && nodes[c.toNode].inputs[c.toPin];
-      if (!fromSock || !toSock) return;
-      var resolvedType = c.fromType || fromSock.dataset.type || toSock.dataset.type || 'ANY';
-      var conn = Object.assign({}, c, { fromType: resolvedType });
-      connections.push(conn);
-      renderConnection(conn);
-      updatePinSocket(c.fromNode, c.fromPin, 'out', true);
-      updatePinSocket(c.toNode,   c.toPin,   'in',  true);
-    });
-    var maxC = 0;
-    connections.forEach(function(c) {
-      var m = String(c.id).match(/^c(\d+)$/);
-      if (m) maxC = Math.max(maxC, parseInt(m[1], 10));
-    });
-    if (maxC >= connIdCounter) connIdCounter = maxC + 1;
-    if (data.transform) { Object.assign(canvasTransform, data.transform); applyTransform(); drawGrid(); }
-    updateStatusBar();
-    return true;
-  } catch(e) { console.error('loadTemplateData error:', e); return false; }
+    project = WorkbenchProject.normalize(JSON.parse(saved.raw), NODE_DEFS);
+    summary.textContent = '上次编辑的画布有 ' + project.nodes.length + ' 个节点、' +
+      project.connections.length + ' 条连线。放弃后将打开默认模板。';
+  } catch {
+    summary.textContent = '草稿格式有误，无法恢复。可先下载原文件，再放弃草稿。';
+    restore.hidden = true;
+  }
+  if (saved.legacy !== null) {
+    const legacy = document.createElement('button');
+    legacy.textContent = '下载旧版草稿';
+    legacy.onclick = () => downloadProject(saved.legacy, 'legacy');
+    discard.textContent = '放弃两份草稿';
+    discard.before(legacy);
+  }
+  download.hidden = !!project;
+  download.onclick = () => downloadProject(saved.raw, 'draft');
+  function finish() {
+    dialog.close();
+    dialog.remove();
+  }
+  discard.onclick = () => {
+    try { drafts.discard(); finish(); }
+    catch { summary.textContent = '草稿已变更或无法删除。请刷新后重试。'; }
+  };
+  restore.onclick = () => {
+    try {
+      restoreSnapshot(project);
+      projectSession.reset();
+      finish();
+      toast('已恢复本地草稿', 'success');
+    } catch {
+      summary.textContent = '草稿渲染失败，原文件已保留，可先下载备份。';
+      download.hidden = false;
+    }
+  };
+  dialog.showModal();
 }
 
-// 每次打开都加载默认模板
-try { localStorage.removeItem(LS_KEY); } catch(e) {}
-setTimeout(function() {
-  loadTemplateData(DEFAULT_TEMPLATE);
-  requestAnimationFrame(function() {
-    requestAnimationFrame(function() {
-      fitView();
-      undoStack.push(snapshotState());
-    });
-  });
-}, 80);
+restoreSnapshot(WorkbenchProject.normalize(DEFAULT_TEMPLATE, NODE_DEFS), true);
+projectSession.reset();
+offerDraft();
 
 // 安全兜底：window.load 后确保 canvas-bg 以正确尺寸重绘
 // （修复部分浏览器首帧 clientWidth/Height 未稳定时 drawGrid 尺寸错误导致的半屏问题）
@@ -10469,8 +10208,13 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
   document.getElementById('gc-run').addEventListener('click',function(){document.getElementById('btn-run').click();});
   document.getElementById('btn-run').addEventListener('click',function(){hideGuide();if(active)focus(null);},true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&active)focus(null);});
-  /* 模板在 80ms 后载入；执行完成会新增结果节点，计数跟着刷新 */
-  var tries=0;(function wait(){if(Object.keys(nodes).length||tries++>40)render();else setTimeout(wait,100);})();
+  document.addEventListener('workbench:replace', function() {
+    active = null;
+    note.classList.remove('show');
+    wrap.classList.remove('stage-focus');
+    render();
+  });
+  render();
   var lastDisplay=-1;
   setInterval(function(){var c=nodesOf('display').length;if(c!==lastDisplay){lastDisplay=c;render();}},1500);
 })();
@@ -10587,7 +10331,7 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;list.forEach(function(n){x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+(n.el.offsetWidth||300));y1=Math.max(y1,n.y+(n.el.offsetHeight||200));});
     var s=Math.max(.14,Math.min(maxS||.6,uw/Math.max(1,x1-x0),uh/Math.max(1,y1-y0)));
     var A={x:canvasTransform.x,y:canvasTransform.y,s:canvasTransform.scale},B={s:s,x:lp+uw/2-((x0+x1)/2)*s,y:top+uh/2-((y0+y1)/2)*s},t0=performance.now();
-    (function step(){var k=Math.min(1,(performance.now()-t0)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;canvasTransform.scale=A.s+(B.s-A.s)*e;canvasTransform.x=A.x+(B.x-A.x)*e;canvasTransform.y=A.y+(B.y-A.y)*e;applyTransform();if(k<1)requestAnimationFrame(step);else drawGrid();})();}
+    var framedCanvas=canvasTransform;(function step(){if(framedCanvas!==canvasTransform)return;var k=Math.min(1,(performance.now()-t0)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;canvasTransform.scale=A.s+(B.s-A.s)*e;canvasTransform.x=A.x+(B.x-A.x)*e;canvasTransform.y=A.y+(B.y-A.y)*e;applyTransform();if(k<1)requestAnimationFrame(step);else drawGrid();})();}
   function hot(cat,extra){Object.keys(nodes).forEach(function(id){var n=nodes[id];if(n&&n.el)n.el.classList.toggle('v2-hot',!cat||n.def.cat===cat||(extra&&extra.indexOf(id)>=0));});}
   function neighbors(id){var s={};connections.forEach(function(c){if(c.toNode===id)s[c.fromNode]=1;if(c.fromNode===id)s[c.toNode]=1;});return Object.keys(s).map(function(k){return nodes[k];}).filter(function(n){return n&&n.el;});}
   /* ── ③ 闸门 ── */
@@ -10631,7 +10375,7 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     var right=Object.keys(V2.gate).filter(function(k){return V2.gate[k].good===2;}).length;V2.right=right;
     var cur=document.getElementById('exec-current-desc');if(cur)cur.textContent='你拍了 3 次板，'+right+' 次和老练投手的选择一致。'+(right===3?'这就是这套系统要的那个人。':'画布上标红的节点，是被你放过去的问题。');
     toast('完整流程完成 · 你拍板 3 次，'+right+' 次判断到位','success',4200);
-    setTimeout(function(){if(!V2.on)showWall(right);},2800);}
+    var finishedCanvas=canvasTransform;setTimeout(function(){if(canvasTransform===finishedCanvas&&!V2.on)showWall(right);},2800);}
   /* 原「全量执行」「运行完整流程」都走新流程 */
   var oldRun=document.getElementById('btn-run'),nb=oldRun.cloneNode(true);oldRun.replaceWith(nb);var RUN_HTML=nb.innerHTML;
   function runBtn(on){nb.innerHTML=on?'<span>■</span>&nbsp;停止运行':RUN_HTML;nb.classList.toggle('running',!!on);nb.title=on?'停止当前流程':'';}
@@ -10652,6 +10396,18 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     trEl.hidden=false;trEl.querySelector('#tr-x').addEventListener('click',function(){showWall();});}
   function untrace(){wrap.classList.remove('v2-trace');trEl.hidden=true;Object.keys(nodes).forEach(function(id){var n=nodes[id];if(n&&n.el)n.el.classList.remove('v2-path');});document.querySelectorAll('.conn-path.v2-path').forEach(function(p){p.classList.remove('v2-path');});}
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!trEl.hidden)untrace();});
+  document.addEventListener('workbench:replace', function() {
+    stopV2(true);
+    untrace();
+    hideWall();
+    document.getElementById('execution-inspector').classList.remove('open');
+    // 还原已存在的演示素材及其位置，不创建用户删除的输出节点。
+    if (Object.keys(nodes).some(id => id.startsWith('out-'))) {
+      _renderCreativeAssetOutputs(true);
+      (V2.mounts || []).forEach(mount => mount());
+      updateAllConnections();
+    }
+  });
   if(/[?&]canvas/.test(location.search))hideWall();
   /* 打开后 5 秒自动进入画布；期间在交付墙上点、滚、按键就取消倒计时 */
   else (function(){var btn=$('#dw-canvas'),base=btn.textContent,left=5,timer=null;

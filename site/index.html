@@ -6,11 +6,6 @@
 <meta property="og:url" content="https://joooooos.github.io/site/">
 <meta property="og:image" content="https://joooooos.github.io/site/assets/icons/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-
-
-
-
-
 <meta charset="utf-8">
 <meta name="author" content="joooooos&amp;Claude">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -27,7 +22,7 @@ if (window.formaLite) {
   else if (paperQuery.get("from") === "studio") document.documentElement.classList.add("pl-arrive");
 }
 </script>
-<link rel="preload" as="script" href="bundle.js?v=076376068222" fetchpriority="high">
+<link id="paperBundle" rel="preload" as="script" href="bundle.js?v=096a040d6d7f" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/sucai.woff2" crossorigin media="(min-width: 760px) and (pointer: fine)">
 <title>Forma · 郭江硕 · AI 产品经理</title>
 <link rel="icon" href="favicon.ico?v=50" sizes="32x32">
@@ -1127,13 +1122,13 @@ html.pl-arrive{background:#F5EDE4}html.pl-arrive body>*:not(.pl-c){visibility:hi
   </div>
 </div>
 <script>
-/* LOADER.ready()：main.js 开场闸门过了就来要「开幕」，等纸撕开那一刻才放行。
+/* 首帧画好才给最后一级台阶放行。纸撕开后主循环再继续。
  * 每次进来都摆一遍台阶；摆法按访问次数在五种之间轮换（localStorage forma.ldn）。
  * 自动化测试（webdriver）、从详情页返回（#back）、?s 直接跳过；?ld 强制播放，?ld=3 指定第 3 种摆法。 */
 window.LOADER = (() => {
   const el = document.getElementById("ld"), Q = new URLSearchParams(location.search);
   const skip = !Element.prototype.animate || window.formaReduce || (!Q.has("ld") && (window.formaLite || navigator.webdriver || location.hash === "#back" || Q.has("s") || history.state?.paperReturn));
-  if (skip) { el.remove(); return { ready: () => Promise.resolve() }; }
+  if (skip) { el.remove(); return { presented: () => Promise.resolve() }; }
   /* 开场还没撕开之前，滚轮 / 触屏 / 方向键都不让页面在底下偷偷滚走；刷新永远从头开始 */
   try { history.scrollRestoration = "manual"; } catch (e) {}
   scrollTo(0, 0);
@@ -1151,7 +1146,7 @@ window.LOADER = (() => {
   const pts = []; for (let i = 0, k = 26; i <= k; i++) pts.push([(i / k) * 100, 50 + (i % 2 ? 1.6 : -1.4) + Math.sin(i * 1.7) * 1.3]);
   el.querySelector(".ld-a").style.clipPath = `polygon(0 0,100% 0,${pts.slice().reverse().map(([x, y]) => `${x}% ${y}%`).join(",")})`;
   el.querySelector(".ld-b").style.clipPath = `polygon(${pts.map(([x, y]) => `${x}% ${y}%`).join(",")},100% 100%,0 100%)`;
-  let done = 0, shown = 0, shownN = 0, release = null, mainReady = false, hurry = false, closing = false;
+  let done = 0, shown = 0, shownN = 0, release, revealTimer, mainReady = false, hurry = false, closing = false;
   const gate = new Promise((r) => (release = r));
   const hit = () => { done++; };
   const fonts = document.fonts && document.fonts.load ? [document.fonts.load('400 40px "Sucai Shehui"'), Promise.all([document.fonts.load('500 20px "Caveat"'), document.fonts.load('400 20px "Fira Code"')])] : [Promise.resolve(), Promise.resolve()];
@@ -1206,7 +1201,7 @@ window.LOADER = (() => {
     if (shown < target && (hurry || now - lastDrop >= 160)) { const k = shown; strips[k].classList.add("on"); setTimeout(() => { ready[k] = 1; pump(); }, hurry || RM ? 40 : Math.min(LAND, 360)); shown++; lastDrop = now; }
     shownN += (((landed + 1) / 5) * 100 - shownN) * (hurry ? 0.5 : 0.25); num.textContent = String(Math.round(landed === 4 && shownN > 97 ? 100 : shownN)).padStart(3, "0");
     if (landed === 4 && !hopping && !closing && (hurry || now - lastLand > 420)) return close();
-    if (now - t0 > 6000 && !closing) return close();
+    if (mainReady && now - t0 > 6000) return close();
     requestAnimationFrame(tick);
   }
   /* 收场：句号从最后一级台面跳出去、往下掉出画面，纸条被抽走，纸从中间撕开 */
@@ -1217,13 +1212,22 @@ window.LOADER = (() => {
     dotB.classList.add("air");
     if (pos) dot.animate([{ transform: tr(from) }, { transform: tr([W * 1.02, from[1] - 34]), offset: 0.3, easing: "cubic-bezier(.3,0,1,1)" }, { transform: tr([W * 1.1, innerHeight]) }], { duration: RM ? 0 : hurry ? 260 : 620, easing: "cubic-bezier(0,0,.4,1)", fill: "forwards" });
     setTimeout(() => el.classList.add("go"), hurry ? 60 : 240);
-    setTimeout(() => { el.classList.add("out"); scrollTo(0, 0); unhold(); release(); }, hurry ? 220 : 600);
+    setTimeout(() => { el.classList.add("out"); clearTimeout(revealTimer); unhold(); release(); }, hurry ? 220 : 600);
     setTimeout(() => el.remove(), hurry ? 1100 : 1540);
   }
   for (const ev of ["pointerdown", "wheel", "keydown", "touchstart"]) addEventListener(ev, () => { hurry = true; }, { once: true, passive: true });
   addEventListener("pointerdown", () => { if (closing) return; dotB.classList.add("air"); dotB.animate([{ transform: "translateY(0)" }, { transform: "translateY(-16px) scale(1.12)" }, { transform: "none" }], { duration: 300, easing: "ease-out" }); (window.__ngq = window.__ngq || []).push("hurry"); }, { once: true, passive: true });
   requestAnimationFrame(tick);
-  return { ready: () => { mainReady = true; return gate; }, cancel: () => { closing = true; unhold(); el.remove(); release(); }, variant: v };
+  function cancel() { closing = true; clearTimeout(revealTimer); unhold(); el.remove(); release(); }
+  return {
+    presented() {
+      mainReady = true;
+      // The page has drawn. A stalled animation must still release the input lock.
+      revealTimer = setTimeout(cancel, 7000);
+      return gate;
+    },
+    cancel, variant: v
+  };
 })();
 </script>
 <header class="nav"><a class="brand" href="#" id="brand" aria-label="Forma：郭江硕 · AI 产品经理，回到首屏"><span class="bw" aria-hidden="true"><b style="--i:0">F</b><span class="bf" id="brandDot"><s><i></i><i></i><u></u></s></span><b style="--i:2">r</b><b style="--i:3">m</b><b style="--i:4">a</b></span><small><b>郭江硕</b>AI 产品经理</small></a><nav id="navL"><button type="button" class="q30" id="q30"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path class="h" d="M6 6V3"/></svg>30 秒版</button><a href="#" data-go="works" data-k="works">作品</a><a href="#encore" data-k="encore">加映</a><a href="https://joooooos.github.io/notes/">手记</a><a href="#contact" data-k="contact">写信</a><a href="../index.html?from=site" class="studio-link" id="studioLink" title="回到 3D 工作室">工作室<i> ↗</i></a><i class="nav-dot" aria-hidden="true"></i></nav></header>
@@ -1343,6 +1347,8 @@ function back(e,h){e.preventDefault();d.classList.add("go");if(Wq)h=h+(h.indexOf
 /* 下载期间直接向下读，永远不把目录盖在正在播放的首屏上。 */
 .paper-preview #hero{height:100vh;height:100dvh}
 .paper-preview main>#hero~*,.paper-preview #navL>:not(#studioLink),.paper-preview #stat,.paper-preview .auto,.paper-preview .pace{display:none!important}
+.paper-failed body>:not(.nav,main,#studioDoor,#scrollHelp,style,script),.paper-failed:not(.paper-lite) main{display:none!important}
+.paper-failed:not(.paper-lite) #scrollHelp{padding-top:max(80px,12vh)}
 #scrollHelp{padding:4vh var(--pad) 12vh;color:#141312;background:#fff8ee;font:16px/1.6 system-ui,sans-serif}
 #scrollHelp a:not([hidden]){display:block;padding:22px 0;border-top:1px dashed #14131255;text-decoration:none;font-weight:700}
 #scrollHelp small{display:block;margin-top:5px;font-weight:400;color:#645347}
@@ -1366,47 +1372,91 @@ function previewPaper() {
   document.documentElement.classList.add("paper-preview");
   scrollHelpPanel.hidden = false;
 }
-if (document.documentElement.classList.contains("paper-first")) previewPaper();
-let paperReady = false;
-window.scrollFallback = function () {
-  if (window.LOADER && LOADER.cancel) LOADER.cancel();
-  document.documentElement.classList.remove("pl-arrive", "film-in", "film-back", "pl-fold");
-  const loader = document.getElementById("ld"); if (loader) loader.remove();
-  previewPaper(); paperNotice.textContent = "动画暂时没能加载，下面的作品仍可阅读。";
-  paperResume.hidden = false;
-};
-window.preparePaper = async function (restoring) {
-  // 已经开始看纸页就不改变读者的位置；回到首屏时再接回动画。
-  if (!restoring && !scrollHelpPanel.hidden && scrollY > innerHeight * 0.3) {
-    paperNotice.textContent = "动画已就绪，回到页首即可继续。";
-    paperResume.hidden = false; paperResume.textContent = "回到动画 ↑"; paperResume.href = "#hero";
-    await new Promise(resolve => {
-      function resume() { if (scrollY <= 2) { removeEventListener("scroll", resume); resolve(); } }
-      addEventListener("scroll", resume, {passive:true});
-    });
+window.paperEntry = (() => {
+  const root = document.documentElement;
+  let phase = "loading", watchdog, resumeReading;
+  if (root.classList.contains("paper-first")) previewPaper();
+
+  function watch() {
+    clearTimeout(watchdog);
+    if (!document.hidden && (phase === "loading" || phase === "starting"))
+      watchdog = setTimeout(fail, 12000);
   }
-  scrollHelpPanel.hidden = true; document.documentElement.classList.remove("paper-preview");
-};
-window.scrollStarted = function () {
-  paperReady = true;
-  document.documentElement.classList.remove("paper-first");
-  if (performance.mark) performance.mark("paper-frame");
-};
+  function fail() {
+    if (phase === "failed") return;
+    phase = "failed";
+    clearTimeout(watchdog);
+    document.removeEventListener("visibilitychange", watch);
+    resumeReading?.();
+    window.LOADER?.cancel?.();
+    root.classList.remove("pl-arrive", "film-in", "film-back", "pl-fold");
+    root.classList.add("paper-failed");
+    const reveal = scrollHelpPanel.hidden;
+    if (reveal) paperNotice.after(paperResume);
+    previewPaper();
+    scrollHelpPanel.inert = false;
+    paperNotice.textContent = "动画暂时没能加载，下面的作品仍可阅读。";
+    paperResume.textContent = "重试动画 ↑";
+    paperResume.href = location.href;
+    paperResume.onclick = event => { event.preventDefault(); location.reload(); };
+    paperResume.hidden = false;
+    dispatchEvent(new Event("forma:paper-failed"));
+    if (reveal) paperResume.focus();
+  }
+  document.addEventListener("visibilitychange", watch);
+  watch();
+  return {
+    get failed() { return phase === "failed"; },
+    get started() { return phase !== "loading"; },
+    begin() {
+      if (phase !== "loading") return false;
+      phase = "starting"; watch();
+      return true;
+    },
+    async waitForReader(restoring) {
+      if (restoring || scrollHelpPanel.hidden || scrollY <= innerHeight * 0.3) return;
+      phase = "reading"; watch();
+      paperNotice.textContent = "动画已就绪，回到页首即可继续。";
+      paperResume.hidden = false; paperResume.textContent = "回到动画 ↑"; paperResume.href = "#hero";
+      await new Promise(resolve => {
+        resumeReading = () => {
+          if (scrollY > 2 && phase !== "failed") return;
+          removeEventListener("scroll", resumeReading);
+          resumeReading = null;
+          resolve();
+        };
+        addEventListener("scroll", resumeReading, {passive:true});
+      });
+      if (phase !== "failed") { phase = "starting"; watch(); }
+    },
+    beginFrame() {
+      if (phase !== "starting") return false;
+      scrollHelpPanel.hidden = true;
+      root.classList.remove("paper-preview");
+      return true;
+    },
+    presented() {
+      phase = "running";
+      clearTimeout(watchdog);
+      document.removeEventListener("visibilitychange", watch);
+      root.classList.remove("paper-first");
+      performance.mark?.("paper-frame");
+      return window.LOADER.presented();
+    },
+    fail
+  };
+})();
 window.loadContact = function () {
   if (document.getElementById("contactIslandCSS")) return;
   const css = document.createElement("link"); css.id = "contactIslandCSS"; css.rel = "stylesheet"; css.href = "island/contact-island.css?v=55";
   css.onload = () => { const js = document.createElement("script"); js.src = "island/contact-island.js?v=55"; document.body.append(js); };
   document.head.append(css);
 };
-for (const src of ["bundle.js?v=076376068222"]) {
-  if (!src) continue;
-  const script = document.createElement("script"); script.async = false; script.src = src;
-  if (src.startsWith("bundle.js")) {
-    script.onerror = window.scrollFallback;
-    script.onload = () => { if (!window.paperBooting && !paperReady) window.scrollFallback(); };
-  }
-  document.body.append(script);
-}
+const paperScript = document.createElement("script");
+paperScript.src = document.getElementById("paperBundle").href;
+paperScript.onerror = paperEntry.fail;
+paperScript.onload = () => { if (!paperEntry.started) paperEntry.fail(); };
+document.body.append(paperScript);
 </script>
 <!-- bundle.js 由 build.mjs 拼出来：node build.mjs -->
 </body>

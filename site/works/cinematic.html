@@ -7957,9 +7957,9 @@ function secCheck() {
   const C = DB.验收清单;
   const list = (name, arr) => `<div><h3 class="sub" style="margin-top:0">${name}</h3>
     ${arr.map((x, i) => `<label class="ck"><input type="checkbox" data-k="${name}-${i}"><span class="d">${esc(x.维度)}</span><span>${esc(x.检查项)}</span></label>`).join('')}</div>`;
-  return section('check', '11', '验收清单', esc(C.说明) + ' 勾选状态会保存在本机浏览器。', `
+  return section('check', '11', '验收清单', esc(C.说明) + ' 浏览器允许时会记住勾选。', `
     <div class="checks">${list('单镜验收', C.单镜验收)}${list('全片验收', C.全片验收)}</div>
-    <div class="progress" id="ckProg"></div> <button class="btn" id="ckReset" style="margin-top:10px">清空勾选</button>`);
+    <div class="progress" id="ckProg" role="status"></div> <button class="btn" id="ckReset" style="margin-top:10px">清空勾选</button>`);
 }
 
 /* ---------- 10 示范分镜 ---------- */
@@ -8055,19 +8055,53 @@ $('#glossQ').addEventListener('input', e => {
   $$('.gl').forEach(g => g.style.display = !q || g.textContent.toLowerCase().includes(q) ? '' : 'none');
 });
 
-const CK_KEY = 'cine-kb-checks';
-const ckState = JSON.parse(localStorage.getItem(CK_KEY) || '{}');
-function ckUpdate() {
-  const all = $$('.ck input'), done = all.filter(x => x.checked);
-  all.forEach(x => x.closest('.ck').classList.toggle('done', x.checked));
-  $('#ckProg').textContent = `已完成 ${done.length} / ${all.length}`;
+function initChecklist() {
+  const key = 'cine-kb-checks';
+  const inputs = $$('.ck input'), progress = $('#ckProg');
+  let raw, saved = {}, canSave = true;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    canSave = false;
+  }
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+    } catch {}
+  }
+
+  const update = () => {
+    const checked = inputs.filter(x => x.checked);
+    inputs.forEach(x => x.closest('.ck').classList.toggle('done', x.checked));
+    const note = canSave ? '' : ' · 当前勾选仅在本页保留';
+    progress.textContent = `已完成 ${checked.length} / ${inputs.length}${note}`;
+  };
+  const save = () => {
+    try {
+      const checked = inputs.filter(x => x.checked);
+      if (checked.length) {
+        localStorage.setItem(key, JSON.stringify(Object.fromEntries(checked.map(x => [x.dataset.k, true]))));
+      } else {
+        localStorage.removeItem(key);
+      }
+      canSave = true;
+    } catch {
+      canSave = false;
+    }
+    update();
+  };
+  inputs.forEach(x => {
+    x.checked = saved[x.dataset.k] === true;
+    x.addEventListener('change', save);
+  });
+  $('#ckReset').addEventListener('click', () => {
+    inputs.forEach(x => x.checked = false);
+    save();
+  });
+  update();
 }
-$$('.ck input').forEach(x => {
-  x.checked = !!ckState[x.dataset.k];
-  x.addEventListener('change', () => { ckState[x.dataset.k] = x.checked; localStorage.setItem(CK_KEY, JSON.stringify(ckState)); ckUpdate(); });
-});
-$('#ckReset').addEventListener('click', () => { $$('.ck input').forEach(x => x.checked = false); localStorage.removeItem(CK_KEY); for (const k in ckState) delete ckState[k]; ckUpdate(); });
-ckUpdate();
+initChecklist();
 
 
 
