@@ -850,10 +850,9 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg-deep)
      CSS pointer-events 子元素可覆盖父级，连线点击仍正常。 */
   pointer-events:none; z-index:10;
 }
-/* canvas-nodes 保持默认（pointer-events:auto），节点可正常交互；
-   容器空白区域的 mousedown 由下方 JS 守卫的白名单补丁处理。
-   cursor:inherit 确保空白区显示 grab，节点自身 cursor 不受影响 */
-#canvas-nodes { position:absolute; inset:0; z-index:20; cursor:inherit; }
+/* 空白处穿透到 SVG 的连线点击区，节点本身仍接收指针。 */
+#canvas-nodes { position:absolute; inset:0; z-index:20; cursor:inherit; pointer-events:none; }
+#canvas-nodes > .node { pointer-events:auto; }
 #canvas-bg { position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; }
 
 /* Grid */
@@ -1581,14 +1580,14 @@ html:not(.dark) .tpl-topo-hint { background:rgba(148,163,184,.08); color:rgba(10
  * ======================================================= */
 /* ===== CONNECTIONS ===== */
 .conn-path {
-  fill:none; stroke-width:1.5; pointer-events:stroke; cursor:pointer;
+  fill:none; stroke-width:1.5; pointer-events:none;
   opacity:0.7;
   transition:stroke-width .1s, opacity .1s;
 }
-.conn-path:hover { stroke-width:2.5; opacity:0.9; }
+.conn-hit:hover + .conn-path { stroke-width:2.5; opacity:0.9; }
 .conn-path.selected { stroke-width:2.5; opacity:1; stroke-dasharray:none; filter:drop-shadow(0 0 3px var(--conn-color,#94a3b8)); }
 .dark .conn-path { opacity:0.38; }
-.dark .conn-path:hover { opacity:0.75; }
+.dark .conn-hit:hover + .conn-path { opacity:0.75; }
 .conn-path.animated { stroke-dasharray:6 3; animation:flow 1s linear infinite; }
 .conn-path.conn-highlight { stroke-width:3; opacity:1; filter:drop-shadow(0 0 4px var(--conn-color,#94a3b8)); }
 .dark .conn-path.conn-highlight { opacity:0.9; }
@@ -5263,7 +5262,8 @@ function canvasToScreen(cx, cy) {
     y: cy * canvasTransform.scale + canvasTransform.y,
   };
 }
-function applyTransform() {
+let panelFrame = 0;
+function applyTransform(reconnect = false) {
   var t = `translate(${canvasTransform.x}px,${canvasTransform.y}px) scale(${canvasTransform.scale})`;
   // 节点层与 SVG 连线层施加完全相同的 transform，统一世界坐标系：
   // path d 值使用世界坐标（节点的 node.x / node.y），
@@ -5272,12 +5272,17 @@ function applyTransform() {
   $nodes.style.transformOrigin = '0 0';
   $svg.style.transform = t;
   $svg.style.transformOrigin = '0 0';
-  updateAllConnections();
+  // 视口变换不会改变世界坐标。只在提交新图或端口布局改变时重算路径。
+  if (reconnect === true) updateAllConnections();
   updateMinimap();
-  $zoomLbl.textContent = Math.round(canvasTransform.scale * 100) + '%';
+  const zoom = Math.round(canvasTransform.scale * 100) + '%';
+  if ($zoomLbl.textContent !== zoom) $zoomLbl.textContent = zoom;
   // Re-position the floating panel after transform (pan/zoom)
-  if (activePanelNodeId && nodes[activePanelNodeId]) {
-    requestAnimationFrame(() => positionNodePanel(nodes[activePanelNodeId]));
+  if (activePanelNodeId && !panelFrame) {
+    panelFrame = requestAnimationFrame(() => {
+      panelFrame = 0;
+      if (activePanelNodeId && nodes[activePanelNodeId]) positionNodePanel(nodes[activePanelNodeId]);
+    });
   }
 }
 
@@ -5285,8 +5290,9 @@ function applyTransform() {
 /* 绘制点阵背景 —— 自适应缩放，保持视觉密度恒定 */
 function drawGrid() {
   const cvs = $bgCanvas;
-  cvs.width  = $wrap.clientWidth;
-  cvs.height = $wrap.clientHeight;
+  const w = $wrap.clientWidth, h = $wrap.clientHeight;
+  if (cvs.width !== w) cvs.width = w;
+  if (cvs.height !== h) cvs.height = h;
   const ctx = cvs.getContext('2d');
   ctx.clearRect(0, 0, cvs.width, cvs.height);
   const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim() || '#111118';
@@ -5316,13 +5322,14 @@ function drawGrid() {
     ctx.fillStyle = 'rgba(148,163,184,0.3)';
   }
 
+  ctx.beginPath();
   for (let x = offsetX; x < cvs.width + spacing; x += spacing) {
     for (let y = offsetY; y < cvs.height + spacing; y += spacing) {
-      ctx.beginPath();
+      ctx.moveTo(x + dotR, y);
       ctx.arc(x, y, dotR, 0, Math.PI * 2);
-      ctx.fill();
     }
   }
+  ctx.fill();
 }
 
 /* ===== NODE CREATION ===== */
@@ -5337,6 +5344,7 @@ function buildNode({ id, defKey, x, y, paramValues = {}, attachImages = [], runt
   };
   initNodeStore(node, runtimeInputs);
   renderNode(node, parent);
+  if (parent === $nodes) watchNode(node.el);
   if (def.displayType === 'text' && typeof node.paramValues.content === 'string') {
     updateTextPreview(node, node.paramValues.content);
   }
@@ -5854,7 +5862,7 @@ function startNodeDrag(e, node) {
       n.el.style.left = n.x + 'px';
       n.el.style.top  = n.y + 'px';
     });
-    updateAllConnections();
+    updateAllConnections(selectedNodes);
     updateMinimap();
     if (activePanelNodeId && selectedNodes.has(activePanelNodeId)) {
       positionNodePanel(nodes[activePanelNodeId]);
@@ -5969,6 +5977,7 @@ function deleteNode(id) {
       updatePinSocket(edge.fromNode, edge.fromPin, 'out', false);
     }
   }
+  nodeResize?.unobserve(node.el);
   node.el.remove();
   delete nodes[id];
   if (downstream.size) refreshFlowStores(nodes, connections, downstream);
@@ -6194,7 +6203,6 @@ function renderConnection(conn, parent = $connGrp) {
   path.className.baseVal = 'conn-path';
   path.style.stroke = color;
   path.style.setProperty('--conn-color', color);
-  path.addEventListener('contextmenu', e => { e.preventDefault(); showConnContextMenu(e, conn); });
 
   /* ── 透明加粗 Hit-Area（阶段三：物理层点击热区）────────────────────
      strokeWidth:18 / strokeOpacity:0 / pointer-events:visibleStroke
@@ -6225,33 +6233,70 @@ function renderConnection(conn, parent = $connGrp) {
   });
 }
 
-function updateConnection(conn) {
+// 字体、媒体或输出内容让节点变大时，只更新受影响的端口。
+const nodeSizes = new WeakMap();
+function sizeChanged(el) {
+  const size = el.offsetWidth + ':' + el.offsetHeight;
+  if (nodeSizes.get(el) === size) return false;
+  nodeSizes.set(el, size);
+  return true;
+}
+const nodeResize = window.ResizeObserver && new ResizeObserver(entries => {
+  const changed = new Set();
+  for (const { target } of entries) {
+    const id = target.id.slice(5);
+    if (nodes[id]?.el === target && sizeChanged(target)) changed.add(id);
+  }
+  if (changed.size) { updateAllConnections(changed); updateMinimap(); }
+});
+function watchNode(el) {
+  if (!nodeResize) return;
+  sizeChanged(el);
+  nodeResize.observe(el);
+}
+document.addEventListener('workbench:replace', () => {
+  nodeResize?.disconnect();
+  for (const node of Object.values(nodes)) watchNode(node.el);
+});
+
+function connectionGeometry(conn, wrapRect) {
   const el = document.getElementById(conn.id); if (!el) return;
   const fromNode = nodes[conn.fromNode]; const toNode = nodes[conn.toNode];
   if (!fromNode || !toNode) return;
   const fromSock = fromNode.outputs[conn.fromPin];
   const toSock   = toNode.inputs[conn.toPin];
   if (!fromSock || !toSock) return;
-  const p1 = getPinScreenPos(fromSock);
-  const p2 = getPinScreenPos(toSock);
-  const d  = bezierPath(p1, p2);
-  el.setAttribute('d', d);
-  /* 同步 hit-area path */
-  const hitEl = $connGrp.querySelector(`.conn-hit[data-conn-id="${conn.id}"]`);
-  if (hitEl) hitEl.setAttribute('d', d);
+  return { el, d: bezierPath(getPinScreenPos(fromSock, wrapRect), getPinScreenPos(toSock, wrapRect)) };
 }
 
-function updateAllConnections() {
-  connections.forEach(updateConnection);
+function paintConnection({ el, d }) {
+  if (el.getAttribute('d') !== d) el.setAttribute('d', d);
+  // renderConnection 始终成对插入点击区和可见路径。
+  const hit = el.previousElementSibling;
+  if (hit?.dataset.connId === el.id && hit.getAttribute('d') !== d) hit.setAttribute('d', d);
 }
 
-function getPinScreenPos(sock) {
+function updateConnection(conn) {
+  const item = connectionGeometry(conn, $wrap.getBoundingClientRect());
+  if (item) paintConnection(item);
+}
+
+function updateAllConnections(moved) {
+  const rect = $wrap.getBoundingClientRect(), paths = [];
+  for (const conn of connections) {
+    if (moved && !moved.has(conn.fromNode) && !moved.has(conn.toNode)) continue;
+    const item = connectionGeometry(conn, rect);
+    if (item) paths.push(item);
+  }
+  paths.forEach(paintConnection);
+}
+
+function getPinScreenPos(sock, wrapRect = $wrap.getBoundingClientRect()) {
   // SVG 与 $nodes 共享相同 transform（统一世界坐标系），
   // path d 值必须使用世界坐标。
   // 通过 getBoundingClientRect 获取屏幕坐标后，逆变换回世界坐标：
   //   worldX = (screenX - panX) / scale
   const rect     = sock.getBoundingClientRect();
-  const wrapRect = $wrap.getBoundingClientRect();
   const screenX  = rect.left + rect.width  / 2 - wrapRect.left;
   const screenY  = rect.top  + rect.height / 2 - wrapRect.top;
   return {
@@ -6567,19 +6612,81 @@ function fmtTime(sec) {
 })();
 
 /* ===== CANVAS PAN & ZOOM ===== */
-$wrap.addEventListener('wheel', e => {
-  e.preventDefault();
-  const rect = $wrap.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-  const delta = e.deltaY < 0 ? 1.12 : 1/1.12;
-  const newScale = clamp(canvasTransform.scale * delta, .1, 3);
-  canvasTransform.x = mx - (mx - canvasTransform.x) * (newScale / canvasTransform.scale);
-  canvasTransform.y = my - (my - canvasTransform.y) * (newScale / canvasTransform.scale);
-  canvasTransform.scale = newScale;
+// 视图只有一个驱动源。手动操作优先，上一段惯性和演示镜头停止写入坐标。
+let motionId = 0, gridFrame = 0;
+function stopCamera() {
+  cancelAnimationFrame(motionId);
+  motionId = 0;
+}
+function moveViewport() {
   applyTransform();
-  drawGrid();
+  if (!gridFrame) gridFrame = requestAnimationFrame(() => { gridFrame = 0; drawGrid(); });
+}
+function zoomAt(x, y, ratio, dx = 0, dy = 0) {
+  stopCamera();
+  const ct = canvasTransform;
+  const scale = clamp(ct.scale * ratio, Math.min(ct.scale, .08), Math.max(ct.scale, 3));
+  if (ct.scale === scale && !dx && !dy) return;
+  ct.x = x + dx - (x - ct.x) * scale / ct.scale;
+  ct.y = y + dy - (y - ct.y) * scale / ct.scale;
+  ct.scale = scale;
+  moveViewport();
+}
+$wrap.addEventListener('wheel', e => {
+  // 运行记录和人工确认面板有自己的滚动区域，不能让后面的画布跟着缩放。
+  if (e.target.closest('#execution-inspector,#gate,#v2-trace')) return;
+  e.preventDefault();
+  if (!e.deltaY) return;
+  const rect = $wrap.getBoundingClientRect();
+  // 高精度触摸板的小幅滚动保持连续，滚轮每格至多缩放 12%。
+  const amount = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 100 : e.ctrlKey ? 8 : 1);
+  zoomAt(e.clientX - rect.left, e.clientY - rect.top, 1.12 ** -clamp(amount / 80, -1, 1));
 }, { passive: false });
+
+// 只在画布与节点表面接管手势，控件、交付墙和编辑面板保留原生行为。
+(() => {
+  const fingers = new Map();
+  let origin, dragged = false;
+  function gesture() {
+    const [a, b = a] = fingers.values();
+    const rect = $wrap.getBoundingClientRect();
+    return { x:(a.x+b.x)/2-rect.left, y:(a.y+b.y)/2-rect.top,
+      distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)) };
+  }
+  $wrap.addEventListener('pointerdown', e => {
+    if (!fingers.size) dragged = false;
+    if (e.pointerType !== 'touch' || fingers.size >= 2) return;
+    if (e.target !== $wrap && !e.target.closest('#canvas-bg,#canvas-nodes,#canvas-svg')) return;
+    if (e.target.closest('button,a,input,textarea,select,video,[contenteditable]')) return;
+    stopCamera();
+    fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    origin = gesture();
+  });
+  $wrap.addEventListener('pointermove', e => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    const next = gesture();
+    const dx = next.x-origin.x, dy = next.y-origin.y;
+    if (!dragged && Math.hypot(dx,dy) < 5 && Math.abs(next.distance-origin.distance) < 5) return;
+    if (!dragged && activePanelNodeId) closeNodePanel();
+    dragged = true;
+    zoomAt(origin.x, origin.y, next.distance / origin.distance, dx, dy);
+    origin = next;
+  });
+  function end(e) {
+    if (fingers.delete(e.pointerId) && fingers.size) origin = gesture();
+  }
+  for (const name of ['pointerup','pointercancel','lostpointercapture']) $wrap.addEventListener(name,end);
+  $wrap.addEventListener('click', e => {
+    if (!dragged || !e.detail) return;
+    dragged = false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('workbench:replace', () => { stopCamera(); fingers.clear(); });
+  window.addEventListener('blur', () => { stopCamera(); fingers.clear(); });
+  $wrap.addEventListener('mousedown',stopCamera,true);
+})();
 
 $wrap.addEventListener('mousedown', e => {
   if (isDrawingConn) return;
@@ -6604,9 +6711,12 @@ $wrap.addEventListener('mousedown', e => {
     const velX = new Array(SAMPLES).fill(0);
     const velY = new Array(SAMPLES).fill(0);
     let sampleIdx = 0;
-    let momentumRaf = null;
+    const startCanvas = canvasTransform;
+    let lastMove = 0;
 
     function onMove(ev) {
+      if (canvasTransform !== startCanvas) return;
+      lastMove = performance.now();
       const dx = ev.clientX - lastX;
       const dy = ev.clientY - lastY;
       lastX = ev.clientX; lastY = ev.clientY;
@@ -6615,10 +6725,12 @@ $wrap.addEventListener('mousedown', e => {
       sampleIdx++;
       canvasTransform.x = ox + (ev.clientX - sx);
       canvasTransform.y = oy + (ev.clientY - sy);
-      applyTransform(); drawGrid();
+      moveViewport();
     }
 
-    function onUp() {
+    function onUp(event) {
+      window.removeEventListener('blur', onUp);
+      document.removeEventListener('workbench:replace', onUp);
       isDraggingCanvas = false;
       $wrap.style.cursor = spaceDown ? 'grab' : '';
       document.removeEventListener('mousemove', onMove);
@@ -6629,16 +6741,20 @@ $wrap.addEventListener('mousedown', e => {
       vy = velY.reduce((a, b) => a + b, 0) / SAMPLES;
       const FRICTION = 0.88;
       const THRESHOLD = 0.3;
-      cancelAnimationFrame(momentumRaf);
+      if (canvasTransform !== startCanvas || event.type !== 'mouseup' ||
+          performance.now() - lastMove > 100 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      stopCamera();
       function momentumStep() {
         vx *= FRICTION; vy *= FRICTION;
         if (Math.abs(vx) < THRESHOLD && Math.abs(vy) < THRESHOLD) return;
         canvasTransform.x += vx; canvasTransform.y += vy;
-        applyTransform(); drawGrid();
-        momentumRaf = requestAnimationFrame(momentumStep);
+        moveViewport();
+        motionId = requestAnimationFrame(momentumStep);
       }
-      momentumRaf = requestAnimationFrame(momentumStep);
+      motionId = requestAnimationFrame(momentumStep);
     }
+    window.addEventListener('blur', onUp);
+    document.addEventListener('workbench:replace', onUp);
     document.addEventListener('mousemove', onMove);
     document.addEventListener('mouseup', onUp);
     e.preventDefault();
@@ -7203,9 +7319,10 @@ function duplicateNode(node) {
 }
 
 /* ===== FIT VIEW ===== */
-function fitView() {
+function fitView(reconnect = false) {
   const ids = Object.keys(nodes);
   if (!ids.length) return;
+  stopCamera();
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
   ids.forEach(id => {
     const n = nodes[id];
@@ -7227,7 +7344,7 @@ function fitView() {
   const centerOffsetX = (padLeft - padOther) / 2;
   canvasTransform.x = W/2 + centerOffsetX - ((minX + maxX)/2) * canvasTransform.scale;
   canvasTransform.y = H/2 - ((minY + maxY)/2) * canvasTransform.scale;
-  applyTransform(); drawGrid();
+  applyTransform(reconnect); drawGrid();
 }
 
 /* ===== MINIMAP ===== */
@@ -7338,12 +7455,14 @@ function _drawMinimap() {
   const cvs = $minimap;
   const W = cvs.offsetWidth, H = cvs.offsetHeight;
   if (!W || !H) return;
-  cvs.width = W; cvs.height = H;
+  if (cvs.width !== W) cvs.width = W;
+  if (cvs.height !== H) cvs.height = H;
   const ctx = cvs.getContext('2d');
   ctx.clearRect(0, 0, W, H);
 
-  const nodeList  = Object.values(nodes);
-  const wrapR     = $wrap.getBoundingClientRect();
+  const nodeList = Object.values(nodes).filter(n => n.el).map(n => ({
+    n, wx:n.x, wy:n.y, ww:n.el.offsetWidth, wh:n.el.offsetHeight,
+  }));
   const vpWorldX  = -canvasTransform.x / canvasTransform.scale;
   const vpWorldY  = -canvasTransform.y / canvasTransform.scale;
   const vpWorldW  = $wrap.clientWidth  / canvasTransform.scale;
@@ -7353,13 +7472,7 @@ function _drawMinimap() {
   let minX = vpWorldX, minY = vpWorldY;
   let maxX = vpWorldX + vpWorldW, maxY = vpWorldY + vpWorldH;
 
-  nodeList.forEach(n => {
-    if (!n.el) return;
-    const r  = n.el.getBoundingClientRect();
-    const wx = (r.left - wrapR.left - canvasTransform.x) / canvasTransform.scale;
-    const wy = (r.top  - wrapR.top  - canvasTransform.y) / canvasTransform.scale;
-    const ww = r.width  / canvasTransform.scale;
-    const wh = r.height / canvasTransform.scale;
+  nodeList.forEach(({n,wx,wy,ww,wh}) => {
     if (wx        < minX) minX = wx;
     if (wy        < minY) minY = wy;
     if (wx + ww   > maxX) maxX = wx + ww;
@@ -7381,13 +7494,7 @@ function _drawMinimap() {
   const maxDist = Math.sqrt(mmCX * mmCX + mmCY * mmCY);
 
   /* ── 绘制节点色块（带距离衰减） ── */
-  nodeList.forEach(n => {
-    if (!n.el) return;
-    const r  = n.el.getBoundingClientRect();
-    const wx = (r.left - wrapR.left - canvasTransform.x) / canvasTransform.scale;
-    const wy = (r.top  - wrapR.top  - canvasTransform.y) / canvasTransform.scale;
-    const ww = r.width  / canvasTransform.scale;
-    const wh = r.height / canvasTransform.scale;
+  nodeList.forEach(({n,wx,wy,ww,wh}) => {
 
     /* 节点在 minimap 中的坐标 */
     const mx  = (wx - minX) * mmScale + offX;
@@ -7472,9 +7579,7 @@ function _drawMinimap() {
     const dy = (e.clientY - rect.top  - dragStartMM.y) / mm.mmScale * canvasTransform.scale;
     canvasTransform.x = dragStartCT.x - dx;
     canvasTransform.y = dragStartCT.y - dy;
-    applyTransform();
-    drawGrid();
-    updateMinimap();
+    moveViewport();
   });
 
   document.addEventListener('mouseup', () => {
@@ -7550,8 +7655,8 @@ function restoreSnapshot(project, fit = false) {
     selectedNodes = new Set();
     selectedConnId = null;
     canvasTransform = { ...project.transform };
-    if (fit && project.nodes.length) fitView();
-    else { applyTransform(); drawGrid(); }
+    if (fit && project.nodes.length) fitView(true);
+    else { applyTransform(true); drawGrid(); }
     updateStatusBar();
   } catch (error) {
     ({ nodes, connections, selectedNodes, selectedConnId, canvasTransform } = previous);
@@ -7799,7 +7904,9 @@ function _materializeConnectedDisplays(node){
 }
 function _execFinishNode(node,ms){var e=_execEls(),row=e.log.querySelector('[data-node-id="'+node.id+'"]');if(row){row.className='exec-log-row success';row.querySelector('time').textContent=(ms/1000).toFixed(1)+'s';}_renderNodeOutputBadge(node);_materializeConnectedDisplays(node);_execRun.done++;_execRun.cost+=0.018+(node.def.outputs.length*0.006);e.count.textContent=_execRun.done+' / '+_execRun.total;e.cost.textContent='¥'+_execRun.cost.toFixed(2);e.bar.style.width=Math.round(_execRun.done/_execRun.total*100)+'%';}
 function _execNode(node,token,done){if(!node||_execRun.stopped||token!==_execRun.token){if(done)done(false);return;}var started=Date.now(),ms=420+(nodeHash(node.id).charCodeAt(0)%5)*90;_setNodeState(node,'running');_execRender(node,'running');setStatus(node.def.label+' 执行中...');connections.filter(function(c){return c.toNode===node.id||c.fromNode===node.id;}).forEach(function(c){var el=document.getElementById(c.id);if(el)el.classList.add('animated');});setTimeout(function(){if(_execRun.stopped||token!==_execRun.token){if(done)done(false);return;}_setNodeState(node,'success');connections.filter(function(c){return c.toNode===node.id||c.fromNode===node.id;}).forEach(function(c){var el=document.getElementById(c.id);if(el)el.classList.remove('animated');});var prev=document.getElementById('preview-'+node.id);if(prev){if(node.def.isDisplayCard)populateDisplayCard(node,prev);else if(node.def.cat==='produce'&&['IMAGE','VIDEO'].some(function(t){return node.def.outputs.some(function(o){return o.type===t;});}))prev.innerHTML='<img src="'+makeCampaignPreviewSVG(node.def.label,node.id)+'" style="width:100%;border-radius:4px;display:block" alt="'+node.def.label+'模拟输出">';else prev.innerHTML='<img src="'+makePreviewSVG(node.def.label)+'" style="width:100%;border-radius:4px;display:block">';}_execFinishNode(node,Date.now()-started);if(done)done(true);},ms);}
-function simulateRun(node){if(!node||node.state==='running')return;_execRun={token:_execRun.token+1,stopped:false,scope:'node',total:1,done:0,cost:0,started:Date.now()};_execOpen('node',1);_execNode(node,_execRun.token,function(ok){setStatus('就绪');if(ok)toast(node.def.label+' 执行完成（模拟）','success');});}
+function simulateRun(node){if(!node||node.state==='running')return;
+  if(window.__adwV2?.on||Object.values(nodes).some(n=>n.state==='running')){toast('请先停止当前流程，再单独运行节点','info');return;}
+  _execRun={token:_execRun.token+1,stopped:false,scope:'node',total:1,done:0,cost:0,started:Date.now()};_execOpen('node',1);_execNode(node,_execRun.token,function(ok){if(!ok)return;setStatus('就绪');toast(node.def.label+' 执行完成（模拟）','success');});}
 function runAll(){var order=topologicalSort().map(function(id){return nodes[id];}).filter(function(n){return n&&n.def.hasRunBtn;});if(!order.length){toast('画布中没有可执行节点','error');return;}if(BackendAPI.isOnline){_execRun={token:_execRun.token+1,stopped:false,scope:'all',total:order.length,done:0,cost:0,started:Date.now()};_execOpen('all',order.length);BackendAPI.runWorkflow();return;}_execRun={token:_execRun.token+1,stopped:false,scope:'all',total:order.length,done:0,cost:0,started:Date.now()};_execOpen('all',order.length);toast('开始完整流程模拟','info');var token=_execRun.token,i=0;function next(){if(_execRun.stopped||token!==_execRun.token){setStatus('已停止');return;}if(i>=order.length){_finalizeWorkflowOutputs('local');setStatus('就绪');toast('完整流程执行完成，23 份结果已写入画布','success');return;}_execNode(order[i++],token,function(ok){if(ok)setTimeout(next,90);});}next();}
 document.getElementById('exec-close').addEventListener('click',function(){document.getElementById('execution-inspector').classList.remove('open');});
 document.getElementById('exec-stop').addEventListener('click',function(){if(_execRun.total>0&&_execRun.done>=_execRun.total){document.getElementById('execution-inspector').classList.remove('open');return;}_execRun.stopped=true;_execRun.token++;Object.values(nodes).forEach(function(n){if(n.state==='running')_setNodeState(n,'idle');});document.querySelectorAll('.conn-path.animated').forEach(function(el){el.classList.remove('animated');});setStatus('已停止');toast('已停止模拟执行','info');});
@@ -9409,21 +9516,11 @@ document.getElementById('btn-reset').addEventListener('click', function() {
 });
 
 /* Zoom buttons */
-document.getElementById('btn-zoom-in').addEventListener('click', function() {
-  var W = $wrap.clientWidth/2, H = $wrap.clientHeight/2;
-  canvasTransform.x = W - (W - canvasTransform.x) * 1.2;
-  canvasTransform.y = H - (H - canvasTransform.y) * 1.2;
-  canvasTransform.scale = clamp(canvasTransform.scale * 1.2, .1, 3);
-  applyTransform(); drawGrid();
-});
-document.getElementById('btn-zoom-out').addEventListener('click', function() {
-  var W = $wrap.clientWidth/2, H = $wrap.clientHeight/2;
-  canvasTransform.x = W - (W - canvasTransform.x) / 1.2;
-  canvasTransform.y = H - (H - canvasTransform.y) / 1.2;
-  canvasTransform.scale = clamp(canvasTransform.scale / 1.2, .1, 3);
-  applyTransform(); drawGrid();
-});
-document.getElementById('btn-zoom-fit').addEventListener('click', fitView);
+for (const [button, ratio] of [['btn-zoom-in', 1.2], ['btn-zoom-out', 1/1.2]]) {
+  document.getElementById(button).addEventListener('click', () =>
+    zoomAt($wrap.clientWidth / 2, $wrap.clientHeight / 2, ratio));
+}
+document.getElementById('btn-zoom-fit').addEventListener('click', () => { stopCamera(); fitView(); });
 
 /* Prop panel close */
 document.getElementById('prop-close').addEventListener('click', function() {
@@ -10169,6 +10266,12 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
   var active=null;
   function nodesOf(cat){return Object.keys(nodes).map(function(id){return nodes[id];}).filter(function(n){return n&&n.el&&n.def&&n.def.cat===cat;});}
   function render(){
+    if (rail.children.length) {
+      rail.querySelectorAll('button').forEach(function(b,i) {
+        b.setAttribute('aria-pressed', String(i ? active===STAGES[i-1].cat : active===null));
+      });
+      return;
+    }
     rail.innerHTML='';
     var all=document.createElement('button');all.type='button';all.textContent='全部';all.setAttribute('aria-pressed',active===null?'true':'false');all.addEventListener('click',function(){focus(null);});rail.appendChild(all);
     var sep=document.createElement('span');sep.className='sr-sep';rail.appendChild(sep);
@@ -10183,17 +10286,19 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
      同一阶段的节点可能散在画布两端，全部框进去会缩到看不清。 */
   function fitTo(list){
     if(!list.length)return;
-    var top=150,W=wrap.clientWidth,H=wrap.clientHeight,usableW=W-200,usableH=H-top-70;
+    stopCamera();
+    var top=150,W=wrap.clientWidth,H=wrap.clientHeight,pad=W<=760?24:100;
+    var usableW=Math.max(1,W-2*pad),usableH=Math.max(1,H-top-70);
     var sorted=list.slice().sort(function(a,b){return a.x-b.x;});
     var bbox=function(ns){var r={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity};ns.forEach(function(n){r.x0=Math.min(r.x0,n.x);r.y0=Math.min(r.y0,n.y);r.x1=Math.max(r.x1,n.x+(n.el.offsetWidth||300));r.y1=Math.max(r.y1,n.y+(n.el.offsetHeight||200));});return r;};
     var all=bbox(sorted),fitS=Math.min(usableW/Math.max(1,all.x1-all.x0),usableH/Math.max(1,all.y1-all.y0));
     var s=Math.min(.9,Math.max(fitS,.42)),span=usableW/s,best=[sorted[0]],j=0;
-    for(var i=0;i<sorted.length;i++){while(sorted[i].x-sorted[j].x>span-320)j++;if(i-j+1>best.length)best=sorted.slice(j,i+1);}
+    for(var i=0;i<sorted.length;i++){while(j<i && sorted[i].x-sorted[j].x>span-320)j++;if(i-j+1>best.length)best=sorted.slice(j,i+1);}
     var r=bbox(best);s=Math.min(s,usableH/Math.max(1,r.y1-r.y0));s=Math.max(.3,Math.min(.9,s));
     canvasTransform.scale=s;
-    canvasTransform.x=100+usableW/2-((r.x0+r.x1)/2)*s;
+    canvasTransform.x=pad+usableW/2-((r.x0+r.x1)/2)*s;
     canvasTransform.y=top+usableH/2-((r.y0+r.y1)/2)*s;
-    applyTransform();drawGrid();if(typeof updateMinimap==='function')updateMinimap();
+    moveViewport();
   }
   function hideGuide(){if(guide)guide.hidden=true;}
   function focus(cat){
@@ -10215,8 +10320,10 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     render();
   });
   render();
-  var lastDisplay=-1;
-  setInterval(function(){var c=nodesOf('display').length;if(c!==lastDisplay){lastDisplay=c;render();}},1500);
+  // 仅在节点增删后刷新计数，保留阶段按钮的焦点与横向滚动位置。
+  new MutationObserver(function(){
+    STAGES.forEach(function(st,i){ rail.querySelectorAll('b')[i].textContent=nodesOf(st.cat).length; });
+  }).observe($nodes,{childList:true});
 })();
 </script>
 <script>
@@ -10276,6 +10383,7 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
 #dw .dw-note{margin:clamp(6px,1.4vh,14px) 0 0;font-size:12px;color:var(--shad-muted-fg);text-align:center}
 #gate{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:610;width:min(520px,calc(100% - 40px));padding:16px 18px;border-radius:14px;background:var(--shad-card);border:1px solid #E8A838;box-shadow:0 18px 50px rgba(0,0,0,.45);color:var(--shad-text);font-size:13px;line-height:1.6}
 #gate[hidden]{display:none}
+#gate{max-height:calc(100% - 106px);overflow:auto;overscroll-behavior:contain}
 #gate .g-k{margin:0;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#E8A838}
 #gate h3{margin:6px 0 2px;font-size:17px}#gate p{margin:0}
 #gate .g-why{margin:10px 0;display:grid;gap:4px}
@@ -10301,6 +10409,12 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
 #v2-trace{position:absolute;left:92px;top:118px;bottom:70px;z-index:610;width:264px;display:flex;flex-direction:column;overflow:hidden;padding:12px 14px;border-radius:12px;background:var(--shad-card);border:1px solid var(--shad-border);font-size:13px;line-height:1.6;color:var(--shad-text);box-shadow:0 18px 48px rgba(0,0,0,.4)}
 #v2-trace[hidden]{display:none}#v2-trace img{width:100%;height:clamp(60px,16vh,130px);flex:none;object-fit:cover;border-radius:8px;display:block;margin:6px 0}#v2-trace ol{flex:1 1 auto;min-height:0;overflow:auto;font-size:12.5px;line-height:1.55}#v2-trace button{flex:none}
 #v2-trace ol{margin:6px 0 0;padding-left:18px}#v2-trace button{margin-top:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--shad-border);background:var(--shad-muted);color:var(--shad-text);cursor:pointer}
+@media(max-width:760px){
+  #v2-trace{left:12px;right:12px;bottom:12px;top:auto;width:auto;max-height:52%;overflow:auto}
+  #v2-trace img{display:none}
+  #v2-trace ol{min-height:54px;overscroll-behavior:contain}
+  #gate{bottom:12px;max-height:calc(100% - 28px)}
+}
 `;document.head.appendChild(st);
   /* ── ① 交付墙：一进来先看结果 ── */
   var dw=document.createElement('section');dw.id='dw';dw.setAttribute('aria-label','这套流程交付了什么');
@@ -10328,10 +10442,14 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
   var stEl=document.createElement('div');stEl.id='v2-stage';stEl.hidden=true;wrap.appendChild(stEl);
   function nodesOf(cat){return Object.keys(nodes).map(function(id){return nodes[id];}).filter(function(n){return n&&n.el&&n.def&&n.def.cat===cat;});}
   function frame(list,maxS,lp){list=list.filter(function(n){return n&&n.el;});if(!list.length)return;lp=lp||100;var W=wrap.clientWidth,H=wrap.clientHeight,ins=document.getElementById('execution-inspector'),rr=ins&&ins.classList.contains('open')?370:40,top=110,uw=Math.max(300,W-rr-lp-20),uh=Math.max(240,H-top-(lp>100?110:200));
+    if(W<=760){
+      var reserved=lp>100?H*.52:ins&&ins.classList.contains('open')?ins.offsetHeight+54:70;
+      lp=20;uw=Math.max(1,W-40);top=Math.min(110,H*.22);uh=Math.max(1,H-top-reserved-16);
+    }
     var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;list.forEach(function(n){x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+(n.el.offsetWidth||300));y1=Math.max(y1,n.y+(n.el.offsetHeight||200));});
     var s=Math.max(.14,Math.min(maxS||.6,uw/Math.max(1,x1-x0),uh/Math.max(1,y1-y0)));
     var A={x:canvasTransform.x,y:canvasTransform.y,s:canvasTransform.scale},B={s:s,x:lp+uw/2-((x0+x1)/2)*s,y:top+uh/2-((y0+y1)/2)*s},t0=performance.now();
-    var framedCanvas=canvasTransform;(function step(){if(framedCanvas!==canvasTransform)return;var k=Math.min(1,(performance.now()-t0)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;canvasTransform.scale=A.s+(B.s-A.s)*e;canvasTransform.x=A.x+(B.x-A.x)*e;canvasTransform.y=A.y+(B.y-A.y)*e;applyTransform();if(k<1)requestAnimationFrame(step);else drawGrid();})();}
+    stopCamera();var framedCanvas=canvasTransform;(function step(){if(framedCanvas!==canvasTransform)return;var k=Math.min(1,(performance.now()-t0)/650),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;canvasTransform.scale=A.s+(B.s-A.s)*e;canvasTransform.x=A.x+(B.x-A.x)*e;canvasTransform.y=A.y+(B.y-A.y)*e;moveViewport();if(k<1)motionId=requestAnimationFrame(step);})();}
   function hot(cat,extra){Object.keys(nodes).forEach(function(id){var n=nodes[id];if(n&&n.el)n.el.classList.toggle('v2-hot',!cat||n.def.cat===cat||(extra&&extra.indexOf(id)>=0));});}
   function neighbors(id){var s={};connections.forEach(function(c){if(c.toNode===id)s[c.fromNode]=1;if(c.fromNode===id)s[c.toNode]=1;});return Object.keys(s).map(function(k){return nodes[k];}).filter(function(n){return n&&n.el;});}
   /* ── ③ 闸门 ── */
@@ -10339,14 +10457,19 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
   function askGate(id,cb){var G=GATES[id],n=nodes[id];if(!G||!n){cb();return;}var nb=neighbors(id);hot('__none__',[id].concat(nb.map(function(x){return x.id;})));if(n.el)n.el.classList.add('v2-gate-wait');frame([n].concat(nb),.55);
     stEl.hidden=false;stEl.innerHTML='流程暂停 · <b>等你拍板</b>';
     gateEl.innerHTML='<p class="g-k">人工闸门 '+(Object.keys(V2.gate).length+1)+' / 3 · 流程已暂停</p><h3>'+G.name+'</h3><p>'+G.ask+'</p><div class="g-why">'+G.why.map(function(w){return '<div><span>'+w[0]+'</span><b>'+w[1]+'</b></div>';}).join('')+'</div><div class="g-opts">'+G.opts.map(function(o,i){return '<button type="button" data-o="'+i+'">'+o.t+'</button>';}).join('')+'</div>';
-    gateEl.hidden=false;setStatus('等待人工：'+G.name);var b0=gateEl.querySelector('[data-o]');if(b0)b0.focus({preventScroll:true});
+    var gateToken=_execRun.token;gateEl.scrollTop=0;gateEl.hidden=false;setStatus('等待人工：'+G.name);var b0=gateEl.querySelector('[data-o]');if(b0)b0.focus({preventScroll:true});
     gateEl.querySelectorAll('[data-o]').forEach(function(b){b.addEventListener('click',function(){var o=G.opts[+b.dataset.o];V2.gate[id]=o;
       gateEl.querySelectorAll('[data-o]').forEach(function(x){x.disabled=true;});var r=document.createElement('div');r.className='g-res '+(o.good===2?'good':o.good===1?'mid':'bad');r.textContent=(o.good===2?'✓ ':o.good===1?'△ ':'✕ ')+o.say;gateEl.appendChild(r);
       if(n.el){n.el.classList.remove('v2-gate-wait');if(o.good===0)n.el.classList.add('v2-bad');}
-      setTimeout(function(){gateEl.hidden=true;cb();},o.good===2?1600:2800);});});}
+      gateEl.scrollTop=gateEl.scrollHeight;
+      setTimeout(function(){if(gateToken!==_execRun.token || !V2.on)return;gateEl.hidden=true;cb();},o.good===2?1600:2800);});});}
   /* ── 主流程：按阶段跑，闸门插在它把守的阶段末尾 ── */
   var GATE_AT={n35:'blueprint',n61:'compliance',n66:'analytics'};
   function runV2(){
+    if(Object.values(nodes).some(n=>n.state==='running')){
+      toast('请先停止当前节点，再运行完整流程','info');
+      return;
+    }
     untrace();gateEl.hidden=true;
     var order=topologicalSort().map(function(id){return nodes[id];}).filter(function(n){return n&&n.def&&n.def.hasRunBtn;});
     var rank={},idx={},base={};STG.forEach(function(s,i){base[s[0]]=i;});order.forEach(function(n,i){idx[n.id]=i;});
@@ -10362,12 +10485,18 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     var total=seq.filter(function(x){return x.n;}).length;
     _execRun={token:_execRun.token+1,stopped:false,scope:'all',total:total,done:0,cost:0,started:Date.now()};_execOpen('all',total);
     wrap.classList.add('v2-follow');var token=_execRun.token,i=0,cur=null;V2.token=token;
-    function next(){if(_execRun.stopped||token!==_execRun.token){end(false);return;}
+    function next(){
+      if(token!==_execRun.token || !V2.on) return;
+      if(_execRun.stopped){end(false);return;}
       if(i>=seq.length){end(true);return;}var it=seq[i++];
       if(it.gate){cur=null;askGate(it.gate,next);return;}
       var cat=catOf(it.n);if(cat!==cur){cur=cat;var k=-1;STG.forEach(function(s,j){if(s[0]===cat)k=j;});stEl.hidden=false;stEl.innerHTML='阶段 <b>'+(k+1)+' / 9</b> '+STG[k][1]+'<span style="opacity:.6">· '+nodesOf(cat).length+' 个节点</span>';hot(cat,[it.n.id]);frame(nodesOf(cat).concat([it.n]));}
       else if(it.n.el&&!it.n.el.classList.contains('v2-hot'))it.n.el.classList.add('v2-hot');
-      _execNode(it.n,token,function(ok){if(ok)setTimeout(next,50);else end(false);});}
+      _execNode(it.n,token,function(ok){
+        if(token!==_execRun.token || !V2.on) return;
+        if(ok)setTimeout(next,50);else end(false);
+      });
+    }
     next();
   }
   function end(ok){if(!V2.on&&!ok)return;wrap.classList.remove('v2-follow');hot(null);stEl.hidden=true;V2.on=false;gateEl.hidden=true;runBtn(false);if(!ok){setStatus('已停止');return;}
@@ -10375,11 +10504,11 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     var right=Object.keys(V2.gate).filter(function(k){return V2.gate[k].good===2;}).length;V2.right=right;
     var cur=document.getElementById('exec-current-desc');if(cur)cur.textContent='你拍了 3 次板，'+right+' 次和老练投手的选择一致。'+(right===3?'这就是这套系统要的那个人。':'画布上标红的节点，是被你放过去的问题。');
     toast('完整流程完成 · 你拍板 3 次，'+right+' 次判断到位','success',4200);
-    var finishedCanvas=canvasTransform;setTimeout(function(){if(canvasTransform===finishedCanvas&&!V2.on)showWall(right);},2800);}
+    var finishedCanvas=canvasTransform,finishedRun=_execRun.token;setTimeout(function(){if(canvasTransform===finishedCanvas&&finishedRun===_execRun.token&&!V2.on&&trEl.hidden&&dw.hidden)showWall(right);},2800);}
   /* 原「全量执行」「运行完整流程」都走新流程 */
   var oldRun=document.getElementById('btn-run'),nb=oldRun.cloneNode(true);oldRun.replaceWith(nb);var RUN_HTML=nb.innerHTML;
   function runBtn(on){nb.innerHTML=on?'<span>■</span>&nbsp;停止运行':RUN_HTML;nb.classList.toggle('running',!!on);nb.title=on?'停止当前流程':'';}
-  function stopV2(silent){if(!V2.on)return;_execRun.stopped=true;_execRun.token++;gateEl.hidden=true;Object.keys(nodes).forEach(function(id){var n=nodes[id];if(!n||!n.el)return;n.el.classList.remove('v2-gate-wait');if(n.state==='running')_setNodeState(n,'idle');});document.querySelectorAll('.conn-path.animated').forEach(function(el){el.classList.remove('animated');});end(false);if(!silent)toast('已停止运行','info');}
+  function stopV2(silent){if(!V2.on)return;stopCamera();_execRun.stopped=true;_execRun.token++;gateEl.hidden=true;Object.keys(nodes).forEach(function(id){var n=nodes[id];if(!n||!n.el)return;n.el.classList.remove('v2-gate-wait');if(n.state==='running')_setNodeState(n,'idle');});document.querySelectorAll('.conn-path.animated').forEach(function(el){el.classList.remove('animated');});end(false);if(!silent)toast('已停止运行','info');}
   V2.stop=stopV2;
   nb.addEventListener('click',function(){if(V2.on){stopV2();return;}hideWall();runV2();});
   var es=document.getElementById('exec-stop');if(es)es.addEventListener('click',function(){if(V2.on)stopV2(true);},true);
@@ -10394,7 +10523,7 @@ document.addEventListener('mousedown', function(e) { if (e.button === 1) e.preve
     wrap.classList.add('v2-trace');frame(ids.map(function(id){return nodes[id];}),.4,380);
     trEl.innerHTML='<small style="color:var(--shad-muted-fg)">这张是怎么来的</small><b style="display:block;font-size:15px">'+d.t+'</b><img src="'+ASSET+d.f+'" alt=""><ol>'+ids.map(function(id){return '<li>'+nodes[id].def.label+'</li>';}).join('')+'</ol><p style="margin:6px 0 0;color:var(--shad-muted-fg)">'+d.score+'</p><button type="button" id="tr-x">← 回到交付结果</button>';
     trEl.hidden=false;trEl.querySelector('#tr-x').addEventListener('click',function(){showWall();});}
-  function untrace(){wrap.classList.remove('v2-trace');trEl.hidden=true;Object.keys(nodes).forEach(function(id){var n=nodes[id];if(n&&n.el)n.el.classList.remove('v2-path');});document.querySelectorAll('.conn-path.v2-path').forEach(function(p){p.classList.remove('v2-path');});}
+  function untrace(){stopCamera();wrap.classList.remove('v2-trace');trEl.hidden=true;Object.keys(nodes).forEach(function(id){var n=nodes[id];if(n&&n.el)n.el.classList.remove('v2-path');});document.querySelectorAll('.conn-path.v2-path').forEach(function(p){p.classList.remove('v2-path');});}
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!trEl.hidden)untrace();});
   document.addEventListener('workbench:replace', function() {
     stopV2(true);

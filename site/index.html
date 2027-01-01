@@ -22,7 +22,7 @@ if (window.formaLite) {
   else if (paperQuery.get("from") === "studio") document.documentElement.classList.add("pl-arrive");
 }
 </script>
-<link id="paperBundle" rel="preload" as="script" href="bundle.js?v=096a040d6d7f" fetchpriority="high">
+<link id="paperBundle" rel="preload" as="script" href="bundle.js?v=b7b70f83f6e0" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/sucai.woff2" crossorigin media="(min-width: 760px) and (pointer: fine)">
 <title>Forma · 郭江硕 · AI 产品经理</title>
 <link rel="icon" href="favicon.ico?v=50" sizes="32x32">
@@ -44,7 +44,7 @@ if (window.formaLite) {
   /* Forma 的色板，原值不动：abyss / cream / vermillion / lime / amber，另加 cobalt（VibeTape 已有） */
   --abyss:#0B0A09;--cream:#F5EDE4;--paper:#FFF8EE;--ink:#141312;--vermillion:#FF4D00;--lime:#CDFF00;--amber:#E8A838;--cobalt:#2E4BFF;--coral:#FF6B6B;
   --t1:400 var(--fs,110px)/1.02 var(--poster);--t2:600 clamp(16px,1.3vw,19px)/1.5 var(--sans);--t3:400 clamp(13px,1.02vw,15px)/1.75 var(--sans);--t4:400 12px/1 var(--mono);--t3c:rgba(20,19,18,.62);--t4c:rgba(20,19,18,.55);
-  --poster:"Sucai Shehui","PingFang SC","Noto Sans CJK SC",sans-serif;--mono:"Fira Code","PingFang SC","Noto Sans CJK SC",monospace;--sans:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --poster:"Sucai Shehui","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--mono:"Fira Code","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",monospace;--sans:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
   --pad:clamp(20px,6vw,96px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
@@ -495,7 +495,7 @@ h1 .nw{visibility:hidden}
 #lights{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:#0B0A09}
 #finC{position:fixed;inset:0;width:100vw;height:100vh;z-index:45;pointer-events:none;visibility:hidden}
 /* ── 片尾字幕 ── */
-#credits{position:relative;height:500vh;background:var(--abyss);color:var(--cream)}
+#credits{position:relative;height:500vh;content-visibility:auto;background:var(--abyss);color:var(--cream)}
 .cr-stage{position:sticky;top:0;height:100vh;overflow:hidden}
   background-image:repeating-linear-gradient(180deg,rgba(20,19,18,.13) 0 12px,transparent 12px 30px),repeating-linear-gradient(180deg,rgba(20,19,18,.13) 0 12px,transparent 12px 30px);background-size:9px 100%,9px 100%;background-position:12px 0,calc(100% - 12px) 0;background-repeat:no-repeat;box-shadow:0 0 80px rgba(255,248,238,.08)}
  .mail-tip{margin:10px 0 0;font:400 12px/1 var(--mono);letter-spacing:.12em;opacity:.5;transition:opacity .3s}.mail-tip.ok{opacity:1;color:var(--vermillion)}
@@ -510,7 +510,7 @@ h1 .nw{visibility:hidden}
 .nav .q30{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:20px;padding:5px 10px 4px;cursor:pointer;opacity:.85}
 .nav .q30:hover{color:var(--vermillion);opacity:1}
 .nav nav a.studio-link{opacity:1;border:1px solid currentColor;border-radius:20px;padding:5px 10px 4px}.nav nav a.studio-link:hover{background:var(--vermillion);border-color:var(--vermillion);color:#FFF8EE}
-.studio-door{position:fixed;z-index:58;left:10px;bottom:96px;display:flex;align-items:center;gap:8px;text-decoration:none;color:#141312;font:700 13px/1 "PingFang SC","Noto Sans CJK SC",sans-serif}
+.studio-door{position:fixed;z-index:58;left:10px;bottom:96px;display:flex;align-items:center;gap:8px;text-decoration:none;color:#141312;font:700 13px/1 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 .studio-door b{background:#FFF8EE;border:2px solid #141312;border-radius:999px;padding:6px 10px;box-shadow:2px 2px 0 #141312;opacity:0;translate:-6px 0;transition:opacity .25s,translate .25s;white-space:nowrap}
 .studio-door:hover b,.studio-door:focus-visible b,.studio-door.hello b{opacity:1;translate:0 0}
 .sd-frame{display:block;width:34px;height:52px;background:#141312;border:2.5px solid #141312;border-radius:5px 5px 2px 2px;box-shadow:3px 3px 0 rgba(20,19,18,.25);perspective:120px;overflow:visible}
@@ -525,7 +525,7 @@ h1 .nw{visibility:hidden}
 .studio-veil.open i:first-child{transform:rotateY(-100deg)}.studio-veil.open i:last-child{transform:rotateY(100deg)}
 .studio-veil.shut i{transition-delay:0s;transform:none!important}
 @media (prefers-reduced-motion:reduce){.studio-veil{display:none}}
-.studio-back{position:fixed;z-index:60;left:56px;bottom:40px;display:flex;gap:10px;align-items:center;background:#FFF8EE;border:2.5px solid #141312;border-radius:999px;padding:8px 10px 8px 16px;box-shadow:3px 3px 0 #141312;font:600 14px/1 "PingFang SC","Noto Sans CJK SC",sans-serif;color:#141312;transition:opacity .4s,translate .4s}.studio-back a{background:#CDFF00;color:#141312;text-decoration:none;border:2px solid #141312;border-radius:999px;padding:6px 12px}.studio-back button{border:0;background:none;font-size:16px;cursor:pointer;color:rgba(20,19,18,.5)}.studio-back.off{opacity:0;translate:0 20px;pointer-events:none}
+.studio-back{position:fixed;z-index:60;left:56px;bottom:40px;display:flex;gap:10px;align-items:center;background:#FFF8EE;border:2.5px solid #141312;border-radius:999px;padding:8px 10px 8px 16px;box-shadow:3px 3px 0 #141312;font:600 14px/1 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:#141312;transition:opacity .4s,translate .4s}.studio-back a{background:#CDFF00;color:#141312;text-decoration:none;border:2px solid #141312;border-radius:999px;padding:6px 12px}.studio-back button{border:0;background:none;font-size:16px;cursor:pointer;color:rgba(20,19,18,.5)}.studio-back.off{opacity:0;translate:0 20px;pointer-events:none}
 .nav nav a,.nav .q30,.studio-back,.studio-back a{white-space:nowrap}
 @media (max-width:520px){.studio-back{white-space:normal;max-width:calc(100vw - 72px);line-height:1.4}.nav nav{gap:10px}.nav nav a.studio-link{padding:4px 8px 3px}.nav nav a.studio-link i{display:none}.studio-back{font-size:12px;padding:6px 8px 6px 12px;gap:6px}}
 /* v48 导航：30 秒版带一只走动的小表；当前所在的那一段，下面停着一颗朱红句号，换段时跳过去 */
@@ -983,7 +983,7 @@ html.paper-reduce #doc.flip{animation:none}
 
 /* v55 纸飞机画布 + 寄到后的小条 + 回工作室的折纸过场 */
 .pl-c{position:fixed;inset:0;width:100vw;height:100vh;z-index:96;pointer-events:none}
-.pl-pill{position:fixed;z-index:97;display:flex;flex-direction:column;gap:3px;max-width:340px;padding:9px 14px;background:#141312;color:#FFF8EE;border-radius:12px;text-decoration:none;font:400 12px/1.4 "PingFang SC","Noto Sans CJK SC",sans-serif;box-shadow:3px 3px 0 #FF4D00;opacity:0;translate:0 10px;pointer-events:none;transition:opacity .25s,translate .3s cubic-bezier(.3,1.6,.5,1)}
+.pl-pill{position:fixed;z-index:97;display:flex;flex-direction:column;gap:3px;max-width:340px;padding:9px 14px;background:#141312;color:#FFF8EE;border-radius:12px;text-decoration:none;font:400 12px/1.4 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;box-shadow:3px 3px 0 #FF4D00;opacity:0;translate:0 10px;pointer-events:none;transition:opacity .25s,translate .3s cubic-bezier(.3,1.6,.5,1)}
 .pl-pill.on{opacity:1;translate:0 0;pointer-events:auto}.pl-pill b{color:#CDFF00;font-size:13px}.pl-pill:hover{box-shadow:4px 4px 0 #CDFF00}
 html.pl-fold,html.pl-fold body{overflow:hidden!important}
 body.pl-fold-b>*:not(.pl-c){visibility:hidden!important}
@@ -1201,7 +1201,7 @@ window.LOADER = (() => {
     if (shown < target && (hurry || now - lastDrop >= 160)) { const k = shown; strips[k].classList.add("on"); setTimeout(() => { ready[k] = 1; pump(); }, hurry || RM ? 40 : Math.min(LAND, 360)); shown++; lastDrop = now; }
     shownN += (((landed + 1) / 5) * 100 - shownN) * (hurry ? 0.5 : 0.25); num.textContent = String(Math.round(landed === 4 && shownN > 97 ? 100 : shownN)).padStart(3, "0");
     if (landed === 4 && !hopping && !closing && (hurry || now - lastLand > 420)) return close();
-    if (mainReady && now - t0 > 6000) return close();
+    if (mainReady && (hurry || now - t0 >= 1500)) return close();
     requestAnimationFrame(tick);
   }
   /* 收场：句号从最后一级台面跳出去、往下掉出画面，纸条被抽走，纸从中间撕开 */
@@ -1222,8 +1222,10 @@ window.LOADER = (() => {
   return {
     presented() {
       mainReady = true;
+      // 首帧已画好，用户有操作或开场已播放足够久时立即收场。
+      if (performance.now() - t0 >= 1500) hurry = true;
       // The page has drawn. A stalled animation must still release the input lock.
-      revealTimer = setTimeout(cancel, 7000);
+      revealTimer = setTimeout(cancel, 2300);
       return gate;
     },
     cancel, variant: v
