@@ -22,7 +22,7 @@ if (window.formaLite) {
   else if (paperQuery.get("from") === "studio") document.documentElement.classList.add("pl-arrive");
 }
 </script>
-<link id="paperBundle" rel="preload" as="script" href="bundle.js?v=b7b70f83f6e0" fetchpriority="high">
+<link id="paperBundle" rel="preload" as="script" href="bundle.js?v=20cddbd67e28" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/sucai.woff2" crossorigin media="(min-width: 760px) and (pointer: fine)">
 <title>Forma · 郭江硕 · AI 产品经理</title>
 <link rel="icon" href="favicon.ico?v=50" sizes="32x32">
@@ -458,7 +458,7 @@ h1 .nw{visibility:hidden}
   #panel .toc{margin-top:8px}.pre #panel{opacity:0;visibility:hidden}#panel .toc a{padding:7px 0;row-gap:3px;grid-template-columns:2.2em 1fr}#panel .toc span{display:none}#panel .toc li:nth-child(2) span{display:block;font-size:11px;line-height:1.6}#panel .toc b{font-size:16px}
   #panel{left:var(--pad);right:var(--pad);top:auto;bottom:9vh;width:auto}
   #panel .q,#panel .sub{display:none}#panel .lead{font-size:22px}
-  #paper:not(.pre) .intro{opacity:0}#panel .chk{margin-top:10px}#panel .chk li{padding:8px 0;grid-template-columns:20px 4.4em 1fr}#panel .chk li b{font-size:15px}.intro .pos,.intro .ex,#panel .chk li span{font-size:13px;line-height:1.65}#panel .n,.intro .hint{font-size:11px;letter-spacing:.08em}#panel .chk + .lead{margin-top:12px;font-size:20px}#panel .wk{margin-top:10px;gap:6px}#panel .wk p{flex-basis:auto;margin:0 6px 0 0;font-size:10px;letter-spacing:.06em}#panel .wk i{font-size:0;gap:0}
+  #paper:not(.pre) .intro{opacity:0;visibility:hidden;pointer-events:none}#panel .chk{margin-top:10px}#panel .chk li{padding:8px 0;grid-template-columns:20px 4.4em 1fr}#panel .chk li b{font-size:15px}.intro .pos,.intro .ex,#panel .chk li span{font-size:13px;line-height:1.65}#panel .n,.intro .hint{font-size:11px;letter-spacing:.08em}#panel .chk + .lead{margin-top:12px;font-size:20px}#panel .wk{margin-top:10px;gap:6px}#panel .wk p{flex-basis:auto;margin:0 6px 0 0;font-size:10px;letter-spacing:.06em}#panel .wk i{font-size:0;gap:0}
   .cap{left:var(--pad);right:var(--pad);top:9vh;width:auto}.cap i{display:none}
   #stat{font-size:10px;gap:10px;bottom:10px}
       .hud{display:none}
@@ -958,12 +958,13 @@ h1 .nw{visibility:hidden}
 .cf-cast.bow{box-shadow:0 0 0 2px #FF4D00,0 0 40px rgba(255,180,110,.45)!important;transition:box-shadow .3s}
 @media (max-width:760px){.pace{left:50%;bottom:14px;gap:8px;max-width:calc(100vw - 24px)}.pace .tx i{font-size:13px;max-width:52vw}.pace .sk{padding:7px 9px;font-size:11px}}
 /* ═══ v52 · 自动放映：停下不动，底部升起「下一幕」小卡，倒数 3 秒替你滚到下一站 ═══ */
-.auto{position:fixed;left:50%;bottom:24px;z-index:58;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;background:#FFF8EE;border:1.5px solid var(--ink);border-radius:999px;box-shadow:4px 5px 0 rgba(20,19,18,.9);color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,-8px)}
-.auto.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.auto{position:fixed;left:50%;bottom:24px;z-index:58;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;background:#FFF8EE;border:1.5px solid var(--ink);border-radius:999px;box-shadow:4px 5px 0 rgba(20,19,18,.9);color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,18px) rotate(-.6deg);transition:opacity .3s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.auto.on{opacity:1;pointer-events:auto;transform:translate(-50%,0) rotate(-.6deg)}
 .auto.up{bottom:84px}
 .auto.dk{background:rgba(18,16,14,.94);border-color:rgba(255,248,238,.35);color:#F4EDE2;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .auto svg{flex:none;width:34px;height:34px}
 .auto svg circle{fill:none;stroke:rgba(20,19,18,.14);stroke-width:2.5}.auto.dk svg circle{stroke:rgba(255,248,238,.18)}
+.auto svg .pg{stroke:#FF4D00;stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:round;transform:rotate(-90deg);transform-origin:18px 18px}
 .auto svg .pl{fill:#FF4D00}
 .auto .tx{display:flex;flex-direction:column;gap:4px;white-space:nowrap}
 .auto .tx b{font:400 11px/1.2 var(--mono);letter-spacing:.08em;color:#C2410C}.auto.dk .tx b{color:#FFB48A}
@@ -972,7 +973,21 @@ h1 .nw{visibility:hidden}
 .auto .go{margin-left:6px;padding:9px 13px;border-radius:999px;background:var(--ink);color:#FFF8EE}.auto .go:hover{background:#FF4D00}
 .auto.dk .go{background:#F4EDE2;color:#141312}
 .auto .no{width:28px;height:28px;border-radius:50%;background:none;color:inherit;opacity:.5;font-size:15px}.auto .no:hover{opacity:1}
-@media (max-width:760px){.auto{left:10px;right:10px;top:58px;bottom:auto;gap:8px;padding:6px 6px 6px 8px;transform:translateY(-8px);box-shadow:3px 3px 0 rgba(20,19,18,.9)}.auto.on{transform:none}.auto svg{width:28px;height:28px}.auto .tx{flex:1;min-width:0}.auto .tx i{font-size:12.5px;max-width:none}.auto .go{margin-left:0;padding:8px 10px}.auto .no{width:24px;height:24px}.auto.up{bottom:auto}}
+@media (max-width:760px){.auto{left:10px;right:10px;top:58px;bottom:auto;gap:8px;padding:6px 6px 6px 8px;transform:translateY(-12px);box-shadow:3px 3px 0 rgba(20,19,18,.9)}.auto.on{transform:none}.auto svg{width:28px;height:28px}.auto .tx{flex:1;min-width:0}.auto .tx i{font-size:12.5px;max-width:none}.auto .go{margin-left:0;padding:8px 10px}.auto .no{width:24px;height:24px}.auto.up{bottom:auto}}
+.auto kbd{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1.5px solid currentColor;border-bottom-width:3px;border-radius:5px;font:600 12px/1 var(--mono);opacity:.55}
+.auto kbd[hidden]{display:none}
+.auto:has(~ .reader.on),.pace.on:not(.reader) ~ .reader:not(.on){visibility:hidden;transition:none}
+.pace.reader{left:50%;width:min(560px,calc(100vw - 24px));min-width:0}
+.pace.reader.over-film{bottom:100px}
+@media(max-width:760px){
+  .pace.reader{bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100vw - 76px);left:12px;transform:translateY(6px)}
+  .pace.reader.over-film{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+  .pace.reader.on{transform:none}
+  .pace.reader .sp{min-width:48px;padding:5px}
+  .pace.reader .sk{padding:8px 6px}
+  body:has(.reader.on) #panel{bottom:max(9vh,84px)}
+  .auto .go{white-space:nowrap}
+}
 /* ═══ v53 · 流畅度与沉浸感 ═══ */
 #doc.flip{animation:docFlip .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes docFlip{0%{transform:perspective(900px) rotateY(-24deg) translateX(-14px);opacity:.25}100%{transform:none;opacity:1}}
@@ -1056,7 +1071,7 @@ html.pl-arrive{background:#F5EDE4}html.pl-arrive body>*:not(.pl-c){visibility:hi
 @media(max-width:760px){
   .auto{top:calc(max(58px, var(--auto-nav-bottom,58px)) + 8px);bottom:auto}
   .paper-lite .auto.up{top:calc(max(125px, var(--auto-nav-bottom,58px)) + 8px)}
-  .auto.credits-stop{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:12px;right:60px}
+  .auto.up{bottom:auto}
 }
 @media(prefers-reduced-motion:reduce){:is(.auto,.pace,.backtoast),:is(.auto,.pace,.backtoast).on,.studio-door.work-covered{transition:none}}
 
@@ -1254,7 +1269,7 @@ window.LOADER = (() => {
           <p class="foot" id="foot" aria-live="polite"></p>
           <p class="pos"><b>Demo 里，AI 无所不能；真到业务里，它常常<span class="piao">飘</span>在半空。</b><span class="l2">我负责把它拉回地面：先找准值得用 AI 的场景，再分清哪些交给模型、哪些留给人，定好合格线，让大模型的本事变成每天都能稳稳交付的产品。</span></p>
           <p class="ex"><em>例如</em>广告素材审核：低风险自动修复，中风险人工复核，高风险直接拦截。</p>
-          <a class="hint" href="#scrollHelp" data-go="tour">往下滑，看它落进真实业务<span>↓</span></a>
+          <a class="hint" href="#scrollHelp" data-go="tour">往下滑，或点这里自动浏览<span>↓</span></a>
         </div>
         <canvas id="balC" aria-hidden="true"></canvas>
         <div class="bshadow" id="bshadow" aria-hidden="true"></div>

@@ -40,7 +40,7 @@
 </script>
 <template id="studioPreloads">
 <link rel="preload" href="assets/hand-lite.woff2" as="font" type="font/woff2" crossorigin>
-<link id="ldBundle" rel="preload" href="bundle.js?v=18f86f143ba7" data-bytes="1328705" as="fetch" crossorigin fetchpriority="high">
+<link id="ldBundle" rel="preload" href="bundle.js?v=5c294454352b" data-bytes="1330738" as="fetch" crossorigin fetchpriority="high">
 </template>
 <script>
 {
@@ -1081,7 +1081,7 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook):not(.film) #shelfLin
     el.toggleAttribute('data-ready',ready);
     el.toggleAttribute('data-waiting',!ready&&(slow||last>=65));
     const phase=ready?'工作室已就绪':last<62?'正在启动工作室':
-      last<71?'正在加载作品墙':last<75?'正在整理手记':last<98?'正在准备灯光和材质':'正在渲染工作室';
+      last<71?'正在加载作品墙':last<75?'正在整理手记':last<91?'正在准备灯光和材质':last<98?'正在绘制工作室':'正在打开工作室';
     if(status.textContent!==phase)status.textContent=phase;
   }
   function draw(n){
@@ -1205,9 +1205,9 @@ body[data-view=gallery]:not(.lit):not(.touring):not(.mbook):not(.film) #shelfLin
       track.hidden=true;
       if(restoreFocus)power.focus({preventScroll:true});
     },
-    ready(animate,callback){
+    ready(animate,callback,progress=98){
       if(el.dataset.state==='error')return;
-      report(98);go=callback;el.dataset.state='ready';
+      report(progress);go=callback;el.dataset.state='ready';
       // Commit the final status before the studio schedules its first full WebGL frame.
       paint();requestAnimationFrame(run);
     }
